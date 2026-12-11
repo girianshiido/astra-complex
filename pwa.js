@@ -36,7 +36,7 @@
     try {
       if (!registration.waiting) { notify('Vérification…'); await registration.update(); }
       if (registration.waiting) {
-        if (!document.getElementById('homeScreen').classList.contains('active') && !confirm('Installer la mise à jour ? La série en cours sera interrompue.')) return;
+        if (!document.getElementById('homeScreen').classList.contains('active') && !document.getElementById('titleScreen').classList.contains('active') && !confirm('Installer la mise à jour ? La série en cours sera interrompue.')) return;
         applying = true; notify('Installation de la nouvelle version…', true); registration.waiting.postMessage({type:'SKIP_WAITING'});
       } else if (registration.installing) { notify('Téléchargement de la nouvelle version…'); }
       else { notify('Astra Complex est à jour.'); }

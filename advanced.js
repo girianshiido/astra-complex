@@ -21,7 +21,7 @@ const AstraAdvanced = (function advancedEngine(){
  const canonical=v=>[v.slice(0,2),v.slice(2,4)].sort(order).flat();
  const labels={linear:"Équations du premier degré",square:"Équations z² = a réel",exp:"Forme exponentielle",moivre:"Puissances et Moivre",unity:"Racines de l’unité",nth:"Équations zⁿ = a",quadratic:"Équations du second degré",affix:"Affixes et distances",triangle:"Configurations géométriques"};
  const descriptions={linear:"Isoler l’inconnue complexe",square:"Racines carrées des réels",exp:"Conversions exactes",moivre:"Puissances entières et arguments",unity:"Racines et angles du polygone régulier",nth:"Ensemble complet des solutions",quadratic:"Discriminant et racines complexes",affix:"Vecteurs, milieux et longueurs",triangle:"Triangles, orthogonalité et égalité de longueurs"};
- const types=Object.keys(labels),classNames=["Ni rectangle ni isocèle en A","Isocèle en A, non rectangle en A","Rectangle en A, non isocèle en A","Rectangle isocèle en A"];
+ const types=Object.keys(labels),classNames=["Ni rectangle en A ni isocèle en A","Isocèle en A mais non rectangle en A","Rectangle en A mais non isocèle en A","Rectangle et isocèle en A"];
  const rootFields=["Module exact","Coefficient de π"],complexFields=["Partie réelle","Partie imaginaire"];
  const power=(r,t,n)=>{let [a,d=1]=pair(r);return [n<0?f(d**(-n),a**(-n)):f(a**n,d**n),normalized(mul(t,String(n)))]};
  const angles=l=>l===1?[0,3,-3,6,-6,9,-9,12]:[0,2,-2,3,-3,4,-4,6,-6,8,-8,9,-9,10,-10,12];
@@ -103,7 +103,7 @@ const AstraAdvanced = (function advancedEngine(){
    else if(kind===1){const choices=[[x,-y],[-x,y],[y,x],[-y,-x]].filter(([u,v])=>x*v-y*u!==0&&x*u+y*v!==0);if(choices.length)w=pick(choices);else{uv[0]=3;uv[1]=4;w=[3,-4];}}
    else w=[2*uv[0]-uv[1],2*uv[1]+uv[0]];
    const B=A.map((a,i)=>a+uv[i]),C=A.map((a,i)=>a+w[i]),u=uv[0],v=uv[1],dot=u*w[0]+v*w[1],n1=u*u+v*v,n2=w[0]**2+w[1]**2,ans=(dot===0?2:0)+(n1===n2?1:0);
-   p.mode="classification";p.fields=["Type de triangle (1, 2, 3 ou 4)"];p.prompt="Quelle est la nature du triangle en A ?";p.question=fmt("z_(A) = "+z(A.map(x=>sq(String(x)))))+"\n"+fmt("z_(B) = "+z(B.map(x=>sq(String(x)))))+"\n"+fmt("z_(C) = "+z(C.map(x=>sq(String(x)))));
+   p.mode="classification";p.fields=["Type de triangle (1, 2, 3 ou 4)"];p.prompt="Que peut-on dire du triangle ABC ?";p.question=fmt("z_(A) = "+z(A.map(x=>sq(String(x)))))+"\n"+fmt("z_(B) = "+z(B.map(x=>sq(String(x)))))+"\n"+fmt("z_(C) = "+z(C.map(x=>sq(String(x)))));
    p.answer=[String(ans)];p.steps=["Les affixes des vecteurs AB et AC sont "+fmt(z([sq(String(u)),sq(String(v))]))+" et "+fmt(z(w.map(x=>sq(String(x)))))+".","Les carrés des longueurs sont "+fmt("AB² = "+n1)+" et "+fmt("AC² = "+n2)+".","Le produit scalaire vaut "+fmt(String(dot))+". "+(dot===0?"Les vecteurs sont orthogonaux.":"Les vecteurs ne sont pas orthogonaux."),"Conclusion : "+classNames[ans]+"."];wrong=[["0"],["1"],["2"],["3"]];data={A,B,C,ans};
   }
   p.data=data;

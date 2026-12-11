@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101b32">
   <meta name="description" content="Astra Complex — un jeu élégant pour maîtriser le calcul avec les nombres complexes.">
-  <title>Astra Complex 3 — Le jeu des nombres complexes</title>
+  <title>Astra Complex</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="geometry.css">
   <link rel="stylesheet" href="workshop.css">
   <link rel="stylesheet" href="campaign.css">
+  <link rel="stylesheet" href="game-ui.css">
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -23,7 +24,7 @@
   <header class="site-header">
     <button class="brand" id="brandButton" type="button" aria-label="Retour à l’accueil">
       <span class="brand-mark" aria-hidden="true"><i>z</i><b>i</b></span>
-      <span><strong>Astra</strong><small>Complex · 4.0.3</small></span>
+      <span><strong>Astra</strong><small>Complex · 4.1.0</small></span>
     </button>
     <div class="header-actions">
       <div class="mini-stat" aria-label="Meilleur score">
@@ -42,62 +43,22 @@
   </header>
 
   <main>
-    <section class="screen home-screen active" id="homeScreen" aria-labelledby="heroTitle">
-      <div class="hero-copy">
-        <p class="eyebrow"><span></span> Calcul mental · Nombres complexes</p>
-        <h1 id="heroTitle">Faites danser<br><em>les imaginaires.</em></h1>
-        <p class="hero-intro">Un entraînement vif et visuel pour développer vos réflexes, comprendre vos erreurs et apprivoiser <i>i</i>.</p>
-        <div class="pwa-tools" aria-label="Application"><button type="button" id="installApp">Installer</button></div>
-        <div class="hero-actions">
-          <button class="primary-button" type="button" id="startCampaign">
-            Lancer la campagne
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
-          <button class="text-button" id="discoverButton" type="button">Choisir un entraînement</button>
-        </div>
-        <div class="trust-row" aria-label="Caractéristiques">
-          <span><b>100 %</b> gratuit</span>
-          <span><b>0</b> inscription</span>
-          <span><b>4</b> opérations</span>
-        </div>
-      </div>
-
-      <div class="hero-visual" aria-label="Aperçu animé du plan complexe">
-        <div class="plane-card">
-          <div class="plane-grid" aria-hidden="true">
-            <span class="axis axis-x"></span><span class="axis axis-y"></span>
-            <span class="axis-label label-re">Re</span><span class="axis-label label-im">Im</span>
-            <span class="vector"></span><span class="vector-dot"></span>
-            <span class="point-label"><math xmlns="http://www.w3.org/1998/Math/MathML" class="astra-math"><mrow><mi>z</mi><mo>=</mo><mn>3</mn><mo>+</mo><mn>2</mn><mi>i</mi></mrow></math></span>
-          </div>
-          <div class="floating-equation equation-a"><span><math xmlns="http://www.w3.org/1998/Math/MathML" class="astra-math"><mrow><msup><mi>i</mi><mn>2</mn></msup></mrow></math></span><b><math xmlns="http://www.w3.org/1998/Math/MathML" class="astra-math"><mrow><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math></b></div>
-          <div class="floating-equation equation-b"><span><math xmlns="http://www.w3.org/1998/Math/MathML" class="astra-math"><mrow><mo>|</mo><mi>z</mi><mo>|</mo></mrow></math></span><b><math xmlns="http://www.w3.org/1998/Math/MathML" class="astra-math"><mrow><mo>=</mo><msqrt><mn>13</mn></msqrt></mrow></math></b></div>
-          <div class="orbit" aria-hidden="true"><span></span></div>
-        </div>
-      </div>
-
-      <section id="campaignHome" class="campaign-home" aria-label="Campagne spatiale"></section>
-      <section class="lab-teaser" aria-labelledby="labTeaserTitle">
-        <div class="lab-teaser-visual" aria-hidden="true">
-          <span class="teaser-axis teaser-x"></span><span class="teaser-axis teaser-y"></span>
-          <span class="teaser-vector"></span><i></i>
-        </div>
-        <div class="lab-teaser-copy">
-          <p class="eyebrow"><span></span> Laboratoire interactif · V3</p>
-          <h2 id="labTeaserTitle">Voyez les complexes<br><em>prendre vie.</em></h2>
-          <p>Explorez les transformations, les arguments et les opérations sur deux complexes dans un plan interactif.</p>
-        </div>
-        <button class="primary-button lab-launch" id="openLabButton" type="button">Ouvrir le laboratoire <span>↗</span></button>
-      </section>
-
-      <section class="workshop-teaser" aria-label="Atelier de résolution"><div><p class="eyebrow"><span></span> Nouveau · Atelier de résolution</p><h2>Chaque égalité compte.</h2><p>Sélectionnez une sous-expression et appliquez des transformations algébriques pour construire votre propre solution.</p></div><button id="openWorkshop" type="button" class="primary-button compact">Ouvrir l’atelier →</button></section>
-      <section id="missionHome" class="mission-home" aria-label="Académie orbitale"></section>
-      <div class="mode-section" id="modeSection">
-        <div class="section-heading">
-          <div><p class="eyebrow"><span></span> Entraînements ciblés</p><h2>Choisissez votre terrain de jeu</h2></div>
-          <p>Chaque série s’adapte progressivement à votre réussite.</p>
-        </div>
-        <div class="mode-grid">
+    <section class="screen title-screen active" id="titleScreen" aria-labelledby="titleName">
+ <div class="title-stars" aria-hidden="true"></div>
+ <div class="title-planet" aria-hidden="true"><div class="planet-glow"></div><div class="planet-disc"></div><div class="planet-ring"></div><div class="title-orbit"><span class="title-satellite"></span></div></div>
+ <div class="title-content"><div class="title-emblem" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="47" ry="13" transform="rotate(-32 50 50)"/><circle cx="77" cy="29" r="4" class="emblem-star"/></svg></div>
+ <h1 id="titleName"><span>ASTRA</span><strong>COMPLEX</strong></h1>
+ <button id="titlePlay" class="launch-button" type="button"><span>▶</span> Jouer</button>
+ <button id="titlePlayers" class="title-secondary" type="button"><img id="titleAvatar" src="avatars/pilot-1.webp" alt=""><span id="titlePlayerName">Joueur 1</span><small id="titleTrack"></small></button>
+ <div class="pwa-tools"><button type="button" id="installApp">Installer</button></div></div><span class="title-version">V 4.1.0</span>
+ </section>
+<section class="screen home-screen game-home" id="homeScreen" aria-labelledby="heroTitle">
+ <div id="gameMenu"><div class="menu-top"><button class="back-button" id="menuTitleBack" type="button">← Écran titre</button><span id="menuPlayerLevel"></span></div>
+ <div class="menu-identity"><img id="menuAvatar" src="avatars/pilot-1.webp" alt=""><div><h1 id="heroTitle">Joueur 1</h1><p id="menuProgress"></p></div></div>
+ <div class="game-menu-grid"><button type="button" class="game-menu-tile" id="startCampaign" data-menu-kind="campaign"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3.7" transform="rotate(-35 12 12)"/></svg><span><strong>Campagne</strong><small>Mondes et missions</small></span><b aria-hidden="true">›</b></button><button type="button" class="game-menu-tile" id="discoverButton" data-menu-kind="training"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M8 3v4M16 10v4M8 17v4"/></svg><span><strong>Entraînement</strong><small>Exercices libres</small></span><b aria-hidden="true">›</b></button><button type="button" class="game-menu-tile" id="menuDaily" data-menu-kind="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.8 7.1L22 12l-7.2 2.9L12 22l-2.8-7.1L2 12l7.2-2.9Z"/></svg><span><strong>Défi quotidien</strong><small>10 questions</small></span><b aria-hidden="true">›</b></button><button type="button" class="game-menu-tile" id="menuReview" data-menu-kind="review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5M12 8v5l3 2"/></svg><span><strong>Révisions</strong><small>Erreurs à revoir</small></span><b aria-hidden="true">›</b></button><button type="button" class="game-menu-tile" id="openLabButton" data-menu-kind="lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M12 3v18M12 12l7-7"/><circle cx="19" cy="5" r="2"/></svg><span><strong>Laboratoire</strong><small>Plan complexe</small></span><b aria-hidden="true">›</b></button><button type="button" class="game-menu-tile" id="openWorkshop" data-menu-kind="workshop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM7 9h10M7 15h10M10 7v4M14 13v4"/></svg><span><strong>Atelier</strong><small>Résolution pas à pas</small></span><b aria-hidden="true">›</b></button></div></div>
+ <div id="campaignPanel" class="game-subpanel" hidden><button class="back-button panel-back" type="button" data-menu-back>← Menu</button><section id="campaignHome" class="campaign-home" aria-label="Campagne spatiale"></section></div>
+ <div id="trainingPanel" class="game-subpanel" hidden><button class="back-button panel-back" type="button" data-menu-back>← Menu</button><section id="missionHome" class="mission-home" aria-label="Entraînement"></section><div class="mode-section" id="modeSection">
+        <div class="section-heading"><h2>Calcul rapide</h2></div><div class="mode-grid">
           <button class="mode-card mode-add" type="button" data-start="add">
             <span class="mode-symbol">+</span><span class="mode-number">01</span>
             <span class="mode-text"><strong>Addition</strong><small>Assembler réel et imaginaire</small></span>
@@ -120,11 +81,12 @@
           </button>
         </div>
       </div>
-    </section>
+    </div>
+ </section>
 
-<section class="screen workshop-screen" id="workshopScreen" aria-labelledby="wsTitle">
+ <section class="screen workshop-screen" id="workshopScreen" aria-labelledby="wsTitle">
  <div class="ws-top"><button class="back-button" id="wsBack" type="button">← Accueil</button><span id="wsStats"></span></div>
- <div class="ws-heading"><p class="eyebrow"><span></span> Atelier de résolution</p><h1 id="wsTitle">Transformez l’expression.</h1><p>Construisez une chaîne d’égalités jusqu’à la forme algébrique réduite.</p></div>
+ <div class="ws-heading"><h1 id="wsTitle">Atelier de résolution</h1><p>Construisez une chaîne d’égalités jusqu’à la forme algébrique réduite.</p></div>
  <div class="ws-settings"><label>Opération <select id="wsType"><option value="mix">Mixte</option><option value="add">Addition</option><option value="sub">Soustraction</option><option value="mul">Multiplication</option><option value="div" selected>Division</option><option value="power">Puissances</option></select></label><label>Niveau <select id="wsLevel"><option value="1">1 · Fondations</option><option value="2">2 · Consolidation</option><option value="3">3 · Expertise</option></select></label><button class="ws-secondary" id="wsNew" type="button">Nouvelle expression</button></div>
  <div class="ws-workspace"><div class="ws-main"><div class="ws-panel"><div class="ws-original"><small>Expression initiale</small><span id="wsInitial"></span></div><div class="ws-current"><div class="ws-caption"><span>Expression actuelle</span><span id="wsStepCount"></span></div><div id="wsExpression" aria-label="Expression interactive"></div><div class="ws-selection"><small>Sélection :</small><span id="wsSelection"></span><button id="wsParent" type="button" class="ws-secondary" title="Sélectionner la sous-expression parente">Élargir ↑</button><button id="wsRoot" type="button" class="ws-secondary">Tout</button></div></div></div><div class="ws-tools"><button class="ws-secondary" id="wsUndo" type="button">↶ Annuler</button><button class="ws-secondary" id="wsHint" type="button">✦ Indice</button><button class="primary-button compact" id="wsNext" type="button" hidden>Exercice suivant →</button></div><p id="wsFeedback" role="status" aria-live="polite"></p><details class="ws-details"><summary>Sous-expressions sélectionnables</summary><div id="wsTree"></div></details><details class="ws-details"><summary>Historique des égalités</summary><ol id="wsHistory"></ol></details></div>
  <aside class="ws-rule-panel"><h2>Transformations</h2><p>Appliquez une règle à la sélection.</p><div id="wsRules"></div></aside></div>
@@ -143,8 +105,8 @@
 
       <div class="lab-header">
         <div>
-          <p class="eyebrow"><span></span> Laboratoire du plan complexe</p>
-          <h1 id="labTitle">Un geste,<br><em>une transformation.</em></h1>
+          
+          <h1 id="labTitle">Laboratoire</h1>
         </div>
         <p id="labIntro">Touchez le plan ou faites glisser le point <i>z</i>. Les flèches du clavier permettent aussi de le déplacer.</p>
       </div>
@@ -222,7 +184,7 @@
 
 <section class="screen advanced-lab" id="advancedLabScreen" aria-labelledby="advancedTitle">
   <div class="geo-top"><button class="back-button" id="advancedBack" type="button">← Laboratoire</button><button class="text-button" id="advancedReset" type="button">Réinitialiser</button></div>
-  <div class="geo-heading"><p class="eyebrow"><span></span> Laboratoire avancé</p><h1 id="advancedTitle">La géométrie des opérations.</h1><p>Déplacez deux points et observez leurs relations dans le plan complexe.</p></div>
+  <div class="geo-heading"><h1 id="advancedTitle">Deux complexes</h1><p>Déplacez deux points et observez leurs relations dans le plan complexe.</p></div>
   <div class="geo-workspace">
     <div class="geo-toolbar"><div class="geo-ops" role="group" aria-label="Opération"><button type="button" data-geo-op="add" aria-pressed="false">+ <span>Somme</span></button><button type="button" data-geo-op="sub" aria-pressed="false">− <span>Différence</span></button><button type="button" data-geo-op="mul" aria-pressed="true">× <span>Produit</span></button><button type="button" data-geo-op="div" aria-pressed="false">÷ <span>Quotient</span></button></div>
     <div class="geo-selects"><label>Exemples <select id="geoPreset"><option value="">Choisir…</option><option value="sum">Parallélogramme</option><option value="difference">Différence de vecteurs</option><option value="quarter">Rotation de π/2</option><option value="scale">Homothétie de rapport 2</option><option value="rotation">Rotation et dilatation</option><option value="inverse">Division par i</option><option value="cancel">Somme nulle</option><option value="zero">Division par zéro</option></select></label><label>Arguments <select id="geoUnit"><option value="rad">Radians</option><option value="deg">Degrés</option></select></label></div></div>
@@ -245,7 +207,7 @@
             <div class="aside-card level-card">
               <span class="aside-label">Niveau adaptatif</span>
               <div class="level-dots" id="levelDots" aria-label="Niveau 1 sur 3"><i></i><i></i><i></i></div>
-              <p id="levelMessage">Prenez vos marques.</p>
+              <p id="levelMessage">Difficulté 1 / 3</p>
             </div>
             <div class="aside-card streak-card">
               <span class="aside-label">Série en cours</span>
@@ -283,8 +245,8 @@
       <div class="result-card">
         <div class="result-orbit" aria-hidden="true"><span></span><i>z</i></div>
         <p class="eyebrow centered"><span></span> Série terminée <span></span></p>
-        <h2 id="resultTitle">Belle trajectoire !</h2>
-        <p id="resultMessage">Vous avez consolidé vos réflexes sur les nombres complexes.</p>
+        <h2 id="resultTitle">Résultats</h2>
+        <p id="resultMessage">Série terminée.</p>
         <div class="result-score"><strong id="resultScore">8</strong><span>/ 10</span></div>
         <div class="result-stats">
           <div><span>Précision</span><strong id="resultAccuracy">80 %</strong></div>
@@ -293,7 +255,7 @@
         </div>
         <section class="operation-breakdown" aria-labelledby="breakdownTitle">
           <div class="breakdown-heading">
-            <div><span>Bilan détaillé</span><h3 id="breakdownTitle">Vos réflexes par opération</h3></div>
+            <div><span>Bilan détaillé</span><h3 id="breakdownTitle">Résultats par opération</h3></div>
             <small>Cette série</small>
           </div>
           <div class="breakdown-list" id="operationBreakdown"></div>
@@ -311,16 +273,14 @@
   </main>
 
   <dialog id="playerDialog" class="player-dialog">
- <div class="player-dialog-head"><select id="playerSelect" aria-label="Choisir le joueur"></select><button type="button" class="ws-secondary" id="playerClose" aria-label="Fermer">×</button></div>
+ <div class="player-dialog-head"><h2>Mon joueur</h2><button type="button" class="ws-secondary" id="playerClose" aria-label="Fermer">×</button></div>
  <form id="playerForm">
-  <input id="playerName" maxlength="24" placeholder="Pseudo" aria-label="Pseudo" autocomplete="off" required>
-  <select id="playerTrack" aria-label="Niveau scolaire" required><option value="">Choisir un niveau…</option><option value="first">1re STI2D</option><option value="terminal">Terminale STI2D</option><option value="expert">Maths expertes</option></select>
+  <div class="player-identity-editor"><div class="player-preview"><img id="playerPreview" src="avatars/pilot-1.webp" alt="Avatar sélectionné"></div><div class="player-inputs"><select id="playerSelect" aria-label="Choisir le joueur"></select><label for="playerName">Pseudo</label><input id="playerName" maxlength="24" placeholder="Pseudo" aria-label="Pseudo" autocomplete="off" required><label for="playerTrack">Niveau</label><select id="playerTrack" aria-label="Niveau scolaire" required><option value="">Choisir un niveau…</option><option value="first">1re STI2D</option><option value="terminal">Terminale STI2D</option><option value="expert">Maths expertes</option></select></div></div>
+  <div class="avatar-heading"><span></span>Choisir un avatar<span></span></div>
   <div id="avatarGrid" class="avatar-grid" role="group" aria-label="Choisir un avatar"></div>
-  <button type="submit" class="primary-button compact" id="playerSwitch">Jouer</button>
+  <div class="player-form-actions"><button type="button" id="playerCancel" class="ws-secondary">Annuler</button><button type="submit" class="primary-button compact" id="playerSwitch">Jouer</button></div>
  </form>
- <div class="player-actions"><button type="button" class="ws-secondary" id="playerCreate">+ Nouveau joueur</button><button type="button" class="ws-secondary" id="playerCancelNew" hidden>Annuler</button><button type="button" class="ws-secondary" id="playerDelete">Supprimer</button></div>
- <p id="playerNotice" role="status"></p>
- </dialog>
+ <div class="player-actions"><button type="button" class="ws-secondary" id="playerCreate">+ Nouveau joueur</button><button type="button" class="ws-secondary" id="playerCancelNew" hidden>Annuler la création</button><button type="button" class="ws-secondary" id="playerDelete">Supprimer</button></div><p id="playerNotice" role="status"></p></dialog>
   <dialog id="quitDialog">
     <div class="dialog-icon">↙</div>
     <h2>Quitter cette série ?</h2>
@@ -338,5 +298,6 @@
   <script src="geometry.js"></script>
   <script src="workshop.js"></script>
   <script src="pwa.js"></script>
+  <script src="game-ui.js"></script>
 </body>
 </html>

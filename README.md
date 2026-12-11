@@ -1,3 +1,7 @@
+## Version 4.1.0
+
+Écran titre animé, menu principal, nouvelle fiche joueur, cadrage des portraits et formulation des questions de géométrie.
+
 # Astra Complex
 
 Un jeu pédagogique autonome pour s’entraîner au calcul avec les nombres complexes.

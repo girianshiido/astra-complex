@@ -2,6 +2,7 @@ const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 const screens = {
+  title: $("#titleScreen"),
   home: $("#homeScreen"),
   lab: $("#labScreen"),
   game: $("#gameScreen"),
@@ -567,9 +568,10 @@ function moveLabPoint(deltaRe, deltaIm) {
 
 function showScreen(name) {
   Object.entries(screens).forEach(([key, element]) => element.classList.toggle("active", key === name));
+  document.body.dataset.screen=name;
   $("#feedbackDrawer").classList.remove("open");
   $("#feedbackDrawer").setAttribute("aria-hidden", "true");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function startGame(mode) {
@@ -621,7 +623,7 @@ function renderQuestion() {
 }
 
 function updateLevelUI() {
-  const messages = ["", "Prenez vos marques.", "Le rythme s’accélère.", "Vous êtes en orbite."];
+  const messages = ["", "Difficulté 1 / 3", "Difficulté 2 / 3", "Difficulté 3 / 3"];
   $("#levelMessage").textContent = messages[state.level];
   $("#levelDots").setAttribute("aria-label", `Niveau ${state.level} sur 3`);
   $$("#levelDots i").forEach((dot, index) => dot.classList.toggle("active", index < state.level));
@@ -764,8 +766,8 @@ function finishGame() {
   $("#resultAccuracy").textContent = `${accuracy} %`;
   $("#resultStreak").textContent = state.bestStreak;
   $("#resultLevel").textContent = state.level;
-  $("#resultTitle").textContent = state.score >= 9 ? "Trajectoire parfaite !" : state.score >= 7 ? "Belle trajectoire !" : state.score >= 5 ? "Vous progressez !" : "Encore un tour ?";
-  $("#resultMessage").textContent = state.score > oldBest ? "Nouveau record ! Vos réflexes sur les nombres complexes prennent de la vitesse." : "Chaque série renforce les automatismes. Votre meilleur score est conservé sur cet appareil.";
+  $("#resultTitle").textContent = "Résultats";
+  $("#resultMessage").textContent = state.score > oldBest ? "Nouveau record !" : "Série terminée.";
   renderOperationBreakdown();
   updateBestScore();
   showScreen("result");
@@ -778,6 +780,7 @@ function updateBestScore() {
 
 function goHome() {
   showScreen("home");
+  window.AstraMenu?.panel("menu");
   window.AstraCampaign?.refresh();
 }
 
@@ -789,7 +792,7 @@ function setTheme(theme) {
 }
 
 $$('[data-start]').forEach((button) => button.addEventListener("click", () => startGame(button.dataset.start)));
-$("#discoverButton").addEventListener("click", () => $("#modeSection").scrollIntoView({ behavior: "smooth" }));
+$("#discoverButton").addEventListener("click", () => window.AstraMenu?.panel("training"));
 $("#openLabButton").addEventListener("click", openLab);
 $("#labBackButton").addEventListener("click", goHome);
 $("#labResetButton").addEventListener("click", resetLabPoint);
