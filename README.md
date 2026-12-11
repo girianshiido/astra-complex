@@ -15,6 +15,10 @@ Un jeu pédagogique autonome pour s’entraîner au calcul avec les nombres comp
 - navigation au clavier et mise en page adaptée aux mobiles ;
 - aucune inscription, aucun serveur et aucune donnée transmise.
 
+## Version 3.4
+
+Atelier de résolution pas à pas : arbre d’expression sélectionnable, règles de réécriture exactes (distribution, regroupement, conjugué, quotient, puissances, i²), cinq familles d’exercices et trois difficultés, historique, annulation et indices. Vérification des égalités dans ℚ(i), statistiques locales. La notation exponentielle de l’angle nul est e^(0i).
+
 ## Version 3.3
 
 Sept nouveaux entraînements : forme exponentielle, puissances entières et Moivre, racines de l’unité, équations zⁿ = a (ensembles complets), second degré, affixes de vecteurs et de milieux/distances, classification de triangles en un sommet. QCM et saisie exacte, sauf classification (QCM). Mission avancée mixte, seize compétences et 48 étoiles. Aucune distinction de filière.

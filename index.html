@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="pwa.css">
   <link rel="stylesheet" href="mission.css">
   <link rel="stylesheet" href="geometry.css">
+  <link rel="stylesheet" href="workshop.css">
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -21,7 +22,7 @@
   <header class="site-header">
     <button class="brand" id="brandButton" type="button" aria-label="Retour à l’accueil">
       <span class="brand-mark" aria-hidden="true"><i>z</i><b>i</b></span>
-      <span><strong>Astra</strong><small>Complex · 3.3.1</small></span>
+      <span><strong>Astra</strong><small>Complex · 3.4.0</small></span>
     </button>
     <div class="header-actions">
       <div class="mini-stat" aria-label="Meilleur score">
@@ -85,6 +86,7 @@
         <button class="primary-button lab-launch" id="openLabButton" type="button">Ouvrir le laboratoire <span>↗</span></button>
       </section>
 
+      <section class="workshop-teaser" aria-label="Atelier de résolution"><div><p class="eyebrow"><span></span> Nouveau · Atelier de résolution</p><h2>Chaque égalité compte.</h2><p>Sélectionnez une sous-expression et appliquez des transformations algébriques pour construire votre propre solution.</p></div><button id="openWorkshop" type="button" class="primary-button compact">Ouvrir l’atelier →</button></section>
       <section id="missionHome" class="mission-home" aria-label="Académie orbitale"></section>
       <div class="mode-section" id="modeSection">
         <div class="section-heading">
@@ -115,6 +117,14 @@
         </div>
       </div>
     </section>
+
+<section class="screen workshop-screen" id="workshopScreen" aria-labelledby="wsTitle">
+ <div class="ws-top"><button class="back-button" id="wsBack" type="button">← Accueil</button><span id="wsStats"></span></div>
+ <div class="ws-heading"><p class="eyebrow"><span></span> Atelier de résolution</p><h1 id="wsTitle">Transformez l’expression.</h1><p>Construisez une chaîne d’égalités jusqu’à la forme algébrique réduite.</p></div>
+ <div class="ws-settings"><label>Opération <select id="wsType"><option value="mix">Mixte</option><option value="add">Addition</option><option value="sub">Soustraction</option><option value="mul">Multiplication</option><option value="div" selected>Division</option><option value="power">Puissances</option></select></label><label>Niveau <select id="wsLevel"><option value="1">1 · Fondations</option><option value="2">2 · Consolidation</option><option value="3">3 · Expertise</option></select></label><button class="ws-secondary" id="wsNew" type="button">Nouvelle expression</button></div>
+ <div class="ws-workspace"><div class="ws-main"><div class="ws-panel"><div class="ws-original"><small>Expression initiale</small><span id="wsInitial"></span></div><div class="ws-current"><div class="ws-caption"><span>Expression actuelle</span><span id="wsStepCount"></span></div><div id="wsExpression" aria-label="Expression interactive"></div><div class="ws-selection"><small>Sélection :</small><span id="wsSelection"></span><button id="wsParent" type="button" class="ws-secondary" title="Sélectionner la sous-expression parente">Élargir ↑</button><button id="wsRoot" type="button" class="ws-secondary">Tout</button></div></div></div><div class="ws-tools"><button class="ws-secondary" id="wsUndo" type="button">↶ Annuler</button><button class="ws-secondary" id="wsHint" type="button">✦ Indice</button><button class="primary-button compact" id="wsNext" type="button" hidden>Exercice suivant →</button></div><p id="wsFeedback" role="status" aria-live="polite"></p><details class="ws-details"><summary>Sous-expressions sélectionnables</summary><div id="wsTree"></div></details><details class="ws-details"><summary>Historique des égalités</summary><ol id="wsHistory"></ol></details></div>
+ <aside class="ws-rule-panel"><h2>Transformations</h2><p>Appliquez une règle à la sélection.</p><div id="wsRules"></div></aside></div>
+</section>
 
     <section class="screen lab-screen" id="labScreen" aria-labelledby="labTitle">
       <div class="lab-topline">
@@ -309,6 +319,7 @@
   <script src="advanced.js"></script>
   <script src="mission.js"></script>
   <script src="geometry.js"></script>
+  <script src="workshop.js"></script>
   <script src="pwa.js"></script>
 </body>
 </html>

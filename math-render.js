@@ -28,7 +28,7 @@ const AstraTypography = (function typography(){
      for(let j=0;j<terms.length;j++){
       const term=terms[j].replace(/\s/g,"");
       const a=term.match(/^([+-]?)(\d*)π(?:\/(\d+|n))?(k)?$/);
-      if(!a){if(term==="0"){if(!j)exponent+=num("0");continue;}valid=false;break;}
+      if(!a){if(term==="0"){if(!j)exponent+=num("0")+id("i");continue;}valid=false;break;}
       const [,sign,coefficient,den,k]=a;
       if(sign==="-")exponent+=op("−");else if(j)exponent+=op("+");
       const c=coefficient&&coefficient!=="1"?num(coefficient):"";
