@@ -16,3 +16,7 @@ math.astra-math{font-family:math,"STIX Two Math","Cambria Math","Latin Modern Ma
 .mission-feedback li{margin:5px 0}
 @media(max-width:620px){.mission-options button:has(mfrac){min-height:66px}.mission-options button math.astra-math{font-size:1.12em}.mission-feedback math.astra-math{font-size:1.08em}}
 @media(max-height:500px) and (orientation:landscape){.mission-options button:has(mfrac){min-height:57px}}
+
+/* Match the animated hero’s typesetting to the exercise screens. */
+.floating-equation span math.astra-math,.floating-equation b math.astra-math,.point-label math.astra-math{font-size:1em;font-style:normal;line-height:normal}
+.floating-equation b math.astra-math{font-size:1.12em}
