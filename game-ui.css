@@ -16,3 +16,47 @@ body[data-screen="title"] .site-header{border-color:#a9c7ff25}body[data-screen="
 
 /* Preserve the entire landscape portrait; no cover-cropping in the gallery. */
 .player-dialog .avatar-choice{aspect-ratio:256/200}.player-dialog .avatar-choice img{aspect-ratio:256/200;object-fit:contain}.player-preview{border-radius:18px;aspect-ratio:256/200}.player-preview img{object-fit:contain}.player-icon img,.menu-identity img,.title-secondary img{object-fit:contain!important;background:#101b32}
+
+/* Illustrated space setting and a single circular portrait system. */
+body[data-screen="title"]{background:#080e29 url("assets/space.webp") center center/cover no-repeat fixed}
+html[data-theme="dark"] body[data-screen="home"]{background:linear-gradient(180deg,rgba(5,12,32,.48),rgba(7,14,34,.78)),#080e29 url("assets/space.webp") center center/cover no-repeat fixed}
+body[data-screen="title"] .title-planet{display:none}
+body[data-screen="title"] .title-stars{opacity:.23;mix-blend-mode:screen}
+body[data-screen="title"] .title-content{filter:drop-shadow(0 3px 15px #040a22c0)}
+body[data-screen="title"] .title-emblem svg{overflow:visible}
+body[data-screen="title"] .title-emblem{animation:astra-emblem-float 5s ease-in-out infinite}
+@keyframes astra-emblem-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+html[data-theme="dark"] .game-menu-tile{background:linear-gradient(130deg,#142443ed,#192750dc);border-color:#9bbaff55;box-shadow:0 6px 24px #03071d66,inset 0 1px 0 #afccff1c}
+html[data-theme="dark"] .game-menu-tile:hover{border-color:#9fd9ff;box-shadow:0 0 17px #609dff45}
+html[data-theme="dark"] .game-menu-tile strong{color:#f4f8ff}html[data-theme="dark"] .game-menu-tile small{color:#c1d0e7}
+html[data-theme="dark"] .game-home .menu-identity{filter:drop-shadow(0 2px 6px #000b)}
+#playerDialog{width:min(770px,calc(100% - 32px));max-width:none;padding:clamp(16px,3vw,30px);border:1.5px solid #8cc9ff;border-radius:28px;background:radial-gradient(ellipse at 2% 0%,#384d8780,transparent 65%),linear-gradient(150deg,#14234beF,#172144f5 65%,#302750eF);box-shadow:0 0 28px #5d8fff66,inset 0 0 23px #6b9bff2c,0 20px 70px #0008;color-scheme:dark;max-height:calc(100dvh - 26px)}
+#playerDialog::backdrop{background:linear-gradient(#060e2726,#060e2740),#070f28 url("assets/space.webp") center/cover no-repeat;backdrop-filter:none}
+#playerDialog .player-dialog-head{margin-bottom:18px}
+#playerDialog .player-dialog-head h2{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(23px,4.5vw,32px);letter-spacing:.01em}
+#playerDialog .player-dialog-head h2::before,#playerDialog .player-dialog-head h2::after{content:"";width:clamp(0px,5vw,48px);height:1px;background:linear-gradient(90deg,transparent,#a4d5ff);box-shadow:0 0 5px #78aeff}
+#playerDialog .player-dialog-head h2::after{transform:rotate(180deg)}
+#playerDialog .player-dialog-head h2 svg{width:32px;height:32px;fill:#9ac8ff44;stroke:#e3f3ff;stroke-width:1.8}
+#playerDialog #playerClose{border:1px solid #9ebbf48a;background:#43558266;color:#e5f1ff}
+#playerDialog .player-identity-editor{grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:clamp(14px,3vw,26px)}
+#playerDialog .player-preview{width:100%;aspect-ratio:1;border-radius:50%;border:2px solid #ddf5ff;box-shadow:0 0 18px #76b8ff99,0 0 38px #436ee844;overflow:hidden;padding:0}
+#playerDialog .player-preview img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+#playerDialog .player-inputs{gap:9px 13px;grid-template-columns:65px minmax(0,1fr)}
+#playerDialog .player-inputs input,#playerDialog .player-inputs select{min-height:42px;width:100%;background:#e2e8ff;color:#152343;border:1px solid #f1f6ff;box-shadow:inset 0 1px 5px #1f3a6818;border-radius:11px}
+#playerDialog .avatar-heading{margin:8px 0 3px;color:#dfebff;font-size:16px}
+#playerDialog .avatar-heading span{background:linear-gradient(90deg,transparent,#92b8efb0)}
+#playerDialog .avatar-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,17px);justify-items:center}
+#playerDialog .avatar-choice{width:100%;max-width:132px;height:auto;min-height:0;aspect-ratio:1;display:grid;place-items:center;position:relative;padding:3px;border:2px solid #8ba7e177;border-radius:50%;background:#111c39;overflow:visible;box-shadow:0 4px 12px #0004}
+#playerDialog .avatar-choice img{width:100%;height:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;display:block}
+#playerDialog .avatar-choice[aria-pressed=true]{border:2px solid #d5faff;box-shadow:0 0 6px #e3f9ff,0 0 19px #36bcffb0}
+#playerDialog .avatar-check{bottom:3px;right:3px;border:2px solid #e6f4ff;background:#438de9;width:24px;height:24px;z-index:1}
+#playerDialog .player-form-actions{gap:14px;margin-top:12px}
+#playerDialog .player-form-actions button{min-height:49px;border-radius:999px;font-weight:700}
+#playerDialog #playerSwitch{background:linear-gradient(105deg,#39bcf8,#4352e8);border:1px solid #c2f1ff;box-shadow:0 0 16px #399fff80,inset 0 1px 5px #e6f6ff65}
+#playerDialog #playerCancel{background:#52629444;border:1px solid #aeb8f388;color:#eef3ff}
+#playerDialog .player-actions{margin-top:12px}
+#playerDialog #playerNotice{margin:5px 0 0}
+.player-icon img,.menu-identity img,.title-secondary img,.campaign-pilot img{aspect-ratio:1;object-fit:cover!important;border-radius:50%;background:#101b32}
+@media(max-width:620px){#playerDialog{width:calc(100% - 16px);padding:13px;border-radius:20px}#playerDialog .player-dialog-head{margin-bottom:12px}#playerDialog .player-dialog-head h2{font-size:23px;gap:7px}#playerDialog .player-dialog-head h2::before,#playerDialog .player-dialog-head h2::after{display:none}#playerDialog .player-dialog-head h2 svg{width:25px;height:25px}#playerDialog .player-identity-editor{grid-template-columns:76px minmax(0,1fr);gap:10px}#playerDialog .player-inputs{grid-template-columns:1fr;gap:5px}#playerDialog .player-inputs input,#playerDialog .player-inputs select{min-height:37px;font-size:16px;padding:6px 9px}#playerDialog .avatar-grid{gap:7px}#playerDialog .avatar-choice{padding:2px}#playerDialog .avatar-check{width:18px;height:18px;font-size:10px;bottom:0;right:0}#playerDialog .avatar-heading{font-size:13px;margin:6px 0 2px}#playerDialog .player-form-actions{margin-top:7px;gap:9px}#playerDialog .player-form-actions button{min-height:42px}}
+@media(max-height:500px) and (orientation:landscape){#playerDialog{max-width:min(760px,calc(100% - 20px));padding:10px 15px;max-height:calc(100dvh - 10px)}#playerDialog .player-dialog-head{margin-bottom:5px}#playerDialog .player-dialog-head h2{font-size:21px}#playerDialog .player-dialog-head h2 svg{width:22px;height:22px}#playerDialog .player-identity-editor{grid-template-columns:1fr;gap:5px}#playerDialog .player-preview{width:64px;justify-self:center}#playerDialog .player-inputs{grid-template-columns:1fr;gap:4px}#playerDialog .player-inputs input,#playerDialog .player-inputs select{min-height:32px;padding:5px 8px;font-size:15px}#playerDialog .avatar-heading{margin:0}#playerDialog .avatar-grid{gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}#playerDialog .avatar-choice{max-width:83px;padding:2px}#playerDialog .player-form-actions{margin-top:3px}#playerDialog .player-form-actions button{min-height:36px}#playerDialog .player-actions{margin-top:3px}}
+@media(prefers-reduced-motion:reduce){body[data-screen="title"] .title-emblem{animation:none}}

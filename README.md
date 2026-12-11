@@ -1,3 +1,7 @@
+## Version 4.1.3
+
+Fond spatial original illustré, fenêtre de joueur translucide, huit portraits recadrés au format carré pour un affichage circulaire homogène, et sélection accessible sur mobile. Images WebP intégrées au cache hors connexion.
+
 ## Version 4.1.0
 
 Écran titre animé, menu principal, nouvelle fiche joueur, cadrage des portraits et formulation des questions de géométrie.
