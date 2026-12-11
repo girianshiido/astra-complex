@@ -1,1 +1,17 @@
-.pwa-tools{display:flex;flex-wrap:wrap;justify-content:inherit;align-items:center;gap:8px;margin:16px 0}.pwa-tools button{border:1px solid var(--line-strong);background:var(--surface);color:var(--text);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer;font:600 12px inherit}.pwa-tools button[hidden]{display:none}.pwa-tools button:disabled{opacity:.55}.pwa-tools #appStatus{flex-basis:100%;font-size:12px;line-height:1.5;color:var(--muted)}.pwa-tools #appStatus:empty{display:none}.pwa-tools .update-ready{border-color:var(--mint);color:var(--mint);box-shadow:0 0 16px rgba(94,224,189,.26)}@media(max-width:960px){.pwa-tools{justify-content:center}}
+.pwa-tools{display:flex;flex-wrap:wrap;justify-content:inherit;align-items:center;gap:8px;margin:16px 0}
+.pwa-tools:has(#installApp[hidden]){display:none}
+.pwa-tools button{border:1px solid var(--line-strong);background:var(--surface);color:var(--text);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer;font:inherit;font-size:12px;font-weight:600}
+.pwa-tools button[hidden]{display:none}
+.site-header{position:relative}
+.header-actions .update-icon{position:relative;flex-shrink:0;color:var(--muted)}
+.header-actions .update-icon:disabled{opacity:.65;cursor:default}
+.header-actions .update-icon.update-ready{border-color:var(--mint);color:var(--mint);box-shadow:0 0 16px rgba(94,224,189,.46),inset 0 0 12px rgba(94,224,189,.12);background:var(--surface)}
+.update-dot{display:none;position:absolute;width:8px;height:8px;border-radius:50%;right:2px;top:2px;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.update-ready .update-dot{display:block}
+.update-checking svg{animation:astra-update-spin 1s linear infinite}
+@keyframes astra-update-spin{to{transform:rotate(360deg)}}
+.pwa-status{position:absolute;z-index:30;top:calc(100% - 5px);right:0;width:max-content;max-width:min(330px,calc(100vw - 28px));padding:10px 14px;background:var(--surface-solid);color:var(--text);border:1px solid var(--line-strong);border-radius:12px;font-size:12px;line-height:1.5;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.pwa-status:empty{display:none}
+@media(max-width:960px){.pwa-tools{justify-content:center}}
+@media(max-width:620px){.header-actions{gap:8px}.header-actions .icon-button{width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.update-checking svg{animation:none}}
