@@ -7,7 +7,7 @@ const AstraTypography = (function typography(){
   if(q)return frac(nodes(q[1]),nodes(q[2]));
   while(s.length){
    if(/^\s/.test(s)){s=s.slice(1);continue;}
-   if((m=s.match(/^(\d*π|\d+)\s*\/\s*(\d+)/))){out.push(frac(nodes(m[1]),num(m[2])));s=s.slice(m[0].length);continue;}
+   if((m=s.match(/^(\d*√\d+|\d*π|\d+)\s*\/\s*(\d+)/))){out.push(frac(nodes(m[1]),num(m[2])));s=s.slice(m[0].length);continue;}
    if((m=s.match(/^\((\d+\/\d+)\)(?=i)/))){out.push(nodes(m[1]));s=s.slice(m[0].length);continue;}
    if(s[0]==="√"){
     let rad="";
@@ -22,8 +22,9 @@ const AstraTypography = (function typography(){
    }
    if((m=s.match(/^[a-zA-Z]̄/))){out.push('<mover accent="true">'+id(m[0][0])+op("¯")+"</mover>");s=s.slice(m[0].length);continue;}
    if((m=s.match(/^\d+(?:[.,]\d+)?/))){out.push(num(m[0]));s=s.slice(m[0].length);continue;}
-   if((m=s.match(/^(?:arg|Re|Im)(?=\()/))){out.push('<mi mathvariant="normal">'+m[0]+"</mi>");s=s.slice(m[0].length);continue;}
-   if(/^[a-zA-Zπ]$/.test(s[0]))out.push(id(s[0]));else if(s[0]==="°")out.push(tag("msup",(out.pop()||row(""))+op("°")));else out.push(op(s[0]==="-"?"−":s[0]));s=s.slice(1);
+   if((m=s.match(/^(?:arg|Re|Im|cos|sin|tan)(?=\()/))){out.push('<mi mathvariant="normal">'+m[0]+"</mi>");s=s.slice(m[0].length);continue;}
+   if((m=s.match(/^[a-zA-Z]([₁₂₃₄])/))){out.push(tag("msub",id(m[0][0])+num({"₁":"1","₂":"2","₃":"3","₄":"4"}[m[1]])));s=s.slice(m[0].length);continue;}
+   if(/^[a-zA-Zπθ]$/.test(s[0]))out.push(id(s[0]));else if(s[0]==="°")out.push(tag("msup",(out.pop()||row(""))+op("°")));else out.push(op(s[0]==="-"?"−":s[0]));s=s.slice(1);
   }
   return out.join("");
  }
@@ -31,6 +32,7 @@ const AstraTypography = (function typography(){
  const expression=s=>wrap(nodes(s));
  function mixed(input){
   const s=String(input);let m;
+  if(s.includes("§"))return s.split("§").map((part,i)=>i%2?expression(part):esc(part).replace(/\n/g,"<br>")).join("");
   if((m=s.match(/^(Conjugué de |Argument dans ]−π ; π] de )(.+)$/)))return m[1].startsWith("Argument")?"Argument dans "+expression("]−π ; π]")+" de "+expression(m[2]):esc(m[1])+expression(m[2]);
   if((m=s.match(/^(On conserve la partie réelle : |On change le signe de la partie imaginaire : |Donc |On multiplie numérateur et dénominateur par |On simplifie : |L’argument demandé est |Le point a pour coordonnées |Ainsi )(.+?)(\.)$/)))return esc(m[1])+expression(m[2])+m[3];
   if((m=s.match(/^Le numérateur devient (.+) et le dénominateur vaut (.+)\.$/)))return "Le numérateur devient "+expression(m[1])+" et le dénominateur vaut "+expression(m[2])+".";

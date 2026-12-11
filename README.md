@@ -15,6 +15,10 @@ Un jeu pédagogique autonome pour s’entraîner au calcul avec les nombres comp
 - navigation au clavier et mise en page adaptée aux mobiles ;
 - aucune inscription, aucun serveur et aucune donnée transmise.
 
+## Version 3.1
+
+Quatre missions de trigonométrie complexe : conversions dans les deux sens, produit et quotient. Modules et coefficients exacts (radicaux rationnels), angles remarquables, réduction des arguments dans ]−π ; π], corrections en MathML, saisie libre et QCM. Les niveaux de difficulté ne correspondent à aucune filière scolaire. Progression et erreurs conservées.
+
 ## Version 3.0
 
 Nouvelle Académie orbitale : cinq compétences supplémentaires (conjugué, module exact, argument principal, puissances de i et quotients rationnels), trois niveaux, QCM et réponse libre, missions mixtes, étoiles, XP et révision locale des erreurs. Le laboratoire affiche aussi module et argument. L’application est installable en PWA avec fonctionnement hors ligne après chargement et contrôle explicite des mises à jour. Sous iOS, utiliser Safari > Partager > Sur l’écran d’accueil. Les records historiques sont conservés.
