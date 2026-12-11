@@ -1,3 +1,7 @@
+## Version 4.1.4
+
+Nouvelle icône spatiale originale, emblème z et anneau orbital, en PNG 192 et 512 pixels pour la PWA et 180 pixels pour iOS.
+
 ## Version 4.1.3
 
 Fond spatial original illustré, fenêtre de joueur translucide, huit portraits recadrés au format carré pour un affichage circulaire homogène, et sélection accessible sur mobile. Images WebP intégrées au cache hors connexion.
