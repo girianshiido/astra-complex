@@ -113,9 +113,9 @@ function formatExpression(problem) {
   const a = parenthesize(problem.a, true);
   const b = parenthesize(problem.b, true);
   if (problem.op === "÷") {
-    return `<span class="frac"><span class="num">${formatComplex(problem.a, true)}</span><span class="den">${formatComplex(problem.b, true)}</span></span>`;
+    return AstraTypography.expression(`(${formatComplex(problem.a)}) / (${formatComplex(problem.b)})`);
   }
-  return `${a} <span>${problem.op}</span> ${b}`;
+  return AstraTypography.expression(`${parenthesize(problem.a)} ${problem.op} ${parenthesize(problem.b)}`);
 }
 
 function nonZeroComplex(limit, allowPure = true) {
@@ -277,10 +277,17 @@ function solutionSteps(problem) {
 }
 
 function explain(problem) {
+  const renderStep = content => {
+    const fraction = content.match(/^<span class="mini-frac"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>$/);
+    const clean = s => s.replace(/<\/?(?:i|b)>/g, "");
+    if (fraction) return AstraTypography.wrap(AstraTypography.frac(AstraTypography.nodes(clean(fraction[1])), AstraTypography.nodes(clean(fraction[2]))));
+    if (content.startsWith("Conjugué : ")) return "Conjugué : " + AstraTypography.expression(clean(content.slice("Conjugué : ".length)));
+    return AstraTypography.expression(clean(content));
+  };
   return solutionSteps(problem).map((step, index) => `
     <div class="solution-step">
       <span class="step-number">${index + 1}</span>
-      <div><small>${step.label}</small><span class="step-math">${step.content}</span></div>
+      <div><small>${step.label}</small><span class="step-math">${renderStep(step.content)}</span></div>
     </div>
   `).join("");
 }
@@ -373,11 +380,11 @@ function renderLab() {
     setSvgLabel($("#transformLabel"), transformedPoint, meta.label);
   }
 
-  $("#labAffix").textContent = `z = ${formatComplex(labState.z)}`;
+  $("#labAffix").innerHTML = AstraTypography.expression(`z = ${formatComplex(labState.z)}`);
   $("#labCoordinates").textContent = `Re(z) = ${rawNumber(labState.z.re)} · Im(z) = ${rawNumber(labState.z.im)}`;
   const n = labState.z.re ** 2 + labState.z.im ** 2;
   const angle = n ? Math.atan2(labState.z.im,labState.z.re) : null;
-  $("#labPolar").textContent = `|z| = ${Number.isInteger(Math.sqrt(n)) ? Math.sqrt(n) : `√${n}`} · ${angle === null ? "Argument non défini" : `arg(z) ≈ ${(angle*180/Math.PI).toFixed(1).replace(".",",")}°`}`;
+  $("#labPolar").innerHTML = AstraTypography.expression(`|z| = ${Number.isInteger(Math.sqrt(n)) ? Math.sqrt(n) : `√${n}`}`) + " · " + (angle === null ? "Argument non défini" : AstraTypography.expression(`arg(z) ≈ ${(angle*180/Math.PI).toFixed(1).replace(".",",")}°`));
   $("#labRuleTitle").textContent = meta.title;
   $("#labRuleText").textContent = showTransformation
     ? `${meta.rule}  →  ${meta.label} = ${formatComplex(meta.transformed)}`
@@ -449,7 +456,7 @@ function nextLabChallenge() {
   challenge.finished = false;
   labState.z = complex(0, 0);
   $("#challengeRound").textContent = `${challenge.round} / ${challenge.total}`;
-  $("#challengeTarget").textContent = formatComplex(challenge.target);
+  $("#challengeTarget").innerHTML = AstraTypography.expression(formatComplex(challenge.target));
   $("#challengeProgress").style.width = `${((challenge.round - 1) / challenge.total) * 100}%`;
   $("#challengeFeedback").textContent = "Touchez une intersection du quadrillage.";
   $("#challengeFeedback").className = "challenge-feedback";
@@ -606,7 +613,7 @@ function renderQuestion() {
     button.className = "answer";
     button.dataset.value = keyOf(option.value);
     button.dataset.error = option.errorKey || "";
-    button.innerHTML = `<span class="answer-key">${index + 1}</span><span>${formatComplex(option.value, true)}</span>`;
+    button.innerHTML = `<span class="answer-key">${index + 1}</span><span>${AstraTypography.expression(formatComplex(option.value))}</span>`;
     button.addEventListener("click", () => answerQuestion(option, button));
     answers.appendChild(button);
   });

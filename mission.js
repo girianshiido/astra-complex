@@ -41,7 +41,7 @@ const AstraMath = (function mathEngine(){
    do{a=rnd(-3*l,3*l);b=rnd(-3*l,3*l);c=rnd(-l-1,l+1);d=rnd(-l-1,l+1);den=c*c+d*d;u=a*c+b*d;v=b*c-a*d;}while(!den||!c||!d||(!a&&!b)||(u%den===0&&v%den===0));
    p.question="("+z(a,b)+") / ("+z(c,d)+")";p.answer=[f(u,den),f(v,den)];
    p.wrong=[[f(u,den),f(-v,den)],[f(a*c-b*d,den),f(b*c+a*d,den)],[String(u),String(v)],[f(v,den),f(u,den)]];
-   p.steps=["On multiplie numérateur et dénominateur par "+z(c,-d)+".","Le numérateur devient "+z(u,v)+" et le dénominateur vaut "+c+"² + ("+d+")² = "+den+".","On simplifie : "+z(...p.answer)+"."];
+   p.steps=["On multiplie numérateur et dénominateur par "+z(c,-d)+".","Le numérateur devient "+z(u,v)+" et le dénominateur vaut "+"("+c+")² + ("+d+")² = "+den+".","On simplifie : "+z(...p.answer)+"."];
   }
   const key=x=>JSON.stringify(x);const used=new Set([key(p.answer)]);const opts=[p.answer];
   for(const x of p.wrong){if(!used.has(key(x))){used.add(key(x));opts.push(x)}if(opts.length===4)break}
@@ -68,7 +68,7 @@ const AstraMath = (function mathEngine(){
  const profile=Object.assign({stars:{},seen:{},correct:{},errors:[],xp:0,rounds:0},load());
  let run=null;let manual=false;
  const escape=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
- const math=s=>escape(s).replace(/i\^([−-]?\d+)/g,"i<sup>$1</sup>");
+ const math=AstraTypography.mixed;
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const star=n=>"★".repeat(n)+"☆".repeat(3-n);
  function renderHome(){
