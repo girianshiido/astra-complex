@@ -262,7 +262,7 @@ function solutionSteps(problem) {
     const bc = productStep(a.im, b.re);
     return [
       { label: "Développer", content: `(${ac}) + (${ad})<i>i</i> + (${bc})<i>i</i> + (${bd})<i>i</i>²` },
-      { label: "Utiliser i² = −1", content: `[${ac} − ${bd}] + [${ad} + ${bc}]<i>i</i>` },
+      { label: "Utiliser i² = −1", content: `(${ac} − ${bd}) + (${ad} + ${bc})<i>i</i>` },
       { label: "Réduire", content: `<b>${R}</b>` }
     ];
   }
@@ -271,7 +271,7 @@ function solutionSteps(problem) {
   const numeratorImaginary = subtractionStep(a.im * b.re, a.re * b.im);
   return [
     { label: "Multiplier par le conjugué", content: `Conjugué : ${conjugate}` },
-    { label: "Calculer", content: `<span class="mini-frac"><span>[${numeratorReal}] + [${numeratorImaginary}]<i>i</i></span><span>${squareStep(b.re)} + ${squareStep(b.im)}</span></span>` },
+    { label: "Calculer", content: `<span class="mini-frac"><span>(${numeratorReal}) + (${numeratorImaginary})<i>i</i></span><span>${squareStep(b.re)} + ${squareStep(b.im)}</span></span>` },
     { label: "Simplifier", content: `<b>${R}</b>` }
   ];
 }
