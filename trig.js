@@ -67,5 +67,12 @@ const AstraTrig = (function trigEngine(){
  }
  function parse(p,values){const x=parseRoot(values[0]),y=p.type==="toAlg"?parseRoot(values[1]):parseAngle(values[1]);return x===null||y===null||p.type!=="toAlg"&&(x==="0"||x.startsWith("-"))?null:[x,y]}
  function display(p,v){return fmt(p.type==="toAlg"?alg(v):polar(...v))}
- return {labels,descriptions,types,make,display,parse,root,angleText,coordinates,parseRoot,polar,alg};
+ function formatNotation(input,notation="compact"){
+ // Preserve the canonical problem strings, including those saved for revision.
+ return String(input).replace(/((?:\d*√\d+|\d+)(?:\/\d+)?)?\(cos\(([^()]*)\) \+ i sin\(\2\)\)/g,(_,rho,theta)=>{
+  if(notation==="expanded")return (rho||"")+"(cos("+theta+") + sin("+theta+")i)";
+  return "["+(rho||"1")+", "+theta+"]";
+ });
+}
+ return {labels,descriptions,types,make,display,parse,root,angleText,coordinates,parseRoot,polar,alg,formatNotation};
 })();

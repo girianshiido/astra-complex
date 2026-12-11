@@ -15,6 +15,10 @@ Un jeu pédagogique autonome pour s’entraîner au calcul avec les nombres comp
 - navigation au clavier et mise en page adaptée aux mobiles ;
 - aucune inscription, aucun serveur et aucune donnée transmise.
 
+## Version 3.1.1
+
+Notation trigonométrique configurable : [ρ, θ] par défaut, ou ρ(cos(θ) + sin(θ)i). Le choix est mémorisé et s’applique aux questions, aux réponses et aux corrections, y compris aux erreurs enregistrées.
+
 ## Version 3.1
 
 Quatre missions de trigonométrie complexe : conversions dans les deux sens, produit et quotient. Modules et coefficients exacts (radicaux rationnels), angles remarquables, réduction des arguments dans ]−π ; π], corrections en MathML, saisie libre et QCM. Les niveaux de difficulté ne correspondent à aucune filière scolaire. Progression et erreurs conservées.
