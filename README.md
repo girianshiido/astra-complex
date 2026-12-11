@@ -17,7 +17,7 @@ Un jeu pédagogique autonome pour s’entraîner au calcul avec les nombres comp
 
 ## Version 3.2
 
-Laboratoire avancé à deux complexes déplaçables : somme, différence, produit et quotient, calcul exact des affixes et modules, arguments principaux en radians ou degrés, construction géométrique, cercle unité, échelle adaptative, exemples et saisie des coordonnées. Les modes historiques restent accessibles.
+Laboratoire avancé à deux complexes déplaçables : somme, différence, produit et quotient, calcul exact des affixes et modules, arguments principaux en radians ou degrés, construction géométrique, cercle unité, repère de manipulation fixe de −5 à 5, vue d’ensemble à la demande lorsque le résultat sort du cadre, exemples et saisie des coordonnées. Les modes historiques restent accessibles.
 
 ## Version 3.1.1
 
