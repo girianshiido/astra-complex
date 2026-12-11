@@ -23,7 +23,7 @@
   <header class="site-header">
     <button class="brand" id="brandButton" type="button" aria-label="Retour à l’accueil">
       <span class="brand-mark" aria-hidden="true"><i>z</i><b>i</b></span>
-      <span><strong>Astra</strong><small>Complex · 3.4.1</small></span>
+      <span><strong>Astra</strong><small>Complex · 4.0.0</small></span>
     </button>
     <div class="header-actions">
       <div class="mini-stat" aria-label="Meilleur score">
@@ -49,8 +49,8 @@
         <p class="hero-intro">Un entraînement vif et visuel pour développer vos réflexes, comprendre vos erreurs et apprivoiser <i>i</i>.</p>
         <div class="pwa-tools" aria-label="Application"><button type="button" id="installApp">Installer</button></div>
         <div class="hero-actions">
-          <button class="primary-button" type="button" data-start="mix">
-            Commencer le défi
+          <button class="primary-button" type="button" id="startCampaign">
+            Lancer la campagne
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
           </button>
           <button class="text-button" id="discoverButton" type="button">Choisir un entraînement</button>
@@ -76,6 +76,7 @@
         </div>
       </div>
 
+      <section id="campaignHome" class="campaign-home" aria-label="Campagne spatiale"></section>
       <section class="lab-teaser" aria-labelledby="labTeaserTitle">
         <div class="lab-teaser-visual" aria-hidden="true">
           <span class="teaser-axis teaser-x"></span><span class="teaser-axis teaser-y"></span>
@@ -311,7 +312,7 @@
 
   <dialog id="playerDialog" class="player-dialog">
    <div class="player-dialog-head"><h2>Profils de joueurs</h2><button type="button" class="ws-secondary" id="playerClose" aria-label="Fermer">×</button></div>
-   <label>Choisir un profil<select id="playerSelect"></select></label><label>Nom du profil<input id="playerName" maxlength="24" autocomplete="off"></label>
+   <label>Choisir un profil<select id="playerSelect"></select></label><label>Nom du profil<input id="playerName" maxlength="24" autocomplete="off"></label><label>Parcours scolaire<select id="playerTrack"><option value="">Choisir un niveau…</option><option value="first">1re STI2D</option><option value="terminal">Terminale STI2D</option><option value="expert">Maths expertes</option></select></label>
    <div class="player-actions"><button type="button" class="primary-button compact" id="playerSwitch">Jouer avec ce profil</button><button type="button" class="ws-secondary" id="playerRename">Renommer</button><button type="button" class="ws-secondary" id="playerDelete">Supprimer</button></div>
    <label>Nouveau joueur<input id="newPlayerName" maxlength="24" placeholder="Nom" autocomplete="off"></label><button type="button" class="ws-secondary" id="playerCreate">+ Créer un profil</button><p id="playerNotice" role="status"></p>
   </dialog>

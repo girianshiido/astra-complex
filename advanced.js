@@ -19,8 +19,8 @@ const AstraAdvanced = (function advancedEngine(){
  const coords=(r,k)=>[mul(r,cosSq(k)),mul(r,cosSq(6-k))];
  const order=(a,b)=>rv(a[0])-rv(b[0])||rv(a[1])-rv(b[1]);
  const canonical=v=>[v.slice(0,2),v.slice(2,4)].sort(order).flat();
- const labels={exp:"Forme exponentielle",moivre:"Puissances et Moivre",unity:"Racines de l’unité",nth:"Équations zⁿ = a",quadratic:"Équations du second degré",affix:"Affixes et distances",triangle:"Configurations géométriques"};
- const descriptions={exp:"Conversions exactes",moivre:"Puissances entières et arguments",unity:"Racines et angles du polygone régulier",nth:"Ensemble complet des solutions",quadratic:"Discriminant et racines complexes",affix:"Vecteurs, milieux et longueurs",triangle:"Triangles, orthogonalité et égalité de longueurs"};
+ const labels={linear:"Équations du premier degré",square:"Équations z² = a réel",exp:"Forme exponentielle",moivre:"Puissances et Moivre",unity:"Racines de l’unité",nth:"Équations zⁿ = a",quadratic:"Équations du second degré",affix:"Affixes et distances",triangle:"Configurations géométriques"};
+ const descriptions={linear:"Isoler l’inconnue complexe",square:"Racines carrées des réels",exp:"Conversions exactes",moivre:"Puissances entières et arguments",unity:"Racines et angles du polygone régulier",nth:"Ensemble complet des solutions",quadratic:"Discriminant et racines complexes",affix:"Vecteurs, milieux et longueurs",triangle:"Triangles, orthogonalité et égalité de longueurs"};
  const types=Object.keys(labels),classNames=["Ni rectangle ni isocèle en A","Isocèle en A, non rectangle en A","Rectangle en A, non isocèle en A","Rectangle isocèle en A"];
  const rootFields=["Module exact","Coefficient de π"],complexFields=["Partie réelle","Partie imaginaire"];
  const power=(r,t,n)=>{let [a,d=1]=pair(r);return [n<0?f(d**(-n),a**(-n)):f(a**n,d**n),normalized(mul(t,String(n)))]};
@@ -57,6 +57,18 @@ const AstraAdvanced = (function advancedEngine(){
    p.mode="family";p.n=n;p.fields=["Module des solutions","Coefficient de π de l’angle initial"];p.question=fmt("z^"+n+" = "+exp(w,t));p.prompt="Déterminez toutes les solutions. L’angle initial doit appartenir à ]−π/"+n+" ; π/"+n+"].";p.answer=[rho,initial];
    p.steps=["L’équation des modules est "+fmt("ρ^"+n+" = "+radical(w))+", donc "+fmt("ρ = "+radical(rho))+".","Les arguments vérifient "+fmt(n+"θ = "+angle(t)+" + 2πk")+" ; on divise par "+n+".","Les "+n+" solutions distinctes sont "+fmt(family(rho,initial,n))+"."];
    wrong=[[mul(rho,"4"),initial],[rho,mul(initial,"-1")],[rho,f(1,3*n)],[mul(rho,"9"),initial]];data={n,w,t,rho};
+  }else if(type==="linear"){
+   const a=pick([-3,-2,-1,1,2,3]),b=l===1?0:rnd(-3,3),c=rnd(-6,6),d=rnd(-6,6),den=a*a+b*b;
+   p.mode="complex";p.fields=complexFields;p.question=fmt("("+z([sq(String(a)),sq(String(b))])+")z = "+z([sq(String(c)),sq(String(d))]));p.prompt="Résolvez dans ℂ.";
+   p.answer=[sq(f(a*c+b*d,den)),sq(f(a*d-b*c,den))];
+   p.steps=["On divise par le coefficient non nul : "+fmt("z = ("+z([sq(String(c)),sq(String(d))])+") / ("+z([sq(String(a)),sq(String(b))])+")")+".","Si nécessaire, on multiplie par le conjugué du dénominateur.","Donc "+fmt("z = "+z(p.answer))+"."];
+   wrong=[[neg(p.answer[0]),p.answer[1]],[p.answer[0],neg(p.answer[1])],[p.answer[1],p.answer[0]]];data={a,b,c,d};
+  }else if(type==="square"){
+   const a=pick(l===1?[-25,-16,-9,-4,-1,0,1,4,9,16,25]:[-28,-18,-12,-8,-3,-2,0,2,3,5,8,12,18,28]);
+   p.mode="roots";p.fields=["Re(z₁)","Im(z₁)","Re(z₂)","Im(z₂)"];p.question=fmt("z² = "+a);p.prompt="Résolvez dans ℂ. Si la solution est unique, saisissez-la deux fois.";
+   p.answer=a<0?canonical(["0",String(a),"0",String(-a)]):canonical([String(-a),"0",String(a),"0"]);
+   p.steps=[a<0?"Le second membre est négatif : "+fmt("z² = (i√"+(-a)+")²")+".":a===0?"Un carré est nul si et seulement si sa base est nulle.":"Le second membre est positif : "+fmt("z² = (√"+a+")²")+".","On factorise par différence de deux carrés.","L’ensemble des solutions est "+fmt(setText(p.answer))+"."];
+   wrong=[canonical([p.answer[1],p.answer[0],p.answer[3],p.answer[2]]),canonical([...p.answer.slice(0,2),...p.answer.slice(0,2)]),canonical([sq(String(a)),"0",sq(String(-a)),"0"])];data={a};
   }else if(type==="quadratic"){
    let a,b,c,delta,roots;
    if(l===1||rnd(0,2)>0){

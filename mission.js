@@ -71,7 +71,13 @@ const AstraMath = (function mathEngine(){
  const $=s=>document.querySelector(s), root=$("#missionScreen"), home=$("#missionHome"), storeKey="astra-missions-v3";
  const load=()=>{try{return JSON.parse(AstraPlayers.store.getItem(storeKey)||"{}")||{}}catch{return {}}};
  const save=()=>{try{AstraPlayers.store.setItem(storeKey,JSON.stringify(profile))}catch{}};
- const profile=Object.assign({stars:{},seen:{},correct:{},errors:[],xp:0,rounds:0},load());
+ const P=AstraProgress,track=AstraPlayers.track(),worlds=P.route(track),allowed=M.types.filter(t=>P.allows(track,t));
+ const has=t=>allowed.includes(t),reviews=(all=false)=>P.pendingReviews(profile,Date.now(),all).filter(x=>has(x.question.type));
+ const profile=P.init(Object.assign({stars:{},seen:{},correct:{},errors:[],xp:0,rounds:0},load()));
+ profile.campaignByTrack=profile.campaignByTrack||{};profile.dailyByTrack=profile.dailyByTrack||{};
+ profile.campaign=profile.campaignByTrack[track]||(profile.campaignByTrack[track]={});
+ profile.daily=profile.dailyByTrack[track]||(profile.dailyByTrack[track]={records:{},pending:null});
+ save();
  let run=null;let manual=false;let selectedLevel=1;
  let notation="compact";try{if(AstraPlayers.store.getItem("astra-trig-notation")==="expanded")notation="expanded"}catch{}
  const setNotation=value=>{notation=value==="expanded"?"expanded":"compact";try{AstraPlayers.store.setItem("astra-trig-notation",notation)}catch{};home.querySelectorAll("[data-notation]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.notation===notation)));};
@@ -79,27 +85,62 @@ const AstraMath = (function mathEngine(){
  const math=s=>AstraTypography.mixed(AstraTrig.formatNotation(s,notation));
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const star=n=>"★".repeat(n)+"☆".repeat(3-n);
- const title=t=>t==="review"?"Révision ciblée":t==="mix"?"Grande mission":t==="trigMix"?"Mission trigonométrique":t==="advancedMix"?"Mission avancée":M.labels[t];
+ const title=t=>t==="daily"?"Défi quotidien":t==="campaign"?(worlds[run?.world]?.name||"Campagne")+" · "+["","Exploration","Navigation","Épreuve orbitale"][run?.level||1]:t==="review"||t==="reviewAll"?"Révision espacée":t==="mix"?"Grande mission":t==="trigMix"?"Mission trigonométrique":t==="advancedMix"?"Mission avancée":M.labels[t];
+
+ function renderCampaign(){
+  const day=P.keyDate(),record=profile.daily.records[day],pending=profile.daily.pending?.day===day,cleared=worlds.reduce((n,w)=>n+P.worldDone(profile,w.id),0),doneWorlds=worlds.filter(w=>P.worldDone(profile,w.id)===3).length,total=worlds.length*3;
+  const due=reviews(),all=reviews(true),mastered=Object.values(profile.reviews).filter(x=>x.mastered&&has(x.question.type)).length;
+  const next=all.find(x=>x.due>Date.now()),nextText=next?new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(next.due)):"";
+  const planet=(w,i)=>{
+   const n=P.worldDone(profile,w.id),open=P.unlocked(profile,i,worlds),label=n===3?"Conquis":open?"Accessible":"Verrouillé";
+   return '<article class="campaign-world '+(open?"unlocked":"locked")+(n===3?" conquered":"")+'" style="--planet:'+w.color+'"><div class="world-art"><span class="world-orbit"></span><span class="world-sphere"></span><span class="world-index">'+String(i+1).padStart(2,"0")+'</span></div><div class="world-copy"><span class="world-status">'+label+' · '+n+'/3</span><h3>'+escape(w.name)+'</h3><p>'+escape(w.subtitle)+'</p><small>'+w.skills.map(t=>escape(M.labels[t])).join(" · ")+'</small></div><div class="world-legs">'+[1,2,3].map(l=>'<button type="button" data-world="'+i+'" data-leg="'+l+'" '+(!open||l>n+1?"disabled":"")+' class="'+(l<=n?"cleared":"")+'">'+(l<=n?"✓ ":"")+["","Exploration","Navigation","Épreuve"][l]+'</button>').join("")+'</div></article>';
+  };
+  $("#campaignHome").innerHTML='<div class="campaign-head"><div><p class="eyebrow"><span></span> Campagne · Astra 4</p><h2>La traversée des étoiles.</h2><p>Commandant '+escape(AstraPlayers.current().name)+' · '+P.tracks[track]+' · '+doneWorlds+'/'+worlds.length+' mondes conquis · '+cleared+'/'+total+' missions</p></div><div class="campaign-meter"><strong>'+Math.round(cleared/total*100)+' %</strong><div><i style="width:'+(cleared/total*100)+'%"></i></div></div></div><div class="campaign-dash"><article class="campaign-side"><div><span class="campaign-kicker">Signal du jour · '+escape(new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long"}).format(new Date()))+'</span><h3>Défi quotidien</h3><p>'+(record?record.score+'/'+record.total+' · terminé':pending?"Mission en cours · reprenez votre vol":"10 questions identiques pour ce parcours")+' · '+P.streak(profile,day)+' j de série</p></div><button type="button" class="primary-button compact" id="dailyLaunch" '+(record?"disabled":"")+'>'+(record?"Terminé ✓":pending?"Reprendre":"Relever le défi →")+'</button></article><article class="campaign-side"><div><span class="campaign-kicker">Balise de rappel</span><h3>Révision espacée</h3><p>'+due.length+' à réviser · '+all.length+' en cours · '+mastered+' consolidées'+(nextText?' · prochain rappel '+escape(nextText):'')+'</p></div><div class="campaign-review-actions"><button id="reviewLaunch" type="button" class="primary-button compact" '+(!due.length?"disabled":"")+'>Réviser ('+due.length+')</button><button id="reviewAny" type="button" class="ws-secondary" '+(!all.length?"disabled":"")+'>Sans attendre</button></div></article></div><div class="campaign-map">'+worlds.map(planet).join("")+'</div><p class="campaign-foot">Obtenez au moins 75 % pour accéder à la mission suivante. La dernière épreuve réunit les compétences de votre parcours. Les entraînements libres restent accessibles.</p>';
+  $("#campaignHome").querySelectorAll("[data-world]").forEach(b=>b.onclick=()=>start("campaign",Number(b.dataset.leg),Number(b.dataset.world)));
+  $("#dailyLaunch").onclick=()=>start("daily",2);$("#reviewLaunch").onclick=()=>start("review",selectedLevel);$("#reviewAny").onclick=()=>start("reviewAll",selectedLevel);
+ }
+
  function renderHome(){
-  const total=M.types.reduce((s,t)=>s+(profile.stars[t]||0),0);
-  home.innerHTML='<div class="mission-heading"><div><p class="eyebrow"><span></span> Astra 3 · Académie orbitale</p><h2>Explorez de nouvelles orbites.</h2><p>Maîtrisez seize compétences, en QCM ou en réponse libre.</p></div><div class="mission-rank"><strong>'+total+' / '+(3*M.types.length)+' étoiles</strong><small>'+profile.xp+' XP · '+profile.rounds+' missions</small></div></div><div class="mission-settings"><label>Niveau <select id="missionLevel"><option value="1" '+(selectedLevel===1?"selected":"")+'>1 · Fondations</option><option value="2" '+(selectedLevel===2?"selected":"")+'>2 · Consolidation</option><option value="3" '+(selectedLevel===3?"selected":"")+'>3 · Expertise</option></select></label><label class="mission-toggle"><input type="checkbox" id="missionManual" '+(manual?"checked":"")+'> Réponse libre</label></div><h3 class="mission-section-title">Calcul algébrique et repères</h3><div class="mission-grid">'+basicTypes.map(t=>'<button data-mission="'+t+'" class="mission-tile"><strong>'+escape(M.labels[t])+'</strong><small>'+escape(M.descriptions[t])+'</small><span class="mission-stars" aria-label="'+(profile.stars[t]||0)+' étoiles sur 3">'+star(profile.stars[t]||0)+'</span><span class="mission-mastery">'+(profile.seen[t]?Math.round(100*(profile.correct[t]||0)/profile.seen[t])+" % · "+profile.seen[t]+" réponses":"À découvrir")+'</span></button>').join("")+'</div><h3 class="mission-section-title">Forme trigonométrique</h3><div class="notation-setting"><span id="notationLabel">Notation</span><div class="notation-switch" role="group" aria-labelledby="notationLabel"><button type="button" data-notation="compact" aria-pressed="'+(notation==="compact")+'">'+AstraTypography.expression("[ρ, θ]")+'</button><button type="button" data-notation="expanded" aria-pressed="'+(notation==="expanded")+'">'+AstraTypography.expression("ρ(cos(θ) + sin(θ)i)")+'</button></div></div><div class="mission-grid trig-grid">'+trigTypes.map(t=>'<button data-mission="'+t+'" class="mission-tile"><strong>'+escape(M.labels[t])+'</strong><small>'+escape(M.descriptions[t])+'</small><span class="mission-stars" aria-label="'+(profile.stars[t]||0)+' étoiles sur 3">'+star(profile.stars[t]||0)+'</span><span class="mission-mastery">'+(profile.seen[t]?Math.round(100*(profile.correct[t]||0)/profile.seen[t])+" % · "+profile.seen[t]+" réponses":"À découvrir")+'</span></button>').join("")+'</div><h3 class="mission-section-title">Complexes avancés</h3><div class="mission-grid advanced-grid">'+advancedTypes.map(t=>'<button data-mission="'+t+'" class="mission-tile"><strong>'+escape(M.labels[t])+'</strong><small>'+escape(M.descriptions[t])+'</small><span class="mission-stars" aria-label="'+(profile.stars[t]||0)+' étoiles sur 3">'+star(profile.stars[t]||0)+'</span><span class="mission-mastery">'+(profile.seen[t]?Math.round(100*(profile.correct[t]||0)/profile.seen[t])+" % · "+profile.seen[t]+" réponses":"À découvrir")+'</span></button>').join("")+'</div><div class="mission-actions"><button class="primary-button compact" data-mission="advancedMix">Mission avancée →</button><button class="mission-secondary" data-mission="trigMix">Mission trigonométrique →</button><button class="mission-secondary" data-mission="mix">Grande mission →</button><button class="mission-secondary" data-mission="review" '+(!profile.errors.length?"disabled":"")+'>Revoir les erreurs ('+profile.errors.length+')</button></div>';
+  renderCampaign();
+  const total=allowed.reduce((s,t)=>s+(profile.stars[t]||0),0);
+  home.innerHTML='<div class="mission-heading"><div><p class="eyebrow"><span></span> Astra 3 · Académie orbitale</p><h2>Explorez de nouvelles orbites.</h2><p>Maîtrisez les '+allowed.length+' compétences de votre parcours, en QCM ou en réponse libre.</p></div><div class="mission-rank"><strong>'+total+' / '+(3*allowed.length)+' étoiles</strong><small>'+profile.xp+' XP · '+profile.rounds+' missions</small></div></div><div class="mission-settings"><label>Niveau <select id="missionLevel"><option value="1" '+(selectedLevel===1?"selected":"")+'>1 · Fondations</option><option value="2" '+(selectedLevel===2?"selected":"")+'>2 · Consolidation</option><option value="3" '+(selectedLevel===3?"selected":"")+'>3 · Expertise</option></select></label><label class="mission-toggle"><input type="checkbox" id="missionManual" '+(manual?"checked":"")+'> Réponse libre</label></div><h3 class="mission-section-title">Calcul algébrique et repères</h3><div class="mission-grid">'+basicTypes.filter(has).map(t=>'<button data-mission="'+t+'" class="mission-tile"><strong>'+escape(M.labels[t])+'</strong><small>'+escape(M.descriptions[t])+'</small><span class="mission-stars" aria-label="'+(profile.stars[t]||0)+' étoiles sur 3">'+star(profile.stars[t]||0)+'</span><span class="mission-mastery">'+(profile.seen[t]?Math.round(100*(profile.correct[t]||0)/profile.seen[t])+" % · "+profile.seen[t]+" réponses":"À découvrir")+'</span></button>').join("")+'</div><h3 class="mission-section-title">Forme trigonométrique</h3><div class="notation-setting"><span id="notationLabel">Notation</span><div class="notation-switch" role="group" aria-labelledby="notationLabel"><button type="button" data-notation="compact" aria-pressed="'+(notation==="compact")+'">'+AstraTypography.expression("[ρ, θ]")+'</button><button type="button" data-notation="expanded" aria-pressed="'+(notation==="expanded")+'">'+AstraTypography.expression("ρ(cos(θ) + sin(θ)i)")+'</button></div></div><div class="mission-grid trig-grid">'+trigTypes.filter(has).map(t=>'<button data-mission="'+t+'" class="mission-tile"><strong>'+escape(M.labels[t])+'</strong><small>'+escape(M.descriptions[t])+'</small><span class="mission-stars" aria-label="'+(profile.stars[t]||0)+' étoiles sur 3">'+star(profile.stars[t]||0)+'</span><span class="mission-mastery">'+(profile.seen[t]?Math.round(100*(profile.correct[t]||0)/profile.seen[t])+" % · "+profile.seen[t]+" réponses":"À découvrir")+'</span></button>').join("")+'</div><h3 class="mission-section-title">Complexes avancés</h3><div class="mission-grid advanced-grid">'+advancedTypes.filter(has).map(t=>'<button data-mission="'+t+'" class="mission-tile"><strong>'+escape(M.labels[t])+'</strong><small>'+escape(M.descriptions[t])+'</small><span class="mission-stars" aria-label="'+(profile.stars[t]||0)+' étoiles sur 3">'+star(profile.stars[t]||0)+'</span><span class="mission-mastery">'+(profile.seen[t]?Math.round(100*(profile.correct[t]||0)/profile.seen[t])+" % · "+profile.seen[t]+" réponses":"À découvrir")+'</span></button>').join("")+'</div><div class="mission-actions"><button class="primary-button compact" data-mission="advancedMix">Mission avancée →</button><button class="mission-secondary" data-mission="trigMix">Mission trigonométrique →</button><button class="mission-secondary" data-mission="mix">Grande mission →</button><button class="mission-secondary" data-mission="reviewAll" '+(!reviews(true).length?"disabled":"")+'>Revoir les erreurs ('+reviews(true).length+')</button></div>';
+  if(!advancedTypes.some(has)){home.querySelector(".advanced-grid").previousElementSibling.hidden=true;home.querySelector(".advanced-grid").hidden=true;home.querySelector("[data-mission=advancedMix]").hidden=true;}
   home.querySelectorAll("[data-notation]").forEach(b=>b.onclick=()=>setNotation(b.dataset.notation));
   $("#missionLevel").addEventListener("change",e=>selectedLevel=Number(e.target.value));
   $("#missionManual").addEventListener("change",e=>manual=e.target.checked);
   home.querySelectorAll("[data-mission]").forEach(b=>b.onclick=()=>start(b.dataset.mission,Number($("#missionLevel").value)));
  }
- function start(type,level){
-  const count=type==="mix"?10:8;
-  let questions=[];
-  if(type==="review")questions=profile.errors.slice(0,10);
-  else{
-   let types=type==="mix"?M.shuffle(M.types):type==="trigMix"?[...M.shuffle(trigTypes),...M.shuffle(trigTypes)]:type==="advancedMix"?[...M.shuffle(advancedTypes),M.shuffle(advancedTypes)[0]]:Array(count).fill(type);
-   let used=new Set();for(const t of types){let p,i=0;do{p=M.make(t,level);i++}while(used.has(p.id)&&i<50);used.add(p.id);questions.push(p)}
+
+ function start(type,level,world){
+  const day=P.keyDate(),count=8;
+  if(type==="daily"){
+   if(profile.daily.records[day])return;
+   const pending=profile.daily.pending;
+   if(pending?.day===day&&pending.run){
+    run=JSON.parse(JSON.stringify(pending.run));showScreen("mission");
+    if(run.answered){run.index++;run.answered=false;if(run.index>=run.questions.length){finish();return;}}
+    saveDaily();render();return;
+   }
   }
-  if(!questions.length)return;
-  run={type,level,questions,index:0,score:0,streak:0,best:0,answered:false,manual,results:{},xp:0};
-  showScreen("mission");render();
+  let questions=[];
+  const generate=types=>{const used=new Set();for(const t of types){let p,i=0;do{p=M.make(t,level);i++;}while(used.has(p.id)&&i<50);used.add(p.id);questions.push(p);}};
+  if(type==="review"||type==="reviewAll")questions=reviews(type==="reviewAll").slice(0,10).map(x=>x.question);
+  else if(type==="campaign"){
+   if(!worlds[world]||!P.unlocked(profile,world,worlds)||level<1||level>Math.min(3,P.worldDone(profile,worlds[world].id)+1))return;
+   const skills=world===worlds.length-1&&level===3?allowed:worlds[world].skills;
+   generate(P.sequence(skills,world===worlds.length-1&&level===3?Math.max(12,allowed.length):level===3?12:8,M.shuffle));
+  }else if(type==="daily"){
+   P.seeded("astra-daily-v1:"+track+":"+day,()=>generate(P.sequence(allowed,10,M.shuffle)));
+  }else{
+   const group=type==="mix"?allowed:type==="trigMix"?trigTypes.filter(has):type==="advancedMix"?advancedTypes.filter(has):has(type)?[type]:[];
+   if(!group.length)return;
+   generate(P.sequence(group,type==="mix"?Math.max(10,allowed.length):count,M.shuffle));
+  }
+  if(!questions.length){renderHome();return;}
+  run={type,level,world,day:type==="daily"?day:null,questions,index:0,score:0,streak:0,best:0,answered:false,manual:type==="daily"?false:manual,results:{},xp:0};
+  saveDaily();showScreen("mission");render();
  }
+ function saveDaily(){if(run?.type==="daily"){profile.daily.pending={day:run.day,run:JSON.parse(JSON.stringify(run))};save();}}
  function render(){
   const p=run.questions[run.index];run.answered=false;
   const trig=trigTypes.includes(p.type),advanced=advancedTypes.includes(p.type),polar=trig&&p.type!=="toAlg";
@@ -118,22 +159,33 @@ const AstraMath = (function mathEngine(){
   const p=run.questions[run.index],ok=!skipped&&same(v,p.answer);
   profile.seen[p.type]=(profile.seen[p.type]||0)+1;
   const result=run.results[p.type]||(run.results[p.type]={seen:0,correct:0});result.seen++;
-  if(ok){run.score++;run.streak++;run.best=Math.max(run.best,run.streak);result.correct++;profile.correct[p.type]=(profile.correct[p.type]||0)+1;profile.errors=profile.errors.filter(x=>x.id!==p.id);const xp=10*p.level+Math.min(5,run.streak-1)*2;profile.xp+=xp;run.xp+=xp}
-  else {run.streak=0;profile.errors=profile.errors.filter(x=>x.id!==p.id);profile.errors.push(p);profile.errors=profile.errors.slice(-60)}
+  if(ok){run.score++;run.streak++;run.best=Math.max(run.best,run.streak);result.correct++;profile.correct[p.type]=(profile.correct[p.type]||0)+1;const xp=10*p.level+Math.min(5,run.streak-1)*2;profile.xp+=xp;run.xp+=xp}
+  else {run.streak=0;}
+  P.review(profile,p,ok);AstraSound.play(ok?"good":"bad");saveDaily();
   save();root.querySelectorAll("#missionAnswers button,#missionAnswers input").forEach(b=>b.disabled=true);
   root.querySelectorAll("[data-choice]").forEach(b=>{const val=p.options[Number(b.dataset.choice)];if(same(val,p.answer))b.classList.add("right");else if(same(val,v))b.classList.add("wrong")});
   $("#missionSkip").hidden=true;$(".mission-score strong").textContent=run.score;$(".mission-score small").textContent=" Score · "+run.streak+" d’affilée";$(".mission-track i").style.width=(run.index+1)/run.questions.length*100+"%";
   $("#missionFeedback").innerHTML='<div class="mission-feedback '+(ok?"success":"failure")+'"><strong>'+(ok?"✓ Exact !":skipped?"Méthode":"Réponse attendue")+' · '+math(M.display(p,p.answer))+'</strong><ol>'+p.steps.map(s=>'<li>'+math(s)+'</li>').join("")+'</ol><button id="missionNext" class="primary-button compact">'+(run.index+1===run.questions.length?"Voir le bilan":"Question suivante")+' →</button></div>';
-  $("#missionNext").onclick=()=>{if(!run||!run.answered)return;run.index++;if(run.index===run.questions.length)finish();else render()};
+  $("#missionNext").onclick=()=>{if(!run||!run.answered)return;run.index++;if(run.index===run.questions.length)finish();else {run.answered=false;saveDaily();render()}};
   if(matchMedia("(max-width: 700px), (max-height: 500px)").matches)$("#missionFeedback").scrollIntoView({block:"nearest",behavior:"smooth"});
  }
  function finish(){
   const r=run,score=r.score/r.questions.length;
-  if(r.type!=="review"&&r.type!=="mix"&&r.type!=="trigMix"&&r.type!=="advancedMix"&&score>=.75)profile.stars[r.type]=Math.max(profile.stars[r.type]||0,r.level);
-  profile.rounds++;save();renderHome();
-  root.innerHTML='<div class="mission-summary"><p class="eyebrow"><span></span> Mission terminée</p><h2>'+(score===1?"Orbite parfaite !":score>=.75?"Mission réussie":"Poursuivez l’entraînement")+'</h2><div class="mission-big">'+r.score+' / '+r.questions.length+'</div><p>+'+r.xp+' XP · Meilleure série : '+r.best+' · '+Math.round(score*100)+' %</p><div class="mission-summary-grid">'+Object.entries(r.results).map(([t,s])=>'<div><strong>'+escape(M.labels[t])+'</strong><span>'+s.correct+' / '+s.seen+'</span></div>').join("")+'</div><p>'+(r.type!=="mix"&&r.type!=="review"&&r.type!=="trigMix"&&r.type!=="advancedMix"&&score>=.75?"Étoiles : "+star(profile.stars[r.type]):"Les erreurs sont disponibles dans la révision ciblée.")+'</p><div class="mission-actions"><button id="missionAgain" class="primary-button compact">Rejouer ↻</button><button id="missionReview" class="mission-secondary" '+(!profile.errors.length?"disabled":"")+'>Réviser les erreurs</button><button id="missionBack" class="mission-secondary">Accueil</button></div></div>';
-  $("#missionAgain").onclick=()=>start(r.type,r.level);$("#missionReview").onclick=()=>start("review",r.level);$("#missionBack").onclick=()=>{run=null;goHome()};
+  let extra="";
+  if(has(r.type)&&score>=.75)profile.stars[r.type]=Math.max(profile.stars[r.type]||0,r.level);
+  if(r.type==="campaign"){
+   const outcome=P.clear(profile,r.world,r.level,r.score,r.questions.length,worlds);profile.xp+=outcome.bonus;r.xp+=outcome.bonus;
+   extra=outcome.passed?(outcome.worldComplete?"Monde conquis ! "+(r.world===worlds.length-1?"Campagne accomplie.":"Le monde suivant est accessible."):"Étape validée. La prochaine mission est accessible."):"Il faut 75 % pour valider cette mission.";
+   if(outcome.first)extra+=" Bonus : "+outcome.bonus+" XP.";
+  }
+  if(r.type==="daily"&&!profile.daily.records[r.day]){profile.daily.records[r.day]={score:r.score,total:r.questions.length};profile.daily.pending=null;profile.xp+=50;r.xp+=50;extra="Défi quotidien enregistré · +50 XP · "+P.streak(profile,r.day)+" jour(s) de série.";}
+  profile.rounds++;save();renderHome();AstraSound.play("complete");
+  root.innerHTML='<div class="mission-summary"><p class="eyebrow"><span></span> Mission terminée</p><h2>'+(score===1?"Orbite parfaite !":score>=.75?"Mission réussie":"Poursuivez l’entraînement")+'</h2><div class="mission-big">'+r.score+' / '+r.questions.length+'</div><p>+'+r.xp+' XP · Meilleure série : '+r.best+' · '+Math.round(score*100)+' %</p><div class="mission-summary-grid">'+Object.entries(r.results).map(([t,s])=>'<div><strong>'+escape(M.labels[t])+'</strong><span>'+s.correct+' / '+s.seen+'</span></div>').join("")+'</div><p>'+(extra?escape(extra):has(r.type)&&score>=.75?"Étoiles : "+star(profile.stars[r.type]):"Les erreurs alimentent la révision espacée.")+'</p><div class="mission-actions"><button id="missionAgain" class="primary-button compact" '+(r.type==="daily"?"hidden":"")+'>Rejouer ↻</button><button id="missionReview" class="mission-secondary" '+(!reviews(true).length?"disabled":"")+'>Réviser les erreurs</button><button id="missionBack" class="mission-secondary">Accueil</button></div></div>';
+  $("#missionAgain").onclick=()=>start(r.type,r.level,r.world);$("#missionReview").onclick=()=>start("reviewAll",r.level);$("#missionBack").onclick=()=>{run=null;goHome()};
  }
- screens.mission=root;renderHome();
+ screens.mission=root;window.AstraCampaign={refresh:renderHome};renderHome();
+ $("#startCampaign").onclick=()=>$("#campaignHome").scrollIntoView({behavior:"smooth"});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("#homeScreen").classList.contains("active"))renderCampaign();});
+ setInterval(()=>{if($("#homeScreen").classList.contains("active"))renderCampaign();},60000);
  document.addEventListener("keydown",e=>{if(!root.classList.contains("active")||!run||e.target.matches("input,select,textarea,button"))return;if(!run.answered&&(!run.manual||run.questions[run.index].mode==="classification")&&/^[1-4]$/.test(e.key)){root.querySelector('[data-choice="'+(Number(e.key)-1)+'"]')?.click()}});
 })(AstraMath);
