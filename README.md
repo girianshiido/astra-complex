@@ -15,6 +15,10 @@ Un jeu pédagogique autonome pour s’entraîner au calcul avec les nombres comp
 - navigation au clavier et mise en page adaptée aux mobiles ;
 - aucune inscription, aucun serveur et aucune donnée transmise.
 
+## Version 4.0.3
+
+Huit portraits d’astronautes illustrés par génération d’images, recadrés en carrés de 200 × 200 pixels et optimisés au format WebP. Les identifiants des avatars et les sauvegardes sont conservés.
+
 ## Version 4.0.2
 
 Huit avatars astronautes SVG originaux, quatre personnages masculins et quatre féminins. Pseudo, avatar et parcours modifiables depuis l’avatar dans l’en-tête. Les changements de pseudo ou d’avatar ne nécessitent pas de rechargement ; le changement de parcours conserve les sauvegardes et recharge l’application.

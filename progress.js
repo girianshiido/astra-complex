@@ -72,7 +72,7 @@ const AstraPlayers = (function playersUI(){
  const current=()=>registry.players.find(p=>p.id===registry.active);
  const key=k=>prefix+registry.active+":"+k,store={getItem:k=>get(key(k)),setItem:(k,v)=>put(key(k),String(v))};
  const $=s=>document.querySelector(s),dialog=$("#playerDialog"),select=$("#playerSelect"),name=$("#playerName"),track=$("#playerTrack"),notice=$("#playerNotice"),grid=$("#avatarGrid");
- const avatarUrl=a=>"avatars/pilot-"+validAvatar(a)+".svg";
+ const avatarUrl=a=>"avatars/pilot-"+validAvatar(a)+".webp";
  let avatar=1,creating=false;
  function save(){return put(registryKey,JSON.stringify(registry));}
  function header(){const p=current();$("#playerAvatar").src=avatarUrl(p.avatar);$("#playerButton").title=p.name+" · "+(AstraProgress.tracks[p.track]||"Choisir le niveau");$("#playerButton").setAttribute("aria-label","Modifier "+p.name);}
