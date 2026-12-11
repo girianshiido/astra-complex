@@ -28,7 +28,7 @@ const AstraTrig = (function trigEngine(){
   const angles=l===1?[0,3,-3,6,-6,9,-9,12]:[0,2,-2,3,-3,4,-4,6,-6,8,-8,9,-9,10,-10,12];
   const radii=l===1?["1","4","9","16"]:l===2?["1","2","3","4","8","9","12","16","25"]:["1","2","3","4","8","9","12","16","25","1/4","9/4","1/2","3/4"];
   const k=pick(angles),r=pick(radii),a=angle(k),v=coordinates(r,k);
-  let p={type,level:l,kind:"trig",answer:null,steps:[],options:[],question:"",prompt:""},wrong=[];
+  let p={type,level:l,kind:"trig",answer:null,steps:[],options:[],question:"",prompt:"",data:{r,t:a,v}},wrong=[];
   if(type==="toTrig"){
    p.question=fmt("z = "+alg(v));p.prompt="Déterminez la forme trigonométrique de z, avec un argument dans ]−π ; π].";p.answer=[r,a];
    p.steps=["On calcule le module : "+fmt("|z| = √(("+root(v[0])+")² + ("+root(v[1])+")²) = "+root(r))+".","On divise les parties réelle et imaginaire par le module : "+fmt("cos(θ) = "+root(cosSq(k)))+" et "+fmt("sin(θ) = "+root(cosSq(6-k)))+".","Dans l’intervalle demandé, "+fmt("θ = "+angleText(a))+". Ainsi "+fmt("z = "+polar(r,a))+"."];
@@ -42,7 +42,7 @@ const AstraTrig = (function trigEngine(){
    const resultR=isMul?mul(r,r2):div(r,r2), raw=isMul?k+k2:k-k2, resultA=angle(raw), rawA=f(raw,12);
    p.question=fmt("z₁ = "+polar(r,a))+"\n"+fmt("z₂ = "+polar(r2,a2));
    p.prompt=isMul?"Déterminez la forme trigonométrique du produit z₁z₂, avec un argument dans ]−π ; π].":"Déterminez la forme trigonométrique du quotient z₁/z₂, avec un argument dans ]−π ; π].";
-   p.answer=[resultR,resultA];
+   p.data={r,t:a,r2,t2:a2};p.answer=[resultR,resultA];
    p.steps=[(isMul?"On multiplie les modules : ":"On divise les modules : ")+fmt("("+root(r)+")"+(isMul?" × ":" ÷ ")+"("+root(r2)+") = "+root(resultR))+".",(isMul?"On additionne les arguments : ":"On soustrait les arguments : ")+fmt(angleText(a)+(isMul?" + ":" − ")+"("+angleText(a2)+") = "+angleText(rawA))+".",(raw!==normalize(raw)?"On réduit l’angle modulo 2π : "+fmt(angleText(resultA))+". ":"")+"La forme demandée est "+fmt(polar(resultR,resultA))+"."];
    wrong=[[resultR,angle(isMul?k-k2:k+k2)],[isMul?div(r,r2):mul(r,r2),resultA],[resultR,angle(-raw)],[resultR,angle(raw+6)]];
   }

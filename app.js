@@ -628,6 +628,7 @@ function updateLevelUI() {
 }
 
 function recordAttempt(isCorrect, errorKey = null, skipped = false) {
+  window.AstraCampaign?.recordArithmetic(state.current,state.level,isCorrect);
   const operationStats = state.stats[state.current.op];
   operationStats.seen += 1;
   if (isCorrect) operationStats.correct += 1;
@@ -690,6 +691,8 @@ function showFeedback(isCorrect, skipped = false, errorKey = null) {
   diagnostic.hidden = !errorFeedback;
   diagnostic.textContent = errorFeedback?.message || "";
   $("#solution").innerHTML = explain(state.current);
+  $("#legacyVisual").replaceChildren();
+  const t={"+":"add","−":"sub"}[state.current.op];if(t)AstraVisual.attach($("#legacyVisual"),{type:t,data:{a:state.current.a.re,b:state.current.a.im,c:state.current.b.re,d:state.current.b.im}});
   $("#nextButton").innerHTML = state.round === state.total ? "Voir mon bilan <span>→</span>" : "Question suivante <span>→</span>";
   drawer.setAttribute("aria-hidden", "false");
   requestAnimationFrame(() => drawer.classList.add("open"));

@@ -1,7 +1,7 @@
 const AstraProgress = (function progressEngine(){
  const worlds=[
   {id:"aurora",name:"Aurore",subtitle:"Les premiers repères",color:"#79bfff",skills:["conj","mod","arg"]},
-  {id:"nebula",name:"Nébula",subtitle:"Le calcul imaginaire",color:"#bca0ff",skills:["pow","quot"]},
+  {id:"nebula",name:"Nébula",subtitle:"Le calcul imaginaire",color:"#bca0ff",skills:["add","sub","mul","pow","quot"]},
   {id:"kepler",name:"Kepler",subtitle:"Les deux représentations",color:"#f8bf79",skills:["toTrig","toAlg"]},
   {id:"helios",name:"Hélios",subtitle:"Les orbites et leurs rapports",color:"#ff9778",skills:["trigMul","trigDiv"]},
   {id:"vega",name:"Véga",subtitle:"L’exponentielle complexe",color:"#83e3d1",skills:["exp","moivre"]},
@@ -10,7 +10,7 @@ const AstraProgress = (function progressEngine(){
   {id:"andromeda",name:"Andromède",subtitle:"La géométrie des affixes",color:"#a6db8c",skills:["affix","triangle"]}
  ];
  const tracks={first:"1re STI2D",terminal:"Terminale STI2D",expert:"Maths expertes"};
- const firstSkills=["conj","mod","arg","pow","quot","toTrig","toAlg","affix"];
+ const firstSkills=["conj","mod","arg","add","sub","mul","pow","quot","toTrig","toAlg","affix"];
  const terminalSkills=[...firstSkills,"trigMul","trigDiv","exp","linear","square"];
  const allows=(track,type)=>track==="expert"|| (track==="terminal"?terminalSkills:firstSkills).includes(type);
  // A fixed route per curriculum: preserve world IDs and their individual records.

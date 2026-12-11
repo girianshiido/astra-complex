@@ -15,6 +15,10 @@ Un jeu pédagogique autonome pour s’entraîner au calcul avec les nombres comp
 - navigation au clavier et mise en page adaptée aux mobiles ;
 - aucune inscription, aucun serveur et aucune donnée transmise.
 
+## Version 4.0.1
+
+Les opérations algébriques usuelles font partie de la campagne et du système de révision. Corrections graphiques animées à la demande : conjugué, module, argument, somme, différence, conversions, produit et quotient trigonométriques, racines et géométrie des affixes. Compatible avec la préférence de réduction des animations.
+
 ## Version 4.0
 
 Campagne par parcours scolaire, profils indépendants, rappels espacés (10 minutes après erreur, puis 1/3/7/14/30 jours), défi quotidien déterministe reprenable et effets sonores. 1re STI2D : formes algébrique et trigonométrique, affixes ; terminale STI2D : exponentielle, opérations trigonométriques, équations linéaires et z²=a réel ; maths expertes : Moivre, racines, second degré général et configurations. Références : BO spécial n° 1 du 22 janvier 2019 et n° 8 du 25 juillet 2019, programmes de spécialité STI2D et maths expertes. Les sauvegardes restent locales.

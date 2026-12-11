@@ -10,12 +10,26 @@ const AstraMath = (function mathEngine(){
  const z=(a,b)=>{a=String(a);b=String(b);const im=b[0]==="-"?b.slice(1):b;const i=im==="1"?"i":im.includes("/")?"("+im+")i":im+"i";return pretty(b==="0"?a:a==="0"?(b[0]==="-"?"-":"")+i:a+(b[0]==="-"?" − ":" + ")+i)};
  const rad=n=>{if(n===0)return "0";let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;let r=n/(k*k);return r===1?String(k):(k===1?"":k)+"√"+r};
  const ang=s=>{if(s==="0")return "0";if(s==="1")return "π";if(s==="-1")return "−π";const [n,d]=s.split("/");return pretty((n==="1"?"":n==="-1"?"-":n)+"π"+(d?"/"+d:""))};
- const labels={conj:"Conjugué",mod:"Module",arg:"Argument",pow:"Puissances de i",quot:"Quotients exacts"};
- const descriptions={conj:"Symétrie et signes",mod:"Distances et radicaux",arg:"Directions et quadrants",pow:"Cycle de période 4",quot:"Fractions et conjugué"};
+ const labels={add:"Addition",sub:"Soustraction",mul:"Multiplication",conj:"Conjugué",mod:"Module",arg:"Argument",pow:"Puissances de i",quot:"Quotients exacts"};
+ const descriptions={add:"Somme de complexes",sub:"Différence et signes",mul:"Développement et i²",conj:"Symétrie et signes",mod:"Distances et radicaux",arg:"Directions et quadrants",pow:"Cycle de période 4",quot:"Fractions et conjugué"};
  const types=Object.keys(labels);
+
+ function arithmetic(type,l,a,b,c,d){
+  const u=type==="add"?a+c:type==="sub"?a-c:type==="mul"?a*c-b*d:a*c+b*d;
+  const v=type==="add"?b+d:type==="sub"?b-d:type==="mul"?a*d+b*c:b*c-a*d;
+  const den=type==="quot"?c*c+d*d:1,answer=[f(u,den),f(v,den)],s={add:"+",sub:"−",mul:"×",quot:"/"}[type];
+  const q="("+z(a,b)+") "+s+" ("+z(c,d)+")",marked=t=>"§"+t+"§";
+  const steps=type==="add"||type==="sub"?["On regroupe les parties réelles et imaginaires : "+marked("("+a+" "+s+" ("+c+")) + ("+b+" "+s+" ("+d+"))i")+".","On obtient "+marked(z(...answer))+"."]:type==="mul"?["On développe : "+marked("("+a+") × ("+c+") + ("+a+") × ("+d+")i + ("+b+") × ("+c+")i + ("+b+") × ("+d+")i²")+".","On utilise "+marked("i² = −1")+" puis on regroupe : "+marked(z(...answer))+"."]:["On multiplie en haut et en bas par le conjugué "+marked(z(c,-d))+".","On obtient "+marked("("+z(u,v)+") / ("+den+")")+", soit "+marked(z(...answer))+"."];
+  const wrong=[[f(u,den),f(-v,den)],[f(v,den),f(u,den)],[f(a-c,den),f(b-d,den)],[f(a*c+b*d,den),f(a*d-b*c,den)]],options=[answer],used=new Set([JSON.stringify(answer)]);
+  for(const w of wrong){if(!used.has(JSON.stringify(w))){used.add(JSON.stringify(w));options.push(w);}if(options.length===4)break;}
+  let j=1;while(options.length<4){const w=[String(j++),answer[1]],k=JSON.stringify(w);if(!used.has(k)){used.add(k);options.push(w);}}
+  return {type,level:l,question:q,answer,options:shuffle(options),steps,id:type+"|"+q,data:{a,b,c,d}};
+ }
+
  function make(type,l){
   let a=rnd(-2*l-1,2*l+1), b=rnd(-2*l-1,2*l+1);
   if(!a&&!b)a=1;
+  if(["add","sub","mul"].includes(type)){let c=rnd(-2*l-1,2*l+1),d=rnd(-2*l-1,2*l+1);if(!c&&!d)c=1;return arithmetic(type,l,a,b,c,d);}
   let p={type,level:l,answer:null,wrong:[],question:"",steps:[]};
   if(type==="conj"){
    if(!b)b=pick([-1,1])*l;
@@ -34,15 +48,16 @@ const AstraMath = (function mathEngine(){
   }else if(type==="pow"){
    const n=l===1?rnd(2,15):l===2?rnd(16,100):pick([-1,1])*rnd(101,2026);
    const k=((n%4)+4)%4,values=[["1","0"],["0","1"],["-1","0"],["0","-1"]];
-   p.question="i^"+pretty(n);p.answer=values[k];p.wrong=values.filter((_,i)=>i!==k);
+   p.data={n};p.question="i^"+pretty(n);p.answer=values[k];p.wrong=values.filter((_,i)=>i!==k);
    p.steps=["i⁴ = 1 : le cycle est de période 4.",n+" = 4 × ("+Math.floor(n/4)+") + "+k+".","Ainsi i^"+pretty(n)+" = i^"+k+" = "+z(...p.answer)+"."];
   }else if(type==="quot"){
    let c,d,den,u,v;
    do{a=rnd(-3*l,3*l);b=rnd(-3*l,3*l);c=rnd(-l-1,l+1);d=rnd(-l-1,l+1);den=c*c+d*d;u=a*c+b*d;v=b*c-a*d;}while(!den||!c||!d||(!a&&!b)||(u%den===0&&v%den===0));
-   p.question="("+z(a,b)+") / ("+z(c,d)+")";p.answer=[f(u,den),f(v,den)];
+   p.data={a,b,c,d};p.question="("+z(a,b)+") / ("+z(c,d)+")";p.answer=[f(u,den),f(v,den)];
    p.wrong=[[f(u,den),f(-v,den)],[f(a*c-b*d,den),f(b*c+a*d,den)],[String(u),String(v)],[f(v,den),f(u,den)]];
    p.steps=["On multiplie numérateur et dénominateur par "+z(c,-d)+".","Le numérateur devient "+z(u,v)+" et le dénominateur vaut "+"("+c+")² + ("+d+")² = "+den+".","On simplifie : "+z(...p.answer)+"."];
   }
+  if(["conj","mod","arg"].includes(type))p.data={a,b};
   const key=x=>JSON.stringify(x);const used=new Set([key(p.answer)]);const opts=[p.answer];
   for(const x of p.wrong){if(!used.has(key(x))){used.add(key(x));opts.push(x)}if(opts.length===4)break}
   let j=1;while(opts.length<4){const x=type==="mod"?String(Number(p.answer)+j):type==="arg"?f(j-4,4):[String(j),"0"];j++;if(!used.has(key(x))){used.add(key(x));opts.push(x)}}
@@ -59,7 +74,7 @@ const AstraMath = (function mathEngine(){
   if(p.type==="arg")return frac(values[0]);
   const a=frac(values[0]),b=frac(values[1]);return a===null||b===null?null:[a,b];
  }
- return {types,labels,descriptions,make,display,parse,shuffle,z,rad,f,ang};
+ return {types,labels,descriptions,make,display,parse,shuffle,z,rad,f,ang,arithmetic};
 })();
 (function campaign(M){
  const basicTypes = [...M.types], trigTypes = [...AstraTrig.types], advancedTypes = [...AstraAdvanced.types], original = M;
@@ -166,6 +181,7 @@ const AstraMath = (function mathEngine(){
   root.querySelectorAll("[data-choice]").forEach(b=>{const val=p.options[Number(b.dataset.choice)];if(same(val,p.answer))b.classList.add("right");else if(same(val,v))b.classList.add("wrong")});
   $("#missionSkip").hidden=true;$(".mission-score strong").textContent=run.score;$(".mission-score small").textContent=" Score · "+run.streak+" d’affilée";$(".mission-track i").style.width=(run.index+1)/run.questions.length*100+"%";
   $("#missionFeedback").innerHTML='<div class="mission-feedback '+(ok?"success":"failure")+'"><strong>'+(ok?"✓ Exact !":skipped?"Méthode":"Réponse attendue")+' · '+math(M.display(p,p.answer))+'</strong><ol>'+p.steps.map(s=>'<li>'+math(s)+'</li>').join("")+'</ol><button id="missionNext" class="primary-button compact">'+(run.index+1===run.questions.length?"Voir le bilan":"Question suivante")+' →</button></div>';
+  AstraVisual.attach($("#missionFeedback .mission-feedback"),p);
   $("#missionNext").onclick=()=>{if(!run||!run.answered)return;run.index++;if(run.index===run.questions.length)finish();else {run.answered=false;saveDaily();render()}};
   if(matchMedia("(max-width: 700px), (max-height: 500px)").matches)$("#missionFeedback").scrollIntoView({block:"nearest",behavior:"smooth"});
  }
@@ -183,7 +199,7 @@ const AstraMath = (function mathEngine(){
   root.innerHTML='<div class="mission-summary"><p class="eyebrow"><span></span> Mission terminée</p><h2>'+(score===1?"Orbite parfaite !":score>=.75?"Mission réussie":"Poursuivez l’entraînement")+'</h2><div class="mission-big">'+r.score+' / '+r.questions.length+'</div><p>+'+r.xp+' XP · Meilleure série : '+r.best+' · '+Math.round(score*100)+' %</p><div class="mission-summary-grid">'+Object.entries(r.results).map(([t,s])=>'<div><strong>'+escape(M.labels[t])+'</strong><span>'+s.correct+' / '+s.seen+'</span></div>').join("")+'</div><p>'+(extra?escape(extra):has(r.type)&&score>=.75?"Étoiles : "+star(profile.stars[r.type]):"Les erreurs alimentent la révision espacée.")+'</p><div class="mission-actions"><button id="missionAgain" class="primary-button compact" '+(r.type==="daily"?"hidden":"")+'>Rejouer ↻</button><button id="missionReview" class="mission-secondary" '+(!reviews(true).length?"disabled":"")+'>Réviser les erreurs</button><button id="missionBack" class="mission-secondary">Accueil</button></div></div>';
   $("#missionAgain").onclick=()=>start(r.type,r.level,r.world);$("#missionReview").onclick=()=>start("reviewAll",r.level);$("#missionBack").onclick=()=>{run=null;goHome()};
  }
- screens.mission=root;window.AstraCampaign={refresh:renderHome};renderHome();
+ screens.mission=root;window.AstraCampaign={refresh:renderHome,recordArithmetic:(problem,level,ok)=>{const t={"+":"add","−":"sub","×":"mul","÷":"quot"}[problem.op];if(!t)return;const q=P.seeded("review:"+t+":"+JSON.stringify(problem.a)+":"+JSON.stringify(problem.b),()=>original.arithmetic(t,level,problem.a.re,problem.a.im,problem.b.re,problem.b.im));P.review(profile,q,ok);save();}};renderHome();
  $("#startCampaign").onclick=()=>$("#campaignHome").scrollIntoView({behavior:"smooth"});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("#homeScreen").classList.contains("active"))renderCampaign();});
  setInterval(()=>{if($("#homeScreen").classList.contains("active"))renderCampaign();},60000);
