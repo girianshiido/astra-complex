@@ -15,6 +15,10 @@ Un jeu pédagogique autonome pour s’entraîner au calcul avec les nombres comp
 - navigation au clavier et mise en page adaptée aux mobiles ;
 - aucune inscription, aucun serveur et aucune donnée transmise.
 
+## Version 3.3
+
+Sept nouveaux entraînements : forme exponentielle, puissances entières et Moivre, racines de l’unité, équations zⁿ = a (ensembles complets), second degré, affixes de vecteurs et de milieux/distances, classification de triangles en un sommet. QCM et saisie exacte, sauf classification (QCM). Mission avancée mixte, seize compétences et 48 étoiles. Aucune distinction de filière.
+
 ## Version 3.2
 
 Laboratoire avancé à deux complexes déplaçables : somme, différence, produit et quotient, calcul exact des affixes et modules, arguments principaux en radians ou degrés, construction géométrique, cercle unité, repère de manipulation fixe de −5 à 5, vue d’ensemble à la demande lorsque le résultat sort du cadre, exemples et saisie des coordonnées. Les modes historiques restent accessibles.

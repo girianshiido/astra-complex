@@ -3,8 +3,10 @@ const AstraTypography = (function typography(){
  const tag=(n,s)=>"<"+n+">"+s+"</"+n+">", row=s=>tag("mrow",s), num=s=>tag("mn",esc(s)),op=s=>tag("mo",esc(s)),id=s=>tag("mi",esc(s)),frac=(a,b)=>tag("mfrac",row(a)+row(b));
  function nodes(input){
   let s=String(input).trim(),out=[],m;
-  const q=s.match(/^\(([^()]*)\)\s*\/\s*\(([^()]*)\)$/);
-  if(q)return frac(nodes(q[1]),nodes(q[2]));
+  function balanced(str,start){let depth=0;for(let j=start;j<str.length;j++){if(str[j]==="(")depth++;else if(str[j]===")"&&--depth===0)return j;}return -1;}
+  if(s[0]==="("){const end=balanced(s,0),rest=end>=0?s.slice(end+1).trim():"";if(rest.startsWith("/")){const den=rest.slice(1).trim();if(den[0]==="("&&balanced(den,0)===den.length-1)return frac(nodes(s.slice(1,end)),nodes(den.slice(1,-1)));}}
+  // A quotient may occur after an equality in a correction.
+  const eq=s.indexOf("=");if(eq>=0){const tail=s.slice(eq+1).trim();if(tail[0]==="("){const end=balanced(tail,0),rest=end>=0?tail.slice(end+1).trim():"";if(rest.startsWith("/")){const den=rest.slice(1).trim();if(den[0]==="("&&balanced(den,0)===den.length-1)return nodes(s.slice(0,eq))+op("=")+frac(nodes(tail.slice(1,end)),nodes(den.slice(1,-1)));}}}
   while(s.length){
    if(/^\s/.test(s)){s=s.slice(1);continue;}
    if((m=s.match(/^(\d*√\d+|\d*π|\d+)\s*\/\s*(\d+)/))){out.push(frac(nodes(m[1]),num(m[2])));s=s.slice(m[0].length);continue;}
@@ -15,6 +17,7 @@ const AstraTypography = (function typography(){
     else if((m=s.slice(1).match(/^\d+/))){rad=m[0];s=s.slice(1+rad.length);}else s=s.slice(1);
     out.push(rad?tag("msqrt",row(nodes(rad))):op("√"));continue;
    }
+   if(s.startsWith("^(")||s.startsWith("_(")){const end=balanced(s,1);if(end>0){const base=out.pop()||row("");out.push(tag(s[0]==="^"?"msup":"msub",base+row(nodes(s.slice(2,end)))));s=s.slice(end+1);continue;}}
    if((m=s.match(/^\^([−-]?\d+)|^[²³⁴]/))){
     const exp=m[1]||({"²":"2","³":"3","⁴":"4"}[m[0]]);let prev=out.pop()||row("");
     if(prev===op(")")||prev===op("]")){let group=[prev],depth=1;const close=prev,open=prev===op(")")?op("("):op("[");while(out.length&&depth){const t=out.pop();group.unshift(t);if(t===close)depth++;else if(t===open)depth--;}prev=row(group.join(""));}
@@ -24,7 +27,7 @@ const AstraTypography = (function typography(){
    if((m=s.match(/^\d+(?:[.,]\d+)?/))){out.push(num(m[0]));s=s.slice(m[0].length);continue;}
    if((m=s.match(/^(?:arg|Re|Im|cos|sin|tan)(?=\()/))){out.push('<mi mathvariant="normal">'+m[0]+"</mi>");s=s.slice(m[0].length);continue;}
    if((m=s.match(/^[a-zA-Z]([₁₂₃₄])/))){out.push(tag("msub",id(m[0][0])+num({"₁":"1","₂":"2","₃":"3","₄":"4"}[m[1]])));s=s.slice(m[0].length);continue;}
-   if(/^[a-zA-Zπθρ]$/.test(s[0]))out.push(id(s[0]));else if(s[0]==="°")out.push(tag("msup",(out.pop()||row(""))+op("°")));else out.push(op(s[0]==="-"?"−":s[0]));s=s.slice(1);
+   if(/^[a-zA-ZπθρΔ]$/.test(s[0]))out.push(id(s[0]));else if(s[0]==="°")out.push(tag("msup",(out.pop()||row(""))+op("°")));else out.push(op(s[0]==="-"?"−":s[0]));s=s.slice(1);
   }
   return out.join("");
  }
