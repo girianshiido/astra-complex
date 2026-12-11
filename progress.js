@@ -62,31 +62,49 @@ const AstraPlayers = (function playersUI(){
  const put=(k,v)=>{try{localStorage.setItem(k,v);return true;}catch{storage=false;memory.set(k,v);return false;}};
  let registry;try{registry=JSON.parse(get(registryKey)||"null");}catch{}
  if(!registry||!Array.isArray(registry.players)||!registry.players.length){
-  registry={active:"pilot-1",players:[{id:"pilot-1",name:"Joueur 1"}]};
-  try{const keys=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i));for(const k of keys){if(k&&/^astra-(?:missions-v3|trig-notation|lab-best|operation-stats|best-.+|last-mode|global-best|workshop-stats)$/.test(k)){const v=get(k);if(v!==null)put(prefix+"pilot-1:"+k,v);}}}catch{}
+  registry={active:"pilot-1",players:[{id:"pilot-1",name:"Joueur 1",avatar:1}]};
+  try{for(const k of Array.from({length:localStorage.length},(_,i)=>localStorage.key(i))){if(k&&/^astra-(?:missions-v3|trig-notation|lab-best|operation-stats|best-.+|last-mode|global-best|workshop-stats)$/.test(k)){const v=get(k);if(v!==null)put(prefix+"pilot-1:"+k,v);}}}catch{}
   put(registryKey,JSON.stringify(registry));
  }
+ const validAvatar=a=>Number.isInteger(a)&&a>=1&&a<=8?a:1;
+ registry.players.forEach(p=>p.avatar=validAvatar(p.avatar));
  if(!registry.players.some(x=>x.id===registry.active))registry.active=registry.players[0].id;
  const current=()=>registry.players.find(p=>p.id===registry.active);
- const key=k=>prefix+registry.active+":"+k;
- const store={getItem:k=>get(key(k)),setItem:(k,v)=>put(key(k),String(v))};
- const $=s=>document.querySelector(s),dialog=$("#playerDialog"),select=$("#playerSelect"),name=$("#playerName"),notice=$("#playerNotice");
+ const key=k=>prefix+registry.active+":"+k,store={getItem:k=>get(key(k)),setItem:(k,v)=>put(key(k),String(v))};
+ const $=s=>document.querySelector(s),dialog=$("#playerDialog"),select=$("#playerSelect"),name=$("#playerName"),track=$("#playerTrack"),notice=$("#playerNotice"),grid=$("#avatarGrid");
+ const avatarUrl=a=>"avatars/pilot-"+validAvatar(a)+".svg";
+ let avatar=1,creating=false;
  function save(){return put(registryKey,JSON.stringify(registry));}
- function refresh(){select.replaceChildren(...registry.players.map(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name;o.selected=p.id===registry.active;return o;}));name.value=current().name;$("#playerTrack").value=current().track||"";$("#playerButton").title="Profil : "+current().name;$("#playerButton").setAttribute("aria-label","Gérer les profils : "+current().name);$("#playerDelete").disabled=registry.players.length<2;notice.textContent=storage?"Les sauvegardes restent sur cet appareil.":"Le stockage local est indisponible.";}
- function activate(id){if(id===registry.active){dialog.close();return;}if(!document.getElementById("homeScreen").classList.contains("active")&&!confirm("Changer de joueur ? La partie en cours sera interrompue (le défi quotidien reste sauvegardé)."))return;const old=registry.active;registry.active=id;if(!save()){registry.active=old;notice.textContent="Impossible de sauvegarder le changement de joueur.";return;}location.reload();}
- $("#playerButton").onclick=()=>{refresh();dialog.showModal();};$("#playerClose").onclick=()=>dialog.close();
- select.onchange=()=>{const p=registry.players.find(p=>p.id===select.value);name.value=p.name;$("#playerTrack").value=p.track||"";};
- $("#playerSwitch").onclick=()=>{
-  const p=registry.players.find(p=>p.id===select.value),track=$("#playerTrack").value;
-  if(!AstraProgress.tracks[track]){notice.textContent="Choisissez un parcours scolaire.";return;}
-  if(p.track!==track){const old=p.track;p.track=track;if(!save()){p.track=old;notice.textContent="Sauvegarde impossible.";return;}
-   if(p.id===registry.active){location.reload();return;}}
-  activate(p.id);
+ function header(){const p=current();$("#playerAvatar").src=avatarUrl(p.avatar);$("#playerButton").title=p.name+" · "+(AstraProgress.tracks[p.track]||"Choisir le niveau");$("#playerButton").setAttribute("aria-label","Modifier "+p.name);}
+ function choose(a){avatar=validAvatar(a);grid.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.avatar)===avatar)));}
+ const names=["Atlas","Kaï","Orion","Soren","Nova","Lyra","Véga","Astra"];
+ grid.innerHTML=names.map((n,i)=>'<button type="button" class="avatar-choice" data-avatar="'+(i+1)+'" aria-label="'+n+'" aria-pressed="false"><img src="'+avatarUrl(i+1)+'" alt="" width="170" height="170"><span class="avatar-check" aria-hidden="true">✓</span></button>').join("");
+ grid.querySelectorAll("button").forEach(b=>b.onclick=()=>choose(Number(b.dataset.avatar)));
+ function loadForm(p){creating=false;name.value=p.name;track.value=p.track||"";choose(p.avatar);$("#playerDelete").hidden=registry.players.length<2;$("#playerCancelNew").hidden=true;$("#playerSwitch").textContent=p.id===registry.active&&p.track?"Enregistrer":"Jouer";notice.textContent=storage?"":"Stockage local indisponible.";}
+ function refresh(){select.replaceChildren(...registry.players.map(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name;o.selected=p.id===registry.active;return o;}));loadForm(current());header();$("#playerClose").disabled=!current().track;}
+ $("#playerButton").onclick=()=>{refresh();dialog.showModal();};
+ $("#playerClose").onclick=()=>{if(current().track)dialog.close();};
+ dialog.addEventListener("cancel",e=>{if(!current().track)e.preventDefault();});
+ select.onchange=()=>{const p=registry.players.find(p=>p.id===select.value);if(p)loadForm(p);};
+ $("#playerCreate").onclick=()=>{if(registry.players.length>=12){notice.textContent="Limite de 12 joueurs atteinte.";return;}creating=true;name.value="";track.value="";choose(1);$("#playerDelete").hidden=true;$("#playerCancelNew").hidden=false;$("#playerSwitch").textContent="Créer et jouer";notice.textContent="";name.focus();};
+ $("#playerCancelNew").onclick=refresh;
+ $("#playerForm").onsubmit=e=>{
+  e.preventDefault();
+  const v=name.value.trim().slice(0,24),t=track.value;
+  if(!v){notice.textContent="Saisissez un pseudo.";return;}
+  if(!AstraProgress.tracks[t]){notice.textContent="Choisissez un niveau.";return;}
+  const existing=creating?null:registry.players.find(p=>p.id===select.value);
+  const requiresReload=!existing||existing.id!==registry.active||current().track!==t;
+  if(requiresReload&&!document.getElementById("homeScreen").classList.contains("active")&&!confirm("Changer de joueur ou de niveau ? La partie en cours sera interrompue (le défi quotidien reste sauvegardé)."))return;
+  const snapshot=JSON.stringify(registry);
+  if(creating){if(registry.players.length>=12)return;const id="pilot-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));registry.players.push({id,name:v,track:t,avatar});registry.active=id;}
+  else if(existing){Object.assign(existing,{name:v,track:t,avatar});registry.active=existing.id;}else return;
+  if(!save()){registry=JSON.parse(snapshot);notice.textContent="Sauvegarde impossible.";return;}
+  if(requiresReload){location.reload();return;}
+  refresh();dialog.close();window.AstraCampaign?.refresh();
  };
- $("#playerRename").onclick=()=>{const p=registry.players.find(p=>p.id===select.value),v=name.value.trim().slice(0,24);if(!v){notice.textContent="Saisissez un nom.";return;}const old=p.name;p.name=v;if(!save()){p.name=old;notice.textContent="Sauvegarde impossible.";return;}refresh();window.AstraCampaign?.refresh();notice.textContent="Profil renommé.";}
- $("#playerCreate").onclick=()=>{const v=$("#newPlayerName").value.trim().slice(0,24);if(!v){notice.textContent="Saisissez le nom du nouveau joueur.";return;}if(registry.players.length>=12){notice.textContent="Limite de 12 profils atteinte.";return;}const id="pilot-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2));registry.players.push({id,name:v});if(!save()){registry.players.pop();notice.textContent="Création impossible : stockage indisponible.";return;}$("#newPlayerName").value="";refresh();select.value=id;name.value=v;$("#playerTrack").value="";notice.textContent="Profil créé. Choisissez « Jouer avec ce profil » pour l’activer.";}
- $("#playerDelete").onclick=()=>{if(registry.players.length<2)return;const id=select.value,p=registry.players.find(x=>x.id===id);if(!confirm("Supprimer définitivement le profil "+p.name+" et sa progression ?"))return;const old=registry,active=id===registry.active;registry={players:old.players.filter(x=>x.id!==id),active:active?old.players.find(x=>x.id!==id).id:old.active};if(!save()){registry=old;notice.textContent="Suppression impossible.";return;}try{for(const k of Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)))if(k&&k.startsWith(prefix+id+":"))localStorage.removeItem(k);}catch{}if(active)location.reload();else refresh();};
- refresh();if(!current().track){dialog.addEventListener("cancel",e=>e.preventDefault());$("#playerClose").disabled=true;dialog.showModal();}return {store,current,refresh,track:()=>current().track||"first"};
+ $("#playerDelete").onclick=()=>{if(creating||registry.players.length<2)return;const id=select.value,p=registry.players.find(x=>x.id===id);if(!p||!confirm("Supprimer définitivement "+p.name+" et sa progression ?"))return;const old=registry,active=id===registry.active;registry={players:old.players.filter(x=>x.id!==id),active:active?old.players.find(x=>x.id!==id).id:old.active};if(!save()){registry=old;notice.textContent="Suppression impossible.";return;}try{for(const k of Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)))if(k&&k.startsWith(prefix+id+":"))localStorage.removeItem(k);}catch{}if(active)location.reload();else refresh();};
+ refresh();if(!current().track)dialog.showModal();return {store,current,refresh,avatarUrl,track:()=>current().track||"first"};
 })();
 const AstraSound = (function soundUI(){
  const button=document.getElementById("soundButton");let enabled=true,context=null;try{enabled=localStorage.getItem("astra-sound")!=="off";}catch{}

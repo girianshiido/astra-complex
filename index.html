@@ -23,14 +23,14 @@
   <header class="site-header">
     <button class="brand" id="brandButton" type="button" aria-label="Retour à l’accueil">
       <span class="brand-mark" aria-hidden="true"><i>z</i><b>i</b></span>
-      <span><strong>Astra</strong><small>Complex · 4.0.1</small></span>
+      <span><strong>Astra</strong><small>Complex · 4.0.2</small></span>
     </button>
     <div class="header-actions">
       <div class="mini-stat" aria-label="Meilleur score">
         <span>Record</span>
         <strong id="headerBest">—</strong>
       </div>
-      <button class="icon-button player-icon" id="playerButton" type="button" aria-label="Gérer les profils"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2"/></svg></button>
+      <button class="icon-button player-icon" id="playerButton" type="button" aria-label="Modifier le joueur"><img id="playerAvatar" src="avatars/pilot-1.svg" alt="" width="42" height="42"></button>
       <button class="icon-button sound-icon" id="soundButton" type="button" aria-label="Couper le son" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="sound-slash" d="M3 3l18 18"/></svg></button>
       <button class="icon-button update-icon" id="updateApp" type="button" aria-label="Rechercher une mise à jour" title="Rechercher une mise à jour" aria-describedby="appStatus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.6-2L20 9M4 15l2.3 3A7 7 0 0 0 17.9 16"/></svg><span class="update-dot" aria-hidden="true"></span></button>
       <button class="icon-button" id="themeButton" type="button" aria-label="Activer le thème clair">
@@ -311,11 +311,16 @@
   </main>
 
   <dialog id="playerDialog" class="player-dialog">
-   <div class="player-dialog-head"><h2>Profils de joueurs</h2><button type="button" class="ws-secondary" id="playerClose" aria-label="Fermer">×</button></div>
-   <label>Choisir un profil<select id="playerSelect"></select></label><label>Nom du profil<input id="playerName" maxlength="24" autocomplete="off"></label><label>Parcours scolaire<select id="playerTrack"><option value="">Choisir un niveau…</option><option value="first">1re STI2D</option><option value="terminal">Terminale STI2D</option><option value="expert">Maths expertes</option></select></label>
-   <div class="player-actions"><button type="button" class="primary-button compact" id="playerSwitch">Jouer avec ce profil</button><button type="button" class="ws-secondary" id="playerRename">Renommer</button><button type="button" class="ws-secondary" id="playerDelete">Supprimer</button></div>
-   <label>Nouveau joueur<input id="newPlayerName" maxlength="24" placeholder="Nom" autocomplete="off"></label><button type="button" class="ws-secondary" id="playerCreate">+ Créer un profil</button><p id="playerNotice" role="status"></p>
-  </dialog>
+ <div class="player-dialog-head"><select id="playerSelect" aria-label="Choisir le joueur"></select><button type="button" class="ws-secondary" id="playerClose" aria-label="Fermer">×</button></div>
+ <form id="playerForm">
+  <input id="playerName" maxlength="24" placeholder="Pseudo" aria-label="Pseudo" autocomplete="off" required>
+  <select id="playerTrack" aria-label="Niveau scolaire" required><option value="">Choisir un niveau…</option><option value="first">1re STI2D</option><option value="terminal">Terminale STI2D</option><option value="expert">Maths expertes</option></select>
+  <div id="avatarGrid" class="avatar-grid" role="group" aria-label="Choisir un avatar"></div>
+  <button type="submit" class="primary-button compact" id="playerSwitch">Jouer</button>
+ </form>
+ <div class="player-actions"><button type="button" class="ws-secondary" id="playerCreate">+ Nouveau joueur</button><button type="button" class="ws-secondary" id="playerCancelNew" hidden>Annuler</button><button type="button" class="ws-secondary" id="playerDelete">Supprimer</button></div>
+ <p id="playerNotice" role="status"></p>
+ </dialog>
   <dialog id="quitDialog">
     <div class="dialog-icon">↙</div>
     <h2>Quitter cette série ?</h2>
