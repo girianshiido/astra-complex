@@ -12,6 +12,7 @@
   <link rel="icon" href="icon-192.png">
   <link rel="stylesheet" href="pwa.css">
   <link rel="stylesheet" href="mission.css">
+  <link rel="stylesheet" href="geometry.css">
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -20,7 +21,7 @@
   <header class="site-header">
     <button class="brand" id="brandButton" type="button" aria-label="Retour à l’accueil">
       <span class="brand-mark" aria-hidden="true"><i>z</i><b>i</b></span>
-      <span><strong>Astra</strong><small>Complex · 3.1.2</small></span>
+      <span><strong>Astra</strong><small>Complex · 3.2.0</small></span>
     </button>
     <div class="header-actions">
       <div class="mini-stat" aria-label="Meilleur score">
@@ -77,9 +78,9 @@
           <span class="teaser-vector"></span><i></i>
         </div>
         <div class="lab-teaser-copy">
-          <p class="eyebrow"><span></span> Nouveau · Laboratoire V2</p>
+          <p class="eyebrow"><span></span> Laboratoire interactif · V3</p>
           <h2 id="labTeaserTitle">Voyez les complexes<br><em>prendre vie.</em></h2>
-          <p>Déplacez un point dans le plan et observez instantanément son conjugué, son opposé ou sa rotation par <i>i</i>.</p>
+          <p>Explorez les transformations, les arguments et les opérations sur deux complexes dans un plan interactif.</p>
         </div>
         <button class="primary-button lab-launch" id="openLabButton" type="button">Ouvrir le laboratoire <span>↗</span></button>
       </section>
@@ -121,6 +122,7 @@
         <div class="lab-mode-switch" role="group" aria-label="Mode du laboratoire">
           <button type="button" class="active" data-lab-mode="free" aria-pressed="true">Explorer</button>
           <button type="button" data-lab-mode="challenge" aria-pressed="false">Défi placement</button>
+          <button type="button" id="openAdvancedLab">Deux complexes</button>
         </div>
         <div class="lab-best"><span>Record placement</span><strong id="labBestScore">—</strong></div>
       </div>
@@ -203,6 +205,17 @@
         </div>
       </div>
     </section>
+
+<section class="screen advanced-lab" id="advancedLabScreen" aria-labelledby="advancedTitle">
+  <div class="geo-top"><button class="back-button" id="advancedBack" type="button">← Laboratoire</button><button class="text-button" id="advancedReset" type="button">Réinitialiser</button></div>
+  <div class="geo-heading"><p class="eyebrow"><span></span> Laboratoire avancé</p><h1 id="advancedTitle">La géométrie des opérations.</h1><p>Déplacez deux points et observez leurs relations dans le plan complexe.</p></div>
+  <div class="geo-workspace">
+    <div class="geo-toolbar"><div class="geo-ops" role="group" aria-label="Opération"><button type="button" data-geo-op="add" aria-pressed="false">+ <span>Somme</span></button><button type="button" data-geo-op="sub" aria-pressed="false">− <span>Différence</span></button><button type="button" data-geo-op="mul" aria-pressed="true">× <span>Produit</span></button><button type="button" data-geo-op="div" aria-pressed="false">÷ <span>Quotient</span></button></div>
+    <div class="geo-selects"><label>Exemples <select id="geoPreset"><option value="">Choisir…</option><option value="sum">Parallélogramme</option><option value="difference">Différence de vecteurs</option><option value="quarter">Rotation de π/2</option><option value="scale">Homothétie de rapport 2</option><option value="rotation">Rotation et dilatation</option><option value="inverse">Division par i</option><option value="cancel">Somme nulle</option><option value="zero">Division par zéro</option></select></label><label>Arguments <select id="geoUnit"><option value="rad">Radians</option><option value="deg">Degrés</option></select></label></div></div>
+    <div class="geo-plot plane-shell"><div class="geo-plotbar"><div class="geo-point-switch" role="group" aria-label="Point sélectionné"><button data-geo-point="a" type="button" aria-pressed="true">z₁</button><button data-geo-point="b" type="button" aria-pressed="false">z₂</button></div><span id="geoScale"></span><label>Pas <select id="geoStep"><option value="2">1</option><option value="1">0,5</option></select></label></div><svg id="advancedPlane" viewBox="0 0 600 600" role="img" tabindex="0" aria-label="Plan complexe interactif"></svg><div class="geo-options"><label><input id="geoConstruct" type="checkbox" checked> Construction</label><label><input id="geoAngles" type="checkbox" checked> Angles</label><label><input id="geoCircle" type="checkbox"> Cercle unité</label></div></div>
+    <aside class="geo-details"><div class="geo-inputs"><span class="control-label">Coordonnées modifiables</span><div class="geo-input-row"><strong class="geo-a-text">z₁</strong><label>Réel<input id="geoA0" type="number" step="0.5" min="-5" max="5" inputmode="decimal"></label><label>Imaginaire<input id="geoA1" type="number" step="0.5" min="-5" max="5" inputmode="decimal"></label></div><div class="geo-input-row"><strong class="geo-b-text">z₂</strong><label>Réel<input id="geoB0" type="number" step="0.5" min="-5" max="5" inputmode="decimal"></label><label>Imaginaire<input id="geoB1" type="number" step="0.5" min="-5" max="5" inputmode="decimal"></label></div></div><div id="geoValues" class="geo-values"></div><div class="geo-explain"><strong id="geoFormula"></strong><h2 id="geoRuleTitle"></h2><p id="geoRule"></p></div></aside>
+  </div>
+</section>
 
     <section class="screen game-screen" id="gameScreen" aria-labelledby="gameModeTitle">
       <div class="game-shell">
@@ -294,6 +307,7 @@
   <script src="app.js"></script>
   <script src="trig.js"></script>
   <script src="mission.js"></script>
+  <script src="geometry.js"></script>
   <script src="pwa.js"></script>
 </body>
 </html>

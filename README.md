@@ -15,6 +15,10 @@ Un jeu pédagogique autonome pour s’entraîner au calcul avec les nombres comp
 - navigation au clavier et mise en page adaptée aux mobiles ;
 - aucune inscription, aucun serveur et aucune donnée transmise.
 
+## Version 3.2
+
+Laboratoire avancé à deux complexes déplaçables : somme, différence, produit et quotient, calcul exact des affixes et modules, arguments principaux en radians ou degrés, construction géométrique, cercle unité, échelle adaptative, exemples et saisie des coordonnées. Les modes historiques restent accessibles.
+
 ## Version 3.1.1
 
 Notation trigonométrique configurable : [ρ, θ] par défaut, ou ρ(cos(θ) + sin(θ)i). Le choix est mémorisé et s’applique aux questions, aux réponses et aux corrections, y compris aux erreurs enregistrées.
