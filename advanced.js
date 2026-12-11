@@ -49,7 +49,7 @@ const AstraAdvanced = (function advancedEngine(){
    wrong=[[r,out[1]],[out[0],t],[out[0],normalized(neg(out[1]))],[out[0],normalized(f(k*n+6,12))]];data={r,t,n};
   }else if(type==="unity"){
    const n=pick(l===1?[3,4,6]:l===2?[5,6,8,10,12]:[7,9,12,15,16,20]),j=rnd(0,n-1),a=normalized(f(2*j,n));
-   p.mode="unity";p.fields=["Coefficient de π"];p.question=fmt("z^"+n+" = 1")+"\n"+fmt("k = "+j);p.prompt="Les racines sont numérotées par exp(2ikπ/n), k de 0 à n−1. Donnez celle d’indice k sous forme exponentielle, avec un argument dans ]−π ; π].";p.answer=[a];
+   p.mode="unity";p.fields=["Coefficient de π"];p.question=fmt("z^"+n+" = 1")+"\n"+fmt("k = "+j);p.prompt="Les racines sont numérotées par "+fmt("e^(i(2π/nk))")+", avec "+fmt("k = 0, …, n − 1")+". Donnez celle d’indice k sous forme exponentielle, avec un argument dans ]−π ; π].";p.answer=[a];
    p.steps=["Les "+n+" racines ont pour forme "+fmt("e^(i(2π/"+n+"k))")+" avec "+fmt("k = 0, …, "+(n-1))+".","Pour l’indice demandé, l’angle est "+fmt(angle(f(2*j,n)))+".","Après réduction modulo 2π, on obtient "+fmt(exp("1",a))+"."];
    wrong=[[normalized(f(2*(j+1),n))],[normalized(f(2*(j-1),n))],[normalized(neg(a))],[normalized(f(2*(j+2),n))]];data={n,j};
   }else if(type==="nth"){

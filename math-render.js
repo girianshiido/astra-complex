@@ -17,6 +17,30 @@ const AstraTypography = (function typography(){
     else if((m=s.slice(1).match(/^\d+/))){rad=m[0];s=s.slice(1+rad.length);}else s=s.slice(1);
     out.push(rad?tag("msqrt",row(nodes(rad))):op("√"));continue;
    }
+   // Canonical stored exponentials e^(i(angle)) have a typographical form
+   // independent of their internal parentheses, including old saved questions.
+   if(s.startsWith("e^(i(")){
+    const innerEnd=balanced(s,4),outerEnd=balanced(s,2);
+    if(innerEnd>=0&&outerEnd===innerEnd+1){
+     const theta=s.slice(5,innerEnd).replace(/−/g,"-");
+     const terms=theta.match(/[+-]?\s*[^+-]+/g)||[];
+     let exponent="",valid=terms.length>0;
+     for(let j=0;j<terms.length;j++){
+      const term=terms[j].replace(/\s/g,"");
+      const a=term.match(/^([+-]?)(\d*)π(?:\/(\d+|n))?(k)?$/);
+      if(!a){if(term==="0"){if(!j)exponent+=num("0");continue;}valid=false;break;}
+      const [,sign,coefficient,den,k]=a;
+      if(sign==="-")exponent+=op("−");else if(j)exponent+=op("+");
+      const c=coefficient&&coefficient!=="1"?num(coefficient):"";
+      const i=id("i"),pi=id("π"),variable=k?id("k"):"";
+      if(den){
+       const denominator=den==="n"?id("n"):num(den);
+       exponent+=!c&&!variable?i+frac(pi,denominator):frac(c+i+variable+pi,denominator);
+      }else exponent+=c+i+variable+pi;
+     }
+     if(valid){out.push(tag("msup",id("e")+row(exponent||num("0"))));s=s.slice(outerEnd+1);continue;}
+    }
+   }
    if(s.startsWith("^(")||s.startsWith("_(")){const end=balanced(s,1);if(end>0){const base=out.pop()||row("");out.push(tag(s[0]==="^"?"msup":"msub",base+row(nodes(s.slice(2,end)))));s=s.slice(end+1);continue;}}
    if((m=s.match(/^\^([−-]?\d+)|^[²³⁴]/))){
     const exp=m[1]||({"²":"2","³":"3","⁴":"4"}[m[0]]);let prev=out.pop()||row("");
