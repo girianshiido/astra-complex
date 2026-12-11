@@ -59,8 +59,8 @@ const AstraWorkshop = (function workshopEngine(){
  const par=s=>mo("(")+s+mo(")");
  const pathKey=p=>p.join(".");
  let problem=null,x=null,history=[],selected=[],errors=0,hints=0,done=false,completed=0,clean=0,hintStage=0;
- try{const p=JSON.parse(localStorage.getItem("astra-workshop-stats")||"{}");completed=p.completed||0;clean=p.clean||0;}catch{}
- function persist(){try{localStorage.setItem("astra-workshop-stats",JSON.stringify({completed,clean}));}catch{}}
+ try{const p=JSON.parse(AstraPlayers.store.getItem("astra-workshop-stats")||"{}");completed=p.completed||0;clean=p.clean||0;}catch{}
+ function persist(){try{AstraPlayers.store.setItem("astra-workshop-stats",JSON.stringify({completed,clean}));}catch{}}
  function renderMath(expr,path=[],interactive=false,absolute=false){
   const child=(n,abs=false)=>renderMath(expr.a[n],[...path,n],interactive,abs),node=(body)=>interactive?`<mrow data-step-path="${pathKey(path)}"${pathKey(path)===pathKey(selected)?' class="ws-selected" mathbackground="#427cb44a"':''}>${body}</mrow>`:tag("mrow",body);
   const number=(q,abs)=>{const [n,d]=q,sign=n<0&&!abs?mo("−"):"",v=mn(Math.abs(n));return sign+(d===1?v:tag("mfrac",v+mn(d)));};
@@ -93,7 +93,7 @@ const AstraWorkshop = (function workshopEngine(){
  }
  const math=(v,interactive=false)=>`<math xmlns="http://www.w3.org/1998/Math/MathML" class="astra-math">${renderMath(v,[],interactive)}</math>`;
  function updateStats(){$("#wsStats").textContent=completed+" résolus · "+clean+" sans erreur ni indice";}
- function message(text,kind=""){$("#wsFeedback").textContent=text;$("#wsFeedback").className="ws-feedback "+kind;}
+ function message(text,kind=""){if(kind==="success")AstraSound.play(done?"complete":"step");else if(kind==="error")AstraSound.play("bad");$("#wsFeedback").textContent=text;$("#wsFeedback").className="ws-feedback "+kind;}
  function fresh(){problem=E.make($("#wsType").value,Number($("#wsLevel").value));x=problem.x;history=[];selected=[];errors=0;hints=0;done=false;hintStage=0;message("Sélectionnez une sous-expression, puis une transformation.");render();}
  function render(){
   $("#wsInitial").innerHTML=math(problem.x);$("#wsExpression").innerHTML=math(x,true);

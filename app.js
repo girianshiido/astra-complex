@@ -432,7 +432,7 @@ function setLabTransformation(transformation) {
 }
 
 function updateLabBest() {
-  const best = Number(localStorage.getItem("astra-lab-best") || 0);
+  const best = Number(AstraPlayers.store.getItem("astra-lab-best") || 0);
   $("#labBestScore").textContent = best ? `${best} / 5` : "—";
 }
 
@@ -482,6 +482,7 @@ function validateLabChallenge() {
   }
   challenge.answered = true;
   const correct = equal(labState.z, challenge.target);
+  AstraSound.play(correct?"good":"bad");
   const feedback = $("#challengeFeedback");
   if (correct) {
     challenge.score += 1;
@@ -501,8 +502,8 @@ function validateLabChallenge() {
 function finishLabChallenge() {
   const challenge = labState.challenge;
   challenge.finished = true;
-  const best = Math.max(Number(localStorage.getItem("astra-lab-best") || 0), challenge.score);
-  localStorage.setItem("astra-lab-best", best);
+  const best = Math.max(Number(AstraPlayers.store.getItem("astra-lab-best") || 0), challenge.score);
+  AstraPlayers.store.setItem("astra-lab-best", best);
   updateLabBest();
   $("#challengeRound").textContent = "Terminé";
   $("#challengeTarget").textContent = `${challenge.score} / ${challenge.total}`;
@@ -674,6 +675,7 @@ function skipQuestion() {
 }
 
 function showFeedback(isCorrect, skipped = false, errorKey = null) {
+  AstraSound.play(isCorrect?"good":"bad");
   const drawer = $("#feedbackDrawer");
   const diagnostic = $("#diagnostic");
   const errorFeedback = errorKey ? ERROR_FEEDBACK[errorKey] : null;
@@ -694,7 +696,7 @@ function showFeedback(isCorrect, skipped = false, errorKey = null) {
 }
 
 function saveCumulativeOperationStats() {
-  const saved = JSON.parse(localStorage.getItem("astra-operation-stats") || "{}");
+  const saved = JSON.parse(AstraPlayers.store.getItem("astra-operation-stats") || "{}");
   Object.entries(state.stats).forEach(([op, stats]) => {
     const previous = saved[op] || { seen: 0, correct: 0, skipped: 0, errors: {} };
     previous.seen += stats.seen;
@@ -705,7 +707,7 @@ function saveCumulativeOperationStats() {
     });
     saved[op] = previous;
   });
-  localStorage.setItem("astra-operation-stats", JSON.stringify(saved));
+  AstraPlayers.store.setItem("astra-operation-stats", JSON.stringify(saved));
 }
 
 function renderOperationBreakdown() {
@@ -748,11 +750,11 @@ function renderOperationBreakdown() {
 
 function finishGame() {
   const accuracy = Math.round((state.score / state.total) * 100);
-  const oldBest = Number(localStorage.getItem(`astra-best-${state.mode}`) || 0);
+  const oldBest = Number(AstraPlayers.store.getItem(`astra-best-${state.mode}`) || 0);
   const best = Math.max(oldBest, state.score);
-  localStorage.setItem(`astra-best-${state.mode}`, best);
-  localStorage.setItem("astra-last-mode", state.mode);
-  localStorage.setItem("astra-global-best", Math.max(Number(localStorage.getItem("astra-global-best") || 0), state.score));
+  AstraPlayers.store.setItem(`astra-best-${state.mode}`, best);
+  AstraPlayers.store.setItem("astra-last-mode", state.mode);
+  AstraPlayers.store.setItem("astra-global-best", Math.max(Number(AstraPlayers.store.getItem("astra-global-best") || 0), state.score));
   saveCumulativeOperationStats();
 
   $("#resultScore").textContent = state.score;
@@ -767,12 +769,13 @@ function finishGame() {
 }
 
 function updateBestScore() {
-  const best = Number(localStorage.getItem("astra-global-best") || 0);
+  const best = Number(AstraPlayers.store.getItem("astra-global-best") || 0);
   $("#headerBest").textContent = best ? `${best} / 10` : "—";
 }
 
 function goHome() {
   showScreen("home");
+  window.AstraCampaign?.refresh();
 }
 
 function setTheme(theme) {

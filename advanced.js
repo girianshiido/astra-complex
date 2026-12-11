@@ -1,5 +1,5 @@
 const AstraAdvanced = (function advancedEngine(){
- const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
+ const rnd=(a,b)=>a+Math.floor(AstraProgress.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
  const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
  const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
  const f=(n,d=1)=>{if(!d)throw Error("zero denominator");if(d<0){n=-n;d=-d}const g=gcd(n,d);return d/g===1?String(n/g):n/g+"/"+d/g};

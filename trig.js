@@ -1,5 +1,5 @@
 const AstraTrig = (function trigEngine(){
- const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
+ const rnd=(a,b)=>a+Math.floor(AstraProgress.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
  const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
  const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
  const f=(a,b=1)=>{if(!b)throw Error("zero denominator");if(b<0){a=-a;b=-b}const g=gcd(a,b);a/=g;b/=g;return b===1?String(a):a+"/"+b};

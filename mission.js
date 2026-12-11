@@ -1,5 +1,5 @@
 const AstraMath = (function mathEngine(){
- const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+ const rnd=(a,b)=>a+Math.floor(AstraProgress.random()*(b-a+1));
  const pick=a=>a[rnd(0,a.length-1)];
  const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
  const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
@@ -22,7 +22,7 @@ const AstraMath = (function mathEngine(){
    p.question="Conjugué de "+z(a,b);p.answer=[String(a),String(-b)];p.wrong=[[String(-a),String(b)],[String(-a),String(-b)],[String(a),String(b)],[String(b),String(a)]];
    p.steps=["On conserve la partie réelle : "+pretty(a)+".","On change le signe de la partie imaginaire : "+pretty(-b)+".","Donc z̄ = "+z(a,-b)+"."];
   }else if(type==="mod"){
-   if(l===1&&Math.random()<.6)[a,b]=pick([[3,4],[-3,4],[4,-3],[0,-4],[-5,0],[1,1],[2,2]]);
+   if(l===1&&AstraProgress.random()<.6)[a,b]=pick([[3,4],[-3,4],[4,-3],[0,-4],[-5,0],[1,1],[2,2]]);
    const n=a*a+b*b;p.question="|"+z(a,b)+"|";p.answer=String(n);p.wrong=[String(n*n),String((Math.abs(a)+Math.abs(b))**2),String(Math.abs(a*a-b*b)),String(n+1)];
    p.steps=["|a + bi| = √(a² + b²).","|z| = √(("+pretty(a)+")² + ("+pretty(b)+")²) = √"+n+".","|z| = "+rad(n)+"."];
   }else if(type==="arg"){
@@ -69,12 +69,12 @@ const AstraMath = (function mathEngine(){
  display:(p,v)=>engine(p.type).display(p,v),
  parse:(p,v)=>engine(p.type).parse(p,v)};
  const $=s=>document.querySelector(s), root=$("#missionScreen"), home=$("#missionHome"), storeKey="astra-missions-v3";
- const load=()=>{try{return JSON.parse(localStorage.getItem(storeKey)||"{}")||{}}catch{return {}}};
- const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(profile))}catch{}};
+ const load=()=>{try{return JSON.parse(AstraPlayers.store.getItem(storeKey)||"{}")||{}}catch{return {}}};
+ const save=()=>{try{AstraPlayers.store.setItem(storeKey,JSON.stringify(profile))}catch{}};
  const profile=Object.assign({stars:{},seen:{},correct:{},errors:[],xp:0,rounds:0},load());
  let run=null;let manual=false;let selectedLevel=1;
- let notation="compact";try{if(localStorage.getItem("astra-trig-notation")==="expanded")notation="expanded"}catch{}
- const setNotation=value=>{notation=value==="expanded"?"expanded":"compact";try{localStorage.setItem("astra-trig-notation",notation)}catch{};home.querySelectorAll("[data-notation]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.notation===notation)));};
+ let notation="compact";try{if(AstraPlayers.store.getItem("astra-trig-notation")==="expanded")notation="expanded"}catch{}
+ const setNotation=value=>{notation=value==="expanded"?"expanded":"compact";try{AstraPlayers.store.setItem("astra-trig-notation",notation)}catch{};home.querySelectorAll("[data-notation]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.notation===notation)));};
  const escape=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
  const math=s=>AstraTypography.mixed(AstraTrig.formatNotation(s,notation));
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
