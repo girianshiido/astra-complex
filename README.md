@@ -15,6 +15,10 @@ Un jeu pédagogique autonome pour s’entraîner au calcul avec les nombres comp
 - navigation au clavier et mise en page adaptée aux mobiles ;
 - aucune inscription, aucun serveur et aucune donnée transmise.
 
+## Version 3.0
+
+Nouvelle Académie orbitale : cinq compétences supplémentaires (conjugué, module exact, argument principal, puissances de i et quotients rationnels), trois niveaux, QCM et réponse libre, missions mixtes, étoiles, XP et révision locale des erreurs. Le laboratoire affiche aussi module et argument. L’application est installable en PWA avec fonctionnement hors ligne après chargement et contrôle explicite des mises à jour. Sous iOS, utiliser Safari > Partager > Sur l’écran d’accueil. Les records historiques sont conservés.
+
 ## Version 2.0
 
 La version 2 ajoute un laboratoire interactif du plan complexe. On peut y déplacer un point à la souris, au toucher ou au clavier, puis visualiser son conjugué, son opposé et sa multiplication par `i`. Un défi de placement en cinq manches permet aussi de travailler la lecture des coordonnées avec un record conservé sur l’appareil.

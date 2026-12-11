@@ -206,7 +206,8 @@ function buildOptions(problem) {
       result.push(candidate);
     }
   }
-  return result.sort(() => Math.random() - .5);
+  for (let i = result.length - 1; i > 0; i--) { const j = randomInt(0,i); [result[i],result[j]] = [result[j],result[i]]; }
+  return result;
 }
 
 function signedNumber(value) {
@@ -374,6 +375,9 @@ function renderLab() {
 
   $("#labAffix").textContent = `z = ${formatComplex(labState.z)}`;
   $("#labCoordinates").textContent = `Re(z) = ${rawNumber(labState.z.re)} · Im(z) = ${rawNumber(labState.z.im)}`;
+  const n = labState.z.re ** 2 + labState.z.im ** 2;
+  const angle = n ? Math.atan2(labState.z.im,labState.z.re) : null;
+  $("#labPolar").textContent = `|z| = ${Number.isInteger(Math.sqrt(n)) ? Math.sqrt(n) : `√${n}`} · ${angle === null ? "Argument non défini" : `arg(z) ≈ ${(angle*180/Math.PI).toFixed(1).replace(".",",")}°`}`;
   $("#labRuleTitle").textContent = meta.title;
   $("#labRuleText").textContent = showTransformation
     ? `${meta.rule}  →  ${meta.label} = ${formatComplex(meta.transformed)}`
@@ -556,6 +560,7 @@ function moveLabPoint(deltaRe, deltaIm) {
 function showScreen(name) {
   Object.entries(screens).forEach(([key, element]) => element.classList.toggle("active", key === name));
   $("#feedbackDrawer").classList.remove("open");
+  $("#feedbackDrawer").setAttribute("aria-hidden", "true");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -652,6 +657,7 @@ function skipQuestion() {
   if (state.answered) return;
   state.answered = true;
   state.streak = 0;
+  $("#streakValue").textContent = "0";
   recordAttempt(false, null, true);
   $$(".answer").forEach((answer) => {
     answer.disabled = true;
@@ -782,9 +788,10 @@ $("#homeButton").addEventListener("click", goHome);
 $("#replayButton").addEventListener("click", () => startGame(state.mode));
 $("#skipButton").addEventListener("click", skipQuestion);
 $("#nextButton").addEventListener("click", () => {
+  if (!state.answered || !$("#feedbackDrawer").classList.contains("open")) return;
   $("#feedbackDrawer").classList.remove("open");
   $("#feedbackDrawer").setAttribute("aria-hidden", "true");
-  window.setTimeout(nextQuestion, 220);
+  nextQuestion();
 });
 $("#quitButton").addEventListener("click", () => $("#quitDialog").showModal());
 $("#cancelQuit").addEventListener("click", () => $("#quitDialog").close());

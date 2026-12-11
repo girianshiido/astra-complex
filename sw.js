@@ -1,5 +1,5 @@
-const CACHE = 'astra-complex-v3.0.0';
-const FILES = ['./','./index.html','./styles.css','./app.js','./pwa.js','./pwa.css','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE = 'astra-complex-v3.0.1';
+const FILES = ['./','./index.html','./styles.css','./app.js','./pwa.js','./pwa.css','./mission.js','./mission.css','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(url => new Request(url, {cache:'reload'}))))); });
 self.addEventListener('activate', event => { event.waitUntil((async () => { for (const key of await caches.keys()) if (key.startsWith('astra-complex-') && key !== CACHE) await caches.delete(key); await self.clients.claim(); })()); });
 self.addEventListener('message', event => { if(event.data?.type === 'SKIP_WAITING') self.skipWaiting(); });
