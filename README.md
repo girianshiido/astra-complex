@@ -1,3 +1,7 @@
+## Version 5.0.1
+
+Logo vectoriel original, sept insignes distincts, trajectoires incurvées et vaisseau de progression sur la carte, panneaux planétaires colorés. Ressources locales et hors connexion.
+
 ## Version 5.0.0
 
 Première refonte graphique : titre, emblème commun, campagne mise en avant, palette claire contrastée, jauges, sprite vectoriel du vaisseau, récompenses et boutons homogénéisés. Aucun changement de sauvegarde ou de moteur mathématique.
