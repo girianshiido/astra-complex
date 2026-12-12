@@ -57,15 +57,17 @@ const AstraTypography = (function typography(){
  }
  const wrap=body=>'<math xmlns="http://www.w3.org/1998/Math/MathML" class="astra-math">'+row(body)+"</math>";
  const expression=s=>wrap(nodes(s));
+ const vector=s=>wrap('<mover accent="true">'+row([...s].map(id).join(""))+'<mo stretchy="true">→</mo></mover>');
+ function prose(s){return esc(s).replace(/(\bvecteurs? )([A-Z]{2})(?: (et) ([A-Z]{2}))?\b/g,(_,prefix,a,conj,b)=>prefix+vector(a)+(b?" "+conj+" "+vector(b):""));}
  function mixed(input){
   const s=String(input);let m;
-  if(s.includes("§"))return s.split("§").map((part,i)=>i%2?expression(part):esc(part).replace(/\n/g,"<br>")).join("");
+  if(s.includes("§"))return s.split("§").map((part,i)=>i%2?expression(part):prose(part).replace(/\n/g,"<br>")).join("");
   if((m=s.match(/^(Conjugué de |Argument dans ]−π ; π] de )(.+)$/)))return m[1].startsWith("Argument")?"Argument dans "+expression("]−π ; π]")+" de "+expression(m[2]):esc(m[1])+expression(m[2]);
   if((m=s.match(/^(On conserve la partie réelle : |On change le signe de la partie imaginaire : |Donc |On multiplie numérateur et dénominateur par |On simplifie : |L’argument demandé est |Le point a pour coordonnées |Ainsi )(.+?)(\.)$/)))return esc(m[1])+expression(m[2])+m[3];
   if((m=s.match(/^Le numérateur devient (.+) et le dénominateur vaut (.+)\.$/)))return "Le numérateur devient "+expression(m[1])+" et le dénominateur vaut "+expression(m[2])+".";
   if((m=s.match(/^(i⁴ = 1)( : le cycle est de période 4\.)$/)))return expression(m[1])+esc(m[2]);
   if(/^[0-9abizπ√|(\[+\-−]/u.test(s)&&!/[^0-9abizπ√|()[\]+\-−×÷=≈;:.,\s²³⁴^/̄°]/u.test(s.replace(/arg|Re|Im/g,"")))return s.endsWith(".")?expression(s.slice(0,-1))+".":expression(s);
-  return esc(s);
+  return prose(s);
  }
  return {expression,mixed,nodes,frac,wrap};
 })();

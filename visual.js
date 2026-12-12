@@ -14,13 +14,14 @@ const AstraVisual = (function visualEngine(){
   if(t==="nth"&&d.n){const radius=root(p.answer[0]),initial=rat(p.answer[1]);return {kind:"roots",title:"Les solutions sont réparties régulièrement sur un cercle",radius,points:Array.from({length:d.n},(_,j)=>point("z"+j,polar(p.answer[0],initial+2*j/d.n),"r"))};}
   if(t==="square"||t==="quadratic"){if(p.answer?.length!==4)return null;return {kind:"rootPair",title:"Les solutions représentées dans le plan complexe",points:[point("z₁",p.answer.slice(0,2).map(root),"a"),...(p.answer.slice(0,2).join()===p.answer.slice(2).join()?[]:[point("z₂",p.answer.slice(2).map(root),"r")])]};}
   if(t==="triangle"&&d.A&&d.B&&d.C)return {kind:"triangle",title:"Les deux vecteurs issus de A déterminent la nature du triangle en A",points:[point("A",d.A,"a"),point("B",d.B,"b"),point("C",d.C,"r")]};
-  if(t==="affix"&&d.A&&d.B)return {kind:d.kind==="mid"?"mid":"segment",title:d.kind==="mid"?"Le milieu du segment AB":d.kind==="distance"?"La longueur du segment AB":"Le vecteur allant de A à B",points:[point("A",d.A,"a"),point("B",d.B,"b"),...(d.kind==="mid"?[point("M",scale(add(d.A,d.B),.5),"r")]:[])]};
+  if(t==="affix"&&d.A&&d.B)return {kind:d.kind==="mid"?"mid":d.kind==="vector"?"vector":"segment",title:d.kind==="mid"?"Le milieu du segment AB":d.kind==="distance"?"La longueur du segment AB":"Le vecteur allant de A à B",points:[point("A",d.A,"a"),point("B",d.B,"b"),...(d.kind==="mid"?[point("M",scale(add(d.A,d.B),.5),"r")]:[])]};
   return null;
  }
  function draw(m,animated=true){
   if(!m||m.points.some(p=>p.v.some(v=>!Number.isFinite(v))))return "";
   const W=320,H=240,range=Math.max(.5,...m.points.flatMap(p=>p.v.map(Math.abs)),m.radius||0)*1.24,unit=96/range,O=[160,120],P=v=>[+(O[0]+unit*v[0]).toFixed(3),+(O[1]-unit*v[1]).toFixed(3)];
   const pt=(a)=>P(a).join(","),line=(a,b,cls="guide")=>{const A=P(a),B=P(b);return '<line x1="'+A[0]+'" y1="'+A[1]+'" x2="'+B[0]+'" y2="'+B[1]+'" class="av-'+cls+' av-draw" pathLength="1"/>';};
+  const arrow=(a,b,cls)=>{const A=P(a),B=P(b),dx=B[0]-A[0],dy=B[1]-A[1],length=Math.hypot(dx,dy);if(length<1)return "";const ux=dx/length,uy=dy/length,tip=[B[0]-ux*5,B[1]-uy*5],size=Math.min(9,length*.4),back=[tip[0]-ux*size,tip[1]-uy*size];return line(a,b,cls)+'<path class="av-arrow av-text-'+cls+'" d="M'+tip.join(" ")+' L'+[back[0]-uy*size*.48,back[1]+ux*size*.48].join(" ")+' L'+[back[0]+uy*size*.48,back[1]-ux*size*.48].join(" ")+' Z"/>';};
   const poly=(a,cls)=>'<polyline points="'+a.map(pt).join(" ")+'" class="av-'+cls+' av-draw" pathLength="1"/>';
   const C=(v,r,cls)=>{const [x,y]=P(v);return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" class="av-'+cls+'"/>';};
   const arc=(start,delta,r)=>{if(Math.abs(delta)<1e-10)return "";const a=[O[0]+r*Math.cos(start),O[1]-r*Math.sin(start)],b=[O[0]+r*Math.cos(start+delta),O[1]-r*Math.sin(start+delta)];return '<path d="M'+a.join(" ")+' A'+r+' '+r+' 0 '+(Math.abs(delta)>Math.PI?1:0)+' '+(delta<0?1:0)+' '+b.join(" ")+'" class="av-arc av-draw" pathLength="1"/>';};
@@ -34,7 +35,8 @@ const AstraVisual = (function visualEngine(){
   if(m.kind==="add"||m.kind==="sub"){const bb=m.kind==="sub"?scale(b,-1):b;svg+=poly([a,r,bb],"guide")+line([0,0],a,"a")+line([0,0],b,"b")+line([0,0],r,"r");if(m.kind==="sub")svg+=line([0,0],bb,"guide");}
   if(m.kind==="rotate"){svg+=C([0,0],Math.hypot(...a)*unit,"circle")+C([0,0],Math.hypot(...r)*unit,"circle")+line([0,0],a,"a")+line([0,0],b,"b")+line([0,0],r,"r")+arc(Math.atan2(a[1],a[0]),m.delta,30);}
   if(m.kind==="roots"){svg+=C([0,0],m.radius*unit,"circle")+poly([...m.points.map(p=>p.v),a],"guide");for(const p of m.points)svg+=line([0,0],p.v,p.color);}
-  if(m.kind==="triangle")svg+=poly([a,b,r,a],"guide")+line(a,b,"a")+line(a,r,"r");
+  if(m.kind==="triangle")svg+=poly([a,b,r,a],"guide")+arrow(a,b,"a")+arrow(a,r,"r");
+  if(m.kind==="vector")svg+=arrow(a,b,"a");
   if(m.kind==="mid"||m.kind==="segment")svg+=line(a,b,"guide");
   if(m.kind==="rootPair")for(const p of m.points)svg+=line([0,0],p.v,p.color);
   const placed=[];

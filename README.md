@@ -1,3 +1,7 @@
+## Version 4.2.1
+
+Notation des vecteurs avec flèche MathML, y compris dans les corrections sauvegardées ; flèches orientées dans les figures des vecteurs et des triangles.
+
 ## Version 4.2.0
 
 Sauvegarde des missions de campagne en cours par parcours, poursuite directe de la campagne, mode Survie (30 questions, six vagues, trois vies), sept grades et neuf distinctions, corrections détaillées repliées après une réussite et préférences d’entraînement mémorisées.
