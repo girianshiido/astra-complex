@@ -1,3 +1,7 @@
+## Version 4.3.0
+
+Pilotage orbital à budget de carburant, amarrage par placement dans le plan, détection d’égalité fausse, épreuves spéciales de campagne facultatives et récompensées une fois par monde et parcours, clavier mathématique et entrée unique pour les entraînements.
+
 ## Version 4.2.3
 
 Alignement des lettres des vecteurs sur la ligne de base du texte, indépendamment de la hauteur de leur flèche.
