@@ -1,3 +1,7 @@
+## Version 5.1.3
+
+Nouvelle présentation de l’académie : cartes par planète, pictogrammes mathématiques, étoiles vectorielles, niveaux visuellement distincts et bilan circulaire avec indicateurs XP et série. Adaptation aux petits écrans.
+
 ## Version 5.1.2
 
 Fiches de découverte : formules MathML, exemples distincts, rédaction mathématique précise et définition explicite du module.
