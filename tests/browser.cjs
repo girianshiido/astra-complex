@@ -42,18 +42,18 @@ async function session(browser,name,viewport,url){
   await page.locator('[data-avatar="4"]').click();await page.locator('#playerSwitch').click();
   await page.waitForFunction(()=>document.querySelector('#titlePlayerName')?.textContent==='Test Mobile'&&!document.querySelector('#playerDialog').open);
   await page.locator('#titlePlay').click();await visible(page,'#gameMenu');await layout(page,name+' menu');
-  await page.locator('#startCampaign').click();await visible(page,'#continueCampaign');await layout(page,name+' campaign');
+  await page.locator('#startCampaign').click();await visible(page,'[data-train-level="1"]');assert(await page.locator('[data-train-level="2"]').isDisabled());await page.locator('#skillCampaign').click();await visible(page,'#continueCampaign');await layout(page,name+' campaign');assert(await page.locator('[data-prepare]').count()>0);await page.evaluate(()=>{const registry=JSON.parse(localStorage.getItem('astra-player-registry-v1'));const k='astra-player:'+registry.active+':astra-missions-v3';const p=JSON.parse(localStorage.getItem(k));for(const t of ['real','imag','conj','mod','arg','affix'])p.stars[t]=1;localStorage.setItem(k,JSON.stringify(p));});await page.reload();await visible(page,'#titlePlay');await page.locator('#titlePlay').click();await page.locator('#mapAccess').click();
   await page.locator('#continueCampaign').click();await visible(page,'#missionScreen .mission-tag');
   assert.match(await page.locator('#missionScreen .mission-tag').innerText(),/Partie réelle/);
   const correct=await page.evaluate(()=>{const registry=JSON.parse(localStorage.getItem('astra-player-registry-v1'));const profile=JSON.parse(localStorage.getItem('astra-player:'+registry.active+':astra-missions-v3'));const q=profile.pendingCampaign.first['aurora:1'].questions[0];return q.options.findIndex(x=>JSON.stringify(x)===JSON.stringify(q.answer));});
   await page.locator('[data-choice="'+correct+'"]').click();await visible(page,'#missionNext');await layout(page,name+' feedback');
-  await page.reload();await visible(page,'#titlePlay');await page.locator('#titlePlay').click();await page.locator('#startCampaign').click();await page.locator('#continueCampaign').click();
+  await page.reload();await visible(page,'#titlePlay');await page.locator('#titlePlay').click();await page.locator('#mapAccess').click();await page.locator('#continueCampaign').click();
   assert.match(await page.locator('#missionScreen .mission-tag').innerText(),/Partie imaginaire/);
-  await page.locator('#missionQuit').click();await visible(page,'#gameMenu');await page.locator('#discoverButton').click();
-  await page.locator('#missionManual').check();await page.locator('[data-mission="real"]').click();await visible(page,'#missionForm');
+  await page.locator('#missionQuit').click();await visible(page,'#campaignPanel');await page.locator('#campaignPanel [data-menu-back]').click();await page.locator('#discoverButton').click();
+  await page.locator('#missionManual').check();await page.locator('[data-mission="real"]').click();await page.locator('[data-train-level="1"]').click();await visible(page,'#missionForm');
   assert.equal(await page.locator('#missionForm input').count(),1);
   await page.locator('#missionForm input').fill('0');await page.locator('#missionForm button[type=submit]').click();await visible(page,'#missionNext');await layout(page,name+' manual');
-  await page.locator('#missionQuit').click();await visible(page,'#gameMenu');await page.locator('#menuSpecial').click();await page.locator('#specialFlight').click();await visible(page,'.flight-grid');await layout(page,name+' flight');
+  await page.locator('#missionQuit').click();await visible(page,'#trainingPanel');await page.locator('#trainingPanel [data-menu-back]').click();await page.locator('#menuSpecial').click();await page.locator('#specialFlight').click();await visible(page,'.flight-grid');await layout(page,name+' flight');
   assert.equal(errors.length,0,errors.join('\n'));
   if(name.startsWith('Chromium')){
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:20000});

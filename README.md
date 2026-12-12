@@ -1,3 +1,7 @@
+## Version 5.1.1
+
+Retour contextuel, étoiles réelles au bilan, accès direct à la prochaine préparation et tests adaptés aux prérequis.
+
 ## Version 5.1.0
 
 Progression pédagogique par compétence, niveaux successifs, fiches de découverte, préparation des missions selon les étoiles, menu guidé et retour direct aux entraînements. Les étoiles et campagnes existantes restent conservées.
