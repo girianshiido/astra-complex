@@ -701,7 +701,7 @@ function showFeedback(isCorrect, skipped = false, errorKey = null) {
 }
 
 function saveCumulativeOperationStats() {
-  const saved = JSON.parse(AstraPlayers.store.getItem("astra-operation-stats") || "{}");
+  let saved={};try{saved=JSON.parse(AstraPlayers.store.getItem("astra-operation-stats")||"{}")||{};}catch{}
   Object.entries(state.stats).forEach(([op, stats]) => {
     const previous = saved[op] || { seen: 0, correct: 0, skipped: 0, errors: {} };
     previous.seen += stats.seen;
@@ -786,7 +786,7 @@ function goHome() {
 
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  localStorage.setItem("astra-theme", theme);
+  try{localStorage.setItem("astra-theme", theme);}catch{}
   $("#themeButton").setAttribute("aria-label", theme === "dark" ? "Activer le thème clair" : "Activer le thème sombre");
   document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#101b32" : "#f4f7fb";
 }
@@ -799,7 +799,7 @@ $("#labResetButton").addEventListener("click", resetLabPoint);
 $$('[data-transform]').forEach((button) => button.addEventListener("click", () => setLabTransformation(button.dataset.transform)));
 $$('[data-lab-mode]').forEach((button) => button.addEventListener("click", () => setLabMode(button.dataset.labMode)));
 $("#challengeButton").addEventListener("click", validateLabChallenge);
-$("#brandButton").addEventListener("click", goHome);
+$("#brandButton").addEventListener("click",()=>{if(!AstraPlayers.current().track){$("#playerButton").click();return;}if(screens.game.classList.contains("active")&&!confirm("Quitter cette série ?"))return;goHome();});
 $("#homeButton").addEventListener("click", goHome);
 $("#replayButton").addEventListener("click", () => startGame(state.mode));
 $("#skipButton").addEventListener("click", skipQuestion);
@@ -826,6 +826,7 @@ $("#complexPlane").addEventListener("pointerup", () => { labState.dragging = fal
 $("#complexPlane").addEventListener("pointercancel", () => { labState.dragging = false; });
 
 document.addEventListener("keydown", (event) => {
+  if(document.querySelector("dialog[open]")||event.target.matches?.("input,select,textarea,button"))return;
   if (screens.lab.classList.contains("active") && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
     event.preventDefault();
     const moves = {
@@ -848,7 +849,8 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-const preferredTheme = localStorage.getItem("astra-theme") || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+let savedTheme;try{savedTheme=localStorage.getItem("astra-theme");}catch{}
+const preferredTheme = savedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 setTheme(preferredTheme);
 updateBestScore();
 buildPlaneTicks();

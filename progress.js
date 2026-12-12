@@ -52,14 +52,14 @@ const AstraProgress = (function progressEngine(){
  }
  function pendingReviews(p,now=Date.now(),all=false){return Object.values(p.reviews).filter(x=>!x.mastered&&(all||x.due<=now)).sort((a,b)=>a.due-b.due);}
  function streak(p,date=keyDate()){let current=p.daily.records[date]?date:shiftDate(date,-1),n=0;while(p.daily.records[current]){n++;current=shiftDate(current,-1);}return n;}
- function sequence(skills,count,shuffle){let types=[];while(types.length<count)types.push(...shuffle(skills));return types.slice(0,count);}
+ function sequence(skills,count,shuffle){if(!skills.length)return [];let types=[];while(types.length<count)types.push(...shuffle(skills));return types.slice(0,count);}
  return {worlds,tracks,allows,route,keyDate,shiftDate,rng,seeded,random,init,worldDone,unlocked,clear,review,pendingReviews,streak,sequence,intervals};
 })();
 const AstraPlayers = (function playersUI(){
  const registryKey="astra-player-registry-v1",prefix="astra-player:",memory=new Map();
  let storage=true;
- const get=k=>{try{return localStorage.getItem(k);}catch{storage=false;return memory.get(k)||null;}};
- const put=(k,v)=>{try{localStorage.setItem(k,v);return true;}catch{storage=false;memory.set(k,v);return false;}};
+ const get=k=>{if(memory.has(k))return memory.get(k);try{return localStorage.getItem(k);}catch{storage=false;return null;}};
+ const put=(k,v)=>{try{localStorage.setItem(k,v);memory.delete(k);return true;}catch{storage=false;memory.set(k,v);return false;}};
  let registry;try{registry=JSON.parse(get(registryKey)||"null");}catch{}
  if(!registry||!Array.isArray(registry.players)||!registry.players.length){
   registry={active:"pilot-1",players:[{id:"pilot-1",name:"Joueur 1",avatar:1}]};
@@ -80,7 +80,7 @@ const AstraPlayers = (function playersUI(){
  const names=["Atlas","Kaï","Orion","Soren","Nova","Lyra","Véga","Astra"];
  grid.innerHTML=names.map((n,i)=>'<button type="button" class="avatar-choice" data-avatar="'+(i+1)+'" aria-label="'+n+'" aria-pressed="false"><img src="'+avatarUrl(i+1)+'" alt="" width="200" height="200"><span class="avatar-check" aria-hidden="true">✓</span></button>').join("");
  grid.querySelectorAll("button").forEach(b=>b.onclick=()=>choose(Number(b.dataset.avatar)));
- function loadForm(p){creating=false;name.value=p.name;track.value=p.track||"";choose(p.avatar);$("#playerDelete").hidden=registry.players.length<2;$("#playerCancelNew").hidden=true;$("#playerSwitch").textContent=p.id===registry.active&&p.track?"Enregistrer":"Jouer";notice.textContent=storage?"":"Stockage local indisponible.";}
+ function loadForm(p){creating=false;name.value=p.name;track.value=p.track||"";choose(p.avatar);$("#playerDelete").hidden=false;$("#playerDelete").textContent=registry.players.length===1?"Effacer le joueur":"Supprimer ce joueur";$("#playerCancelNew").hidden=true;$("#playerSwitch").textContent=p.id===registry.active&&p.track?"Enregistrer":"Jouer";notice.textContent=storage?"":"Stockage local indisponible.";}
  function refresh(){select.replaceChildren(...registry.players.map(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name;o.selected=p.id===registry.active;return o;}));select.hidden=registry.players.length===1;loadForm(current());header();$("#playerClose").disabled=!current().track;$("#playerCancel").disabled=!current().track;}
  $("#playerButton").onclick=()=>{refresh();dialog.showModal();};
  $("#playerClose").onclick=()=>{if(current().track)dialog.close();};$("#playerCancel").onclick=$("#playerClose").onclick;
@@ -103,7 +103,19 @@ const AstraPlayers = (function playersUI(){
   if(requiresReload){location.reload();return;}
   refresh();dialog.close();window.AstraCampaign?.refresh();
  };
- $("#playerDelete").onclick=()=>{if(creating||registry.players.length<2)return;const id=select.value,p=registry.players.find(x=>x.id===id);if(!p||!confirm("Supprimer définitivement "+p.name+" et sa progression ?"))return;const old=registry,active=id===registry.active;registry={players:old.players.filter(x=>x.id!==id),active:active?old.players.find(x=>x.id!==id).id:old.active};if(!save()){registry=old;notice.textContent="Suppression impossible.";return;}try{for(const k of Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)))if(k&&k.startsWith(prefix+id+":"))localStorage.removeItem(k);}catch{}if(active)location.reload();else refresh();};
+ $("#playerDelete").onclick=()=>{
+  if(creating)return;
+  const id=select.value,player=registry.players.find(x=>x.id===id);if(!player)return;
+  const last=registry.players.length===1;
+  if(!confirm((last?"Effacer définitivement ":"Supprimer définitivement ")+player.name+" et toutes ses sauvegardes ?"+(last?" Un nouveau joueur vierge sera créé.":"")))return;
+  const previous=registry,active=id===registry.active,remaining=registry.players.filter(x=>x.id!==id);
+  if(last)remaining.push({id:"pilot-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),name:"Joueur 1",avatar:1});
+  registry={players:remaining,active:active?remaining[0].id:previous.active};
+  if(!save()){registry=previous;notice.textContent="Suppression impossible : sauvegarde indisponible.";return;}
+  for(const k of [...memory.keys()])if(k.startsWith(prefix+id+":"))memory.delete(k);
+  try{for(const k of Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)))if(k&&k.startsWith(prefix+id+":"))localStorage.removeItem(k);}catch{}
+  if(active)location.reload();else refresh();
+ };
  refresh();return {store,current,refresh,avatarUrl,track:()=>current().track||"first"};
 })();
 const AstraSound = (function soundUI(){

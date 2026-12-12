@@ -1,3 +1,9 @@
+# Astra Complex — [Jouer](https://girianshiido.github.io/astra-complex/)
+
+## Version 4.1.5
+
+Suppression du dernier joueur (création d’un joueur vierge après confirmation), actions de gestion visibles, protection des raccourcis clavier et cache PWA isolé par adresse de déploiement.
+
 ## Version 4.1.4
 
 Nouvelle icône spatiale originale, emblème z et anneau orbital, en PNG 192 et 512 pixels pour la PWA et 180 pixels pour iOS.
