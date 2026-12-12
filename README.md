@@ -1,3 +1,7 @@
+## Version 5.1.4
+
+Passage automatique après une seconde pour les réponses correctes, correction et passage manuel en cas d’erreur. Protection contre les transitions obsolètes après changement de question ou de session.
+
 ## Version 5.1.3
 
 Nouvelle présentation de l’académie : cartes par planète, pictogrammes mathématiques, étoiles vectorielles, niveaux visuellement distincts et bilan circulaire avec indicateurs XP et série. Adaptation aux petits écrans.

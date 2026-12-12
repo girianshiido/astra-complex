@@ -346,9 +346,12 @@ const AstraMath = (function mathEngine(){
   save();root.querySelectorAll("#missionAnswers button,#missionAnswers input").forEach(b=>b.disabled=true);
   root.querySelectorAll("[data-choice]").forEach(b=>{const val=p.options[Number(b.dataset.choice)];if(same(val,p.answer))b.classList.add("right");else if(same(val,v))b.classList.add("wrong")});
   $("#missionSkip").hidden=true;$(".mission-score strong").textContent=run.score;$(".mission-score small").textContent=" Score · "+run.streak+" d’affilée";$(".mission-track i").style.width=(run.index+1)/run.questions.length*100+"%";
-  $("#missionFeedback").innerHTML='<div class="mission-feedback '+(ok?"success":"failure")+'"><div class="feedback-heading"><strong>'+(ok?"✓ Exact !":skipped?"Méthode":"Réponse attendue")+' · '+math(M.display(p,p.answer))+'</strong><button id="missionNext" class="primary-button compact">'+(last?"Voir le bilan":"Suivant")+' →</button></div><details class="feedback-method" '+(!ok?"open":"")+'><summary>Correction détaillée</summary><ol>'+ (imaginaryTerm?'<li>'+math('Attention : §'+M.display(p,v)+'§ est le terme imaginaire, pas la partie imaginaire. La partie imaginaire est le coefficient réel de §i§.')+'</li>':'')+p.steps.map(s=>'<li>'+math(s)+'</li>').join("")+'</ol></details></div>';
+  $("#missionFeedback").innerHTML='<div class="mission-feedback '+(ok?"success":"failure")+'"><div class="feedback-heading"><strong>'+(ok?"✓ Exact !":skipped?"Méthode":"Réponse attendue")+' · '+math(M.display(p,p.answer))+'</strong><button id="missionNext" class="primary-button compact" '+(ok?"hidden":"")+'>'+(last?"Voir le bilan":"Suivant")+' →</button>'+(ok?'<span class="auto-next" role="status">'+(last?"Bilan…":"Question suivante…")+'<i></i></span>':"")+'</div><details class="feedback-method" '+(!ok?"open":"")+'><summary>Correction détaillée</summary><ol>'+ (imaginaryTerm?'<li>'+math('Attention : §'+M.display(p,v)+'§ est le terme imaginaire, pas la partie imaginaire. La partie imaginaire est le coefficient réel de §i§.')+'</li>':'')+p.steps.map(s=>'<li>'+math(s)+'</li>').join("")+'</ol></details></div>';
   AstraVisual.attach($("#missionFeedback .feedback-method"),p);
-  $("#missionNext").onclick=()=>{if(!run||!run.answered||run.finished)return;if(last){finish();return;}run.index++;run.answered=false;saveDaily();render();window.scrollTo({top:0,behavior:"instant"});};
+  const answeredRun=run,answeredIndex=run.index;
+  const advance=()=>{if(run!==answeredRun||run.index!==answeredIndex||!run.answered||run.finished||!root.classList.contains("active"))return;if(last){finish();return;}run.index++;run.answered=false;saveDaily();render();window.scrollTo({top:0,behavior:"instant"});};
+  $("#missionNext").onclick=advance;
+  if(ok)setTimeout(advance,1000);
   if(matchMedia("(max-width: 700px), (max-height: 500px)").matches)$("#missionFeedback").scrollIntoView({block:"nearest",behavior:"smooth"});
  }
  function finish(){
@@ -375,5 +378,5 @@ const AstraMath = (function mathEngine(){
  $("#mapAccess").onclick=()=>window.AstraMenu?.panel("campaign");$("#discoverButton").onclick=()=>{trainingSkill=null;renderHome();window.AstraMenu?.panel("training");};
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("#homeScreen").classList.contains("active"))renderCampaign();});
  setInterval(()=>{if($("#homeScreen").classList.contains("active"))renderCampaign();},60000);
- document.addEventListener("keydown",e=>{if(document.querySelector("dialog[open]")||!root.classList.contains("active")||!run||run.finished||e.target.matches("input,select,textarea,button"))return;if(run.answered&&e.key==="Enter"){e.preventDefault();$("#missionNext")?.click();return;}if(!run.answered&&(!run.manual||run.questions[run.index].mode==="classification")&&/^[1-4]$/.test(e.key)){root.querySelector('[data-choice="'+(Number(e.key)-1)+'"]')?.click()}});
+ document.addEventListener("keydown",e=>{if(document.querySelector("dialog[open]")||!root.classList.contains("active")||!run||run.finished||e.target.matches("input,select,textarea,button"))return;if(run.answered&&e.key==="Enter"){e.preventDefault();const next=$("#missionNext");if(next&&!next.hidden)next.click();return;}if(!run.answered&&(!run.manual||run.questions[run.index].mode==="classification")&&/^[1-4]$/.test(e.key)){root.querySelector('[data-choice="'+(Number(e.key)-1)+'"]')?.click()}});
 })(AstraMath);

@@ -46,13 +46,13 @@ async function session(browser,name,viewport,url){
   await page.locator('#continueCampaign').click();await visible(page,'#missionScreen .mission-tag');
   assert.match(await page.locator('#missionScreen .mission-tag').innerText(),/Partie réelle/);
   const correct=await page.evaluate(()=>{const registry=JSON.parse(localStorage.getItem('astra-player-registry-v1'));const profile=JSON.parse(localStorage.getItem('astra-player:'+registry.active+':astra-missions-v3'));const q=profile.pendingCampaign.first['aurora:1'].questions[0];return q.options.findIndex(x=>JSON.stringify(x)===JSON.stringify(q.answer));});
-  await page.locator('[data-choice="'+correct+'"]').click();await visible(page,'#missionNext');await layout(page,name+' feedback');
+  await page.locator('[data-choice="'+correct+'"]').click();await visible(page,'.auto-next');await page.waitForFunction(()=>document.querySelector('.mission-tag')?.textContent.includes('Partie imaginaire'));await layout(page,name+' auto advance');
   await page.reload();await visible(page,'#titlePlay');await page.locator('#titlePlay').click();await page.locator('#mapAccess').click();await page.locator('#continueCampaign').click();
   assert.match(await page.locator('#missionScreen .mission-tag').innerText(),/Partie imaginaire/);
   await page.locator('#missionQuit').click();await visible(page,'#campaignPanel');await page.locator('#campaignPanel [data-menu-back]').click();await page.locator('#discoverButton').click();
   await page.locator('#missionManual').check();await page.locator('[data-mission="real"]').click();await page.locator('[data-train-level="1"]').click();await visible(page,'#missionForm');
   assert.equal(await page.locator('#missionForm input').count(),1);
-  await page.locator('#missionForm input').fill('0');await page.locator('#missionForm button[type=submit]').click();await visible(page,'#missionNext');await layout(page,name+' manual');
+  await page.locator('#missionForm input').fill('0');await page.locator('#missionForm button[type=submit]').click();await visible(page,'#missionFeedback .mission-feedback');await layout(page,name+' manual');
   await page.locator('#missionQuit').click();await visible(page,'#trainingPanel');await page.locator('#trainingPanel [data-menu-back]').click();await page.locator('#menuSpecial').click();await page.locator('#specialFlight').click();await visible(page,'.flight-grid');await layout(page,name+' flight');
   assert.equal(errors.length,0,errors.join('\n'));
   if(name.startsWith('Chromium')){
