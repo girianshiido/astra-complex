@@ -1,3 +1,7 @@
+## Version 4.3.2
+
+Clavier mathématique réservé aux exercices en réponse libre. Suite de non-régression validée sur moteur et DOM simulé.
+
 ## Version 4.3.1
 
 Export individuel des sauvegardes JSON et import non destructif comme nouveau joueur, animation des déplacements et clavier mathématique. Les sauvegardes ne sont jamais envoyées à un serveur.
