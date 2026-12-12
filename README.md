@@ -1,3 +1,7 @@
+## Version 4.4.4
+
+Atelier temporairement désactivé : entrée du menu, écran, chargement JavaScript/CSS et précache retirés. `workshop.js` et `workshop.css` sont conservés sans modification, ainsi que les fragments HTML dans `archive/workshop.html`. Pour une future réactivation, réintégrer les fragments, les ressources et le précache. Les statistiques existantes restent intactes.
+
 ## Version 4.4.3
 
 Suppression de la sélection accidentelle, du zoom par double toucher et des gestes de pincement dans l’interface de jeu. Défilement, manipulation du laboratoire et édition des champs de saisie préservés.
