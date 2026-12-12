@@ -1,3 +1,7 @@
+## Version 4.4.3
+
+Suppression de la sélection accidentelle, du zoom par double toucher et des gestes de pincement dans l’interface de jeu. Défilement, manipulation du laboratoire et édition des champs de saisie préservés.
+
 ## Version 4.4.2
 
 Seize nouveaux portraits circulaires homogènes, galerie défilante, et distracteur représentant le terme imaginaire bi dans les QCM sur Im(z). Les profils existants sont conservés.
