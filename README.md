@@ -128,3 +128,7 @@ Le projet est conçu pour être publié directement avec GitHub Pages depuis la 
 ## Tests de non-régression
 
 Depuis la racine du dépôt : `node tests/audit.cjs` (Node.js, aucune dépendance). Générateurs déterministes, options, figures, transitions de campagne, suppression du dernier joueur, reprise, survie, défi quotidien et notation vectorielle. Les tests de parcours simulent le DOM ; ils ne remplacent pas un test de rendu sur Safari/iPhone.
+
+### Tests navigateur
+
+La suite `tests/browser.cjs` couvre les parcours de démarrage, réinitialisation, première mission, reprise, réponse libre, pilotage et fonctionnement hors connexion sur Chromium ; les tests de parcours et de débordement horizontal sont prévus sur Chromium et WebKit en 375 × 667 et 667 × 375. Exécution : `npm install --no-save --no-package-lock playwright@1.56.1`, `npx playwright install chromium webkit`, `node tests/browser.cjs`. Les navigateurs simulés ne remplacent pas un iPhone réel.

@@ -1,0 +1,68 @@
+/* Browser smoke and compact-screen layout checks; run with Node and Playwright installed. */
+const {chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http');
+const root=path.resolve(__dirname,'..');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+const server=http.createServer(async(req,res)=>{
+ try{
+  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  if(!pathname.startsWith('/astra-complex/')){res.writeHead(404).end();return;}
+  const file=path.resolve(root,pathname.slice('/astra-complex/'.length)||'index.html');
+  if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}
+  const data=await fs.readFile(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(data);
+ }catch{res.writeHead(404).end();}
+});
+async function visible(page,selector){await page.locator(selector).waitFor({state:'visible',timeout:10000});}
+async function layout(page,label){
+ const metrics=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,height:document.documentElement.clientHeight}));
+ assert(metrics.scroll<=metrics.viewport+2,label+' horizontal overflow '+JSON.stringify(metrics));
+ console.log(label,metrics);
+}
+async function session(browser,name,viewport,url){
+ const context=await browser.newContext({viewport,deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',err=>errors.push(String(err)));
+ page.on('dialog',d=>d.accept());
+ await context.route('**/*',route=>route.request().url().startsWith(url)?route.continue():route.abort());
+ await page.addInitScript(()=>{
+  if(sessionStorage.getItem('test-seeded'))return;
+  sessionStorage.setItem('test-seeded','1');
+  localStorage.setItem('astra-player-registry-v1',JSON.stringify({active:'old',players:[{id:'old',name:'Old',track:'first',avatar:1}]}));
+  localStorage.setItem('astra-player:old:astra-missions-v3','{"xp":999}');
+  localStorage.setItem('another-app-test','keep');
+ });
+ try{
+  await page.goto(url);await visible(page,'#titlePlay');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('astra-player:old:astra-missions-v3')),null);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('another-app-test')),'keep');
+  await layout(page,name+' title');
+  await page.locator('#titlePlay').click();await visible(page,'#playerDialog');
+  await page.locator('#playerName').fill('Test Mobile');await page.locator('#playerTrack').selectOption('first');
+  await page.locator('[data-avatar="4"]').click();await page.locator('#playerSwitch').click();
+  await page.waitForFunction(()=>document.querySelector('#titlePlayerName')?.textContent==='Test Mobile'&&!document.querySelector('#playerDialog').open);
+  await page.locator('#titlePlay').click();await visible(page,'#gameMenu');await layout(page,name+' menu');
+  await page.locator('#startCampaign').click();await visible(page,'#continueCampaign');await layout(page,name+' campaign');
+  await page.locator('#continueCampaign').click();await visible(page,'#missionScreen .mission-tag');
+  assert.match(await page.locator('#missionScreen .mission-tag').innerText(),/Partie réelle/);
+  const correct=await page.evaluate(()=>{const registry=JSON.parse(localStorage.getItem('astra-player-registry-v1'));const profile=JSON.parse(localStorage.getItem('astra-player:'+registry.active+':astra-missions-v3'));const q=profile.pendingCampaign.first['aurora:1'].questions[0];return q.options.findIndex(x=>JSON.stringify(x)===JSON.stringify(q.answer));});
+  await page.locator('[data-choice="'+correct+'"]').click();await visible(page,'#missionNext');await layout(page,name+' feedback');
+  await page.reload();await visible(page,'#titlePlay');await page.locator('#titlePlay').click();await page.locator('#startCampaign').click();await page.locator('#continueCampaign').click();
+  assert.match(await page.locator('#missionScreen .mission-tag').innerText(),/Partie imaginaire/);
+  await page.locator('#missionQuit').click();await visible(page,'#gameMenu');await page.locator('#discoverButton').click();
+  await page.locator('#missionManual').check();await page.locator('[data-mission="real"]').click();await visible(page,'#missionForm');
+  assert.equal(await page.locator('#missionForm input').count(),1);
+  await page.locator('#missionForm input').fill('0');await page.locator('#missionForm button[type=submit]').click();await visible(page,'#missionNext');await layout(page,name+' manual');
+  await page.locator('#missionQuit').click();await visible(page,'#gameMenu');await page.locator('#menuSpecial').click();await page.locator('#specialFlight').click();await visible(page,'.flight-grid');await layout(page,name+' flight');
+  assert.equal(errors.length,0,errors.join('\n'));
+  if(name.startsWith('Chromium')){
+   await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:20000});
+   await context.setOffline(true);await page.reload();await visible(page,'#titlePlay');await context.setOffline(false);
+  }
+  console.log(name+' browser journey OK');
+ }finally{await context.close();}
+}
+(async()=>{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url='http://127.0.0.1:'+server.address().port+'/astra-complex/';
+ try{for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){const browser=await engine.launch({headless:true});try{for(const [orientation,viewport] of [['portrait',{width:375,height:667}],['landscape',{width:667,height:375}]])await session(browser,name+' '+orientation,viewport,url);}finally{await browser.close();}}}
+ finally{server.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});
