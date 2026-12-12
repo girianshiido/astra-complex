@@ -46,9 +46,9 @@ const AstraMath = (function mathEngine(){
     steps.push("La forme algébrique est §z = "+z(A,B)+"§.");
    }
    p.question="§z = "+expression+"§";p.prompt=real?"Déterminez la partie réelle de z.":"Déterminez la partie imaginaire de z.";
-   p.answer=real?A:B;p.wrong=[real?B:A,neg(p.answer),"0","1","-1"];
+   p.answer=real?A:B;p.wrong=[...(!real&&B!=="0"?[z("0",B)]:[]),real?B:A,neg(p.answer),"0","1","-1"];
    p.data={a:Number(A.split("/")[0])/Number(A.split("/")[1]||1),b:Number(B.split("/")[0])/Number(B.split("/")[1]||1),A,B};
-   p.steps=[...steps,"Dans la forme algébrique §z = a + bi§, la partie réelle est §a§ et la partie imaginaire est §b§ (un réel).","Ici, §"+(real?"Re(z) = ":"Im(z) = ")+pretty(p.answer)+"§."];
+   p.steps=[...steps,"Dans la forme algébrique §z = a + bi§, la partie réelle est §a§ et la partie imaginaire est §b§ (un réel), et non §bi§.","Ici, §"+(real?"Re(z) = ":"Im(z) = ")+pretty(p.answer)+"§."];
   }else if(type==="conj"){
    if(!b)b=pick([-1,1])*l;
    p.question="Conjugué de "+z(a,b);p.answer=[String(a),String(-b)];p.wrong=[[String(-a),String(b)],[String(-a),String(-b)],[String(a),String(b)],[String(b),String(a)]];
@@ -230,6 +230,7 @@ const AstraMath = (function mathEngine(){
  function answer(v,skipped){
   if(!run||run.answered)return;run.answered=true;
   const p=run.questions[run.index],ok=!skipped&&same(v,p.answer);
+  const imaginaryTerm=p.type==="imag"&&!skipped&&!ok&&typeof v==="string"&&v.endsWith("i");
   profile.seen[p.type]=(profile.seen[p.type]||0)+1;
   const result=run.results[p.type]||(run.results[p.type]={seen:0,correct:0});result.seen++;
   if(ok){run.score++;run.streak++;run.best=Math.max(run.best,run.streak);result.correct++;profile.correct[p.type]=(profile.correct[p.type]||0)+1;const xp=10*p.level+Math.min(5,run.streak-1)*2;profile.xp+=xp;run.xp+=xp}
@@ -240,7 +241,7 @@ const AstraMath = (function mathEngine(){
   save();root.querySelectorAll("#missionAnswers button,#missionAnswers input").forEach(b=>b.disabled=true);
   root.querySelectorAll("[data-choice]").forEach(b=>{const val=p.options[Number(b.dataset.choice)];if(same(val,p.answer))b.classList.add("right");else if(same(val,v))b.classList.add("wrong")});
   $("#missionSkip").hidden=true;$(".mission-score strong").textContent=run.score;$(".mission-score small").textContent=" Score · "+run.streak+" d’affilée";$(".mission-track i").style.width=(run.index+1)/run.questions.length*100+"%";
-  $("#missionFeedback").innerHTML='<div class="mission-feedback '+(ok?"success":"failure")+'"><div class="feedback-heading"><strong>'+(ok?"✓ Exact !":skipped?"Méthode":"Réponse attendue")+' · '+math(M.display(p,p.answer))+'</strong><button id="missionNext" class="primary-button compact">'+(last?"Voir le bilan":"Suivant")+' →</button></div><details class="feedback-method" '+(!ok?"open":"")+'><summary>Correction détaillée</summary><ol>'+p.steps.map(s=>'<li>'+math(s)+'</li>').join("")+'</ol></details></div>';
+  $("#missionFeedback").innerHTML='<div class="mission-feedback '+(ok?"success":"failure")+'"><div class="feedback-heading"><strong>'+(ok?"✓ Exact !":skipped?"Méthode":"Réponse attendue")+' · '+math(M.display(p,p.answer))+'</strong><button id="missionNext" class="primary-button compact">'+(last?"Voir le bilan":"Suivant")+' →</button></div><details class="feedback-method" '+(!ok?"open":"")+'><summary>Correction détaillée</summary><ol>'+ (imaginaryTerm?'<li>'+math('Attention : §'+M.display(p,v)+'§ est le terme imaginaire, pas la partie imaginaire. La partie imaginaire est le coefficient réel de §i§.')+'</li>':'')+p.steps.map(s=>'<li>'+math(s)+'</li>').join("")+'</ol></details></div>';
   AstraVisual.attach($("#missionFeedback .feedback-method"),p);
   $("#missionNext").onclick=()=>{if(!run||!run.answered||run.finished)return;if(last){finish();return;}run.index++;run.answered=false;saveDaily();render();window.scrollTo({top:0,behavior:"instant"});};
   if(matchMedia("(max-width: 700px), (max-height: 500px)").matches)$("#missionFeedback").scrollIntoView({block:"nearest",behavior:"smooth"});

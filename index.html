@@ -25,7 +25,7 @@
   <header class="site-header">
     <button class="brand" id="brandButton" type="button" aria-label="Retour à l’accueil">
       <span class="brand-mark" aria-hidden="true"><i>z</i><b>i</b></span>
-      <span><strong>Astra</strong><small>Complex · 4.4.1</small></span>
+      <span><strong>Astra</strong><small>Complex · 4.4.2</small></span>
     </button>
     <div class="header-actions">
       <div class="mini-stat" aria-label="Meilleur score">
@@ -51,7 +51,7 @@
  <h1 id="titleName"><span>ASTRA</span><strong>COMPLEX</strong></h1>
  <button id="titlePlay" class="launch-button" type="button"><span>▶</span> Jouer</button>
  <button id="titlePlayers" class="title-secondary" type="button"><img id="titleAvatar" src="avatars/pilot-1.webp" alt=""><span id="titlePlayerName">Joueur 1</span><small id="titleTrack"></small></button>
- <div class="pwa-tools"><button type="button" id="installApp">Installer</button></div></div><span class="title-version">V 4.4.1</span>
+ <div class="pwa-tools"><button type="button" id="installApp">Installer</button></div></div><span class="title-version">V 4.4.2</span>
  </section>
 <section class="screen home-screen game-home" id="homeScreen" aria-labelledby="heroTitle">
  <div id="gameMenu"><div class="menu-top"><button class="back-button" id="menuTitleBack" type="button">← Écran titre</button><span id="menuPlayerLevel"></span></div>
@@ -280,8 +280,8 @@
  <div class="player-dialog-head"><h2><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="10"/><ellipse cx="18" cy="18" rx="17" ry="5" transform="rotate(-32 18 18)"/></svg>Mon joueur</h2><button type="button" class="ws-secondary" id="playerClose" aria-label="Fermer">×</button></div>
  <form id="playerForm">
   <div class="player-identity-editor"><div class="player-preview"><img id="playerPreview" src="avatars/pilot-1.webp" alt="Avatar sélectionné"></div><div class="player-inputs"><select id="playerSelect" aria-label="Choisir le joueur"></select><label for="playerName">Pseudo</label><input id="playerName" maxlength="24" placeholder="Pseudo" aria-label="Pseudo" autocomplete="off" required><label for="playerTrack">Niveau</label><select id="playerTrack" aria-label="Niveau scolaire" required><option value="">Choisir un niveau…</option><option value="first">1re STI2D</option><option value="terminal">Terminale STI2D</option><option value="expert">Maths expertes</option></select></div></div>
-  <div class="avatar-heading"><span></span>Choisir un avatar<span></span></div>
-  <div id="avatarGrid" class="avatar-grid" role="group" aria-label="Choisir un avatar"></div>
+  <div class="avatar-heading"><span></span>Choisir un avatar · 16<span></span></div>
+  <div id="avatarGrid" class="avatar-grid" role="group" aria-label="Choisir un avatar parmi seize, galerie défilante" tabindex="0"></div><p class="avatar-scroll-hint">Faites défiler pour voir les autres avatars ↓</p>
   <div class="player-form-actions"><button type="button" id="playerCancel" class="ws-secondary">Annuler</button><button type="submit" class="primary-button compact" id="playerSwitch">Jouer</button></div>
  </form>
  <div class="player-actions"><button type="button" class="ws-secondary" id="playerCreate">+ Nouveau joueur</button><button type="button" class="ws-secondary" id="playerCancelNew" hidden>Annuler la création</button><button type="button" class="ws-secondary" id="playerDelete">Supprimer</button></div><div class="player-backup"><button type="button" class="ws-secondary" id="playerExport">Exporter la sauvegarde</button><button type="button" class="ws-secondary" id="playerImport">Importer une sauvegarde</button><input id="playerImportFile" type="file" accept=".json,application/json" hidden></div><p id="playerNotice" role="status"></p></dialog>

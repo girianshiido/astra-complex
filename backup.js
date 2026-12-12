@@ -26,7 +26,7 @@ const AstraBackup = (function backupEngine(){
  }
  function validate(x){
   if(!obj(x)||x.format!=="astra-complex-player"||x.version!==1||!obj(x.player)||!obj(x.data))fail();
-  const {name,track,avatar}=x.player;if(!str(name)||!name.trim()||name.length>24||!tracks.includes(track)||!int(avatar,1,8))fail();
+  const {name,track,avatar}=x.player;if(!str(name)||!name.trim()||name.length>24||!tracks.includes(track)||!int(avatar,1,16))fail();
   const data={};let length=0;for(const [k,v] of Object.entries(x.data)){if(!keys.test(k)||!str(v))fail();length+=v.length;if(length>4e6)fail();
    if(["astra-missions-v3","astra-workshop-stats","astra-operation-stats","astra-flight-v1"].includes(k)){
     let o;try{o=JSON.parse(v);}catch{fail();}safe(o);

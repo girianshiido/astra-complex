@@ -1,3 +1,7 @@
+## Version 4.4.2
+
+Seize nouveaux portraits circulaires homogènes, galerie défilante, et distracteur représentant le terme imaginaire bi dans les QCM sur Im(z). Les profils existants sont conservés.
+
 ## Version 4.4.1
 
 Huit illustrations planétaires vectorielles originales et distinctes, récompenses animées de conquête et de promotion, projections des composantes, produit/quotient et puissance dans le plan complexe, améliorations du focus clavier et des petits écrans. Les animations respectent la préférence de mouvement réduit.

@@ -12,7 +12,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const q=engine.make(type,l),d=q.data||{},v=q.answer;
   assert(q.options.length===4&&new Set(q.options.map(key)).size===4&&q.options.some(x=>key(x)===key(v)),"options "+type);
   assert(new Set(q.options.map(x=>Y.mixed(T.formatNotation(engine.display(q,x))))).size===4,"rendered choices "+type);
-  if(["real","imag"].includes(type)){assert(close(rat(q.answer),type==="real"?d.a:d.b),"real/imag exact");assert(M.parse(q,[q.answer])===q.answer,"real/imag manual");assert(M.parse(q,["i"])===null,"imaginary part is real");}
+  if(["real","imag"].includes(type)){assert(close(rat(q.answer),type==="real"?d.a:d.b),"real/imag exact");assert(M.parse(q,[q.answer])===q.answer,"real/imag manual");assert(M.parse(q,["i"])===null,"imaginary part is real");if(type==="imag"&&q.answer!=="0"){const term=M.z("0",q.answer);assert(q.options.includes(term),"imaginary term distractor");assert(term!==q.answer,"distractor not correct");assert(M.parse(q,[term])===null,"imaginary term rejected in numeric parser");}}
   if(engine===A)assert(key(A.parse(q,A.manualValues(q,v)))===key(v),"manual input "+type);
   if(["add","sub","mul","quot"].includes(type)){const {a,b,c,d:e}=d,den=c*c+e*e,expected=type==="add"?[a+c,b+e]:type==="sub"?[a-c,b-e]:type==="mul"?[a*c-b*e,a*e+b*c]:[(a*c+b*e)/den,(b*c-a*e)/den];assert(v.every((x,i)=>close(rat(x),expected[i])),"arithmetic "+type);}
   if(type==="linear"){const [x,y]=v.map(A.rv);assert(close(d.a*x-d.b*y,d.c)&&close(d.b*x+d.a*y,d.d),"linear");}
@@ -32,7 +32,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  for(const kind of ["vector","distance"])assert(V.draw(V.model({type:"affix",data:{A:[1,2],B:[3,-1],kind}})).includes("av-arrow")===(kind==="vector"),"vector drawing");
  const storage=new Map([["astra-reset-4.4","done"],["astra-player-registry-v1",JSON.stringify({active:"p1",players:[{id:"p1",name:"Test",track:"first",avatar:1}]})],["astra-player:p1:astra-missions-v3","{\"xp\":123}"]]);
  const localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
- const nodes=new Map(),buttons=Array.from({length:8},(_,i)=>({dataset:{avatar:String(i+1)},setAttribute(){}}));
+ const nodes=new Map(),buttons=Array.from({length:16},(_,i)=>({dataset:{avatar:String(i+1)},setAttribute(){}}));
  const get=id=>{if(!nodes.has(id))nodes.set(id,{value:"",textContent:"",classList:{toggle(){},contains(){return true}},setAttribute(){},getAttribute(){return ""},addEventListener(){},showModal(){},close(){},focus(){},querySelectorAll(){return buttons},replaceChildren(...args){this.value=args.find(a=>a.selected)?.value||"";}});return nodes.get(id)};
  let reloads=0;new Function("document","window","localStorage","location","confirm",p)({querySelector:s=>get(s.slice(1)),getElementById:get,createElement:()=>({})},{},localStorage,{reload(){reloads++}},()=>true);
  assert(!get("playerDelete").hidden,"delete last profile visible");get("playerDelete").onclick();const reg=JSON.parse(storage.get("astra-player-registry-v1"));assert(reg.players.length===1&&reg.active!=="p1"&&!storage.has("astra-player:p1:astra-missions-v3")&&reloads===1,"delete last profile");
