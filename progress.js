@@ -121,6 +121,27 @@ const AstraPlayers = (function playersUI(){
   try{for(const k of Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)))if(k&&k.startsWith(prefix+id+":"))localStorage.removeItem(k);}catch{}
   if(active)location.reload();else refresh();
  };
+ $("#playerExport").onclick=()=>{
+  const player=registry.players.find(x=>x.id===select.value);if(creating||!player?.track){notice.textContent="Enregistrez d’abord le joueur.";return;}
+  try{const data={},stem=prefix+player.id+":",names=new Set([...Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)),...memory.keys()]);for(const k of names)if(k&&k.startsWith(stem)&&AstraBackup.keys.test(k.slice(stem.length))){const value=get(k);if(value!==null)data[k.slice(stem.length)]=value;}
+   const payload={format:"astra-complex-player",version:1,player:{name:player.name,track:player.track,avatar:player.avatar},data};
+   const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="astra-complex-"+player.name.replace(/[^\p{L}\p{N}-]+/gu,"-")+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);notice.textContent="Sauvegarde préparée.";
+  }catch{notice.textContent="Impossible de préparer la sauvegarde.";}
+ };
+ $("#playerImport").onclick=()=>$("#playerImportFile").click();
+ $("#playerImportFile").onchange=async e=>{
+  const file=e.target.files?.[0];e.target.value="";if(!file)return;
+  try{
+   if(file.size>5e6)throw Error("Fichier trop volumineux.");
+   const restored=AstraBackup.validate(JSON.parse(await file.text()));
+   if(registry.players.length>=12)throw Error("Limite de 12 joueurs atteinte.");
+   if(!confirm("Importer "+restored.player.name+" comme nouveau joueur ? Les joueurs existants seront conservés."))return;
+   const id="pilot-"+(globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2)),stem=prefix+id+":",before=JSON.stringify(registry),written=[];
+   try{for(const [k,v] of Object.entries(restored.data)){written.push(stem+k);if(!put(stem+k,v))throw Error("Stockage insuffisant.");}registry.players.push({id,...restored.player});if(!save())throw Error("Stockage insuffisant.");}
+   catch(err){registry=JSON.parse(before);memory.delete(registryKey);for(const k of written){memory.delete(k);try{localStorage.removeItem(k);}catch{}}throw err;}
+   refresh();select.value=id;loadForm(registry.players.find(x=>x.id===id));notice.textContent="Joueur importé. Sélectionnez Jouer pour l’activer.";
+  }catch(err){notice.textContent=err.message||"Sauvegarde non valide.";}
+ };
  refresh();return {store,current,refresh,avatarUrl,track:()=>current().track||"first"};
 })();
 const AstraSound = (function soundUI(){

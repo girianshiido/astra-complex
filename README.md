@@ -1,3 +1,7 @@
+## Version 4.3.1
+
+Export individuel des sauvegardes JSON et import non destructif comme nouveau joueur, animation des déplacements et clavier mathématique. Les sauvegardes ne sont jamais envoyées à un serveur.
+
 ## Version 4.3.0
 
 Pilotage orbital à budget de carburant, amarrage par placement dans le plan, détection d’égalité fausse, épreuves spéciales de campagne facultatives et récompensées une fois par monde et parcours, clavier mathématique et entrée unique pour les entraînements.
