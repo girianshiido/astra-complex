@@ -56,9 +56,12 @@ const AstraProgress = (function progressEngine(){
  const ranks=[{xp:0,name:"Cadet"},{xp:300,name:"Pilote"},{xp:1000,name:"Navigateur"},{xp:2500,name:"Capitaine"},{xp:5000,name:"Commandant"},{xp:10000,name:"Amiral"},{xp:20000,name:"Maître orbital"}];
  function rank(xp){let i=0;while(i+1<ranks.length&&xp>=ranks[i+1].xp)i++;const current=ranks[i],next=ranks[i+1]||null;return {current,next,progress:next?Math.max(0,Math.min(1,(xp-current.xp)/(next.xp-current.xp))):1};}
  function nextMission(profile,ws){for(let i=0;i<ws.length;i++){const cleared=worldDone(profile,ws[i].id);if(cleared<3&&unlocked(profile,i,ws))return {world:i,level:cleared+1};}return null;}
+ function trainingLevel(profile,t){return Math.min(3,Math.max(1,(Number(profile.stars?.[t])||0)+1));}
+ function missing(profile,ws,allowed,world,level){const skills=world===ws.length-1&&level===3?allowed:ws[world]?.skills||[];return skills.filter(t=>(profile.stars?.[t]||0)<level);}
+ function ready(profile,ws,allowed,world,level){return !!ws[world]&&unlocked(profile,world,ws)&&level>=1&&level<=Math.min(3,worldDone(profile,ws[world].id)+1)&&(level<=worldDone(profile,ws[world].id)||!missing(profile,ws,allowed,world,level).length);}
  function medals(profile,ws){return ws.reduce((n,w)=>n+[1,2,3].filter(l=>profile.campaign[w.id]?.best?.[l]===100).length,0);}
  const survivalLevel=index=>Math.min(3,1+Math.floor(index/5));
- return {rank,nextMission,medals,survivalLevel,worlds,tracks,allows,route,keyDate,shiftDate,rng,seeded,random,init,worldDone,unlocked,clear,review,pendingReviews,streak,sequence,intervals};
+ return {trainingLevel,missing,ready,rank,nextMission,medals,survivalLevel,worlds,tracks,allows,route,keyDate,shiftDate,rng,seeded,random,init,worldDone,unlocked,clear,review,pendingReviews,streak,sequence,intervals};
 })();
 const AstraPlayers = (function playersUI(){
  const registryKey="astra-player-registry-v1",prefix="astra-player:",memory=new Map();

@@ -1,3 +1,7 @@
+## Version 5.1.0
+
+Progression pédagogique par compétence, niveaux successifs, fiches de découverte, préparation des missions selon les étoiles, menu guidé et retour direct aux entraînements. Les étoiles et campagnes existantes restent conservées.
+
 ## Version 5.0.2
 
 Huit illustrations planétaires vectorielles enrichies, huit décors orbitaux assortis, cartes légèrement décalées et habillage discret des missions. Aucun changement de contenu mathématique ni de sauvegarde.
