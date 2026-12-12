@@ -27,7 +27,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  }
  const review=P.init({errors:[]},0),q=M.make("mod",1);P.review(review,q,false,0);assert(P.pendingReviews(review,599999).length===0,"review not due");let entry=review.reviews[q.id];for(let i=0;i<=5;i++)P.review(review,q,true,entry.due);assert(entry.mastered,"review mastery");
  const vectors=[["Déterminez l’affixe du vecteur AB.",1],["Les affixes des vecteurs AB et AC sont §1+i§ et §2−i§.",2],["L’affixe du vecteur AB vaut §z_(B) − z_(A)§.",1],["Calculez la distance AB.",0],["Déterminez l’affixe du milieu du segment AB.",0],["Les carrés des longueurs sont §AB² = 5§ et §AC² = 2§.",0]];
- for(const [s,n] of vectors)assert((Y.mixed(s).match(/<mover/g)||[]).length===n,"vector typography");
+ for(const [s,n] of vectors){const out=Y.mixed(s);assert((out.match(/<mover/g)||[]).length===n,"vector typography");assert((out.match(/class="astra-math astra-vector"/g)||[]).length===n,"inline vector class");}
  for(const kind of ["vector","distance"])assert(V.draw(V.model({type:"affix",data:{A:[1,2],B:[3,-1],kind}})).includes("av-arrow")===(kind==="vector"),"vector drawing");
  const storage=new Map([["astra-player-registry-v1",JSON.stringify({active:"p1",players:[{id:"p1",name:"Test",track:"first",avatar:1}]})],["astra-player:p1:astra-missions-v3","{\"xp\":123}"]]);
  const localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};

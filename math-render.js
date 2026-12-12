@@ -57,7 +57,7 @@ const AstraTypography = (function typography(){
  }
  const wrap=body=>'<math xmlns="http://www.w3.org/1998/Math/MathML" class="astra-math">'+row(body)+"</math>";
  const expression=s=>wrap(nodes(s));
- const vector=s=>wrap('<mover accent="true">'+row([...s].map(id).join(""))+'<mo stretchy="true">→</mo></mover>');
+ const vector=s=>wrap('<mover accent="true">'+row([...s].map(id).join(""))+'<mo stretchy="true">→</mo></mover>').replace('class="astra-math"','class="astra-math astra-vector"');
  function prose(s){return esc(s).replace(/(\bvecteurs? )([A-Z]{2})(?: (et) ([A-Z]{2}))?\b/g,(_,prefix,a,conj,b)=>prefix+vector(a)+(b?" "+conj+" "+vector(b):""));}
  function mixed(input){
   const s=String(input);let m;

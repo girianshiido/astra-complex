@@ -1,3 +1,7 @@
+## Version 4.2.3
+
+Alignement des lettres des vecteurs sur la ligne de base du texte, indépendamment de la hauteur de leur flèche.
+
 ## Version 4.2.2
 
 Carte stellaire interactive avec trajectoire de progression, sélection des planètes et panneau de missions compact.
