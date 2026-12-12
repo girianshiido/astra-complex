@@ -1,3 +1,7 @@
+## Version 4.2.0
+
+Sauvegarde des missions de campagne en cours par parcours, poursuite directe de la campagne, mode Survie (30 questions, six vagues, trois vies), sept grades et neuf distinctions, corrections détaillées repliées après une réussite et préférences d’entraînement mémorisées.
+
 # Astra Complex — [Jouer](https://girianshiido.github.io/astra-complex/)
 
 ## Version 4.1.5

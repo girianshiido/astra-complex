@@ -53,7 +53,12 @@ const AstraProgress = (function progressEngine(){
  function pendingReviews(p,now=Date.now(),all=false){return Object.values(p.reviews).filter(x=>!x.mastered&&(all||x.due<=now)).sort((a,b)=>a.due-b.due);}
  function streak(p,date=keyDate()){let current=p.daily.records[date]?date:shiftDate(date,-1),n=0;while(p.daily.records[current]){n++;current=shiftDate(current,-1);}return n;}
  function sequence(skills,count,shuffle){if(!skills.length)return [];let types=[];while(types.length<count)types.push(...shuffle(skills));return types.slice(0,count);}
- return {worlds,tracks,allows,route,keyDate,shiftDate,rng,seeded,random,init,worldDone,unlocked,clear,review,pendingReviews,streak,sequence,intervals};
+ const ranks=[{xp:0,name:"Cadet"},{xp:300,name:"Pilote"},{xp:1000,name:"Navigateur"},{xp:2500,name:"Capitaine"},{xp:5000,name:"Commandant"},{xp:10000,name:"Amiral"},{xp:20000,name:"Maître orbital"}];
+ function rank(xp){let i=0;while(i+1<ranks.length&&xp>=ranks[i+1].xp)i++;const current=ranks[i],next=ranks[i+1]||null;return {current,next,progress:next?Math.max(0,Math.min(1,(xp-current.xp)/(next.xp-current.xp))):1};}
+ function nextMission(profile,ws){for(let i=0;i<ws.length;i++){const cleared=worldDone(profile,ws[i].id);if(cleared<3&&unlocked(profile,i,ws))return {world:i,level:cleared+1};}return null;}
+ function medals(profile,ws){return ws.reduce((n,w)=>n+[1,2,3].filter(l=>profile.campaign[w.id]?.best?.[l]===100).length,0);}
+ const survivalLevel=index=>Math.min(3,1+Math.floor(index/5));
+ return {rank,nextMission,medals,survivalLevel,worlds,tracks,allows,route,keyDate,shiftDate,rng,seeded,random,init,worldDone,unlocked,clear,review,pendingReviews,streak,sequence,intervals};
 })();
 const AstraPlayers = (function playersUI(){
  const registryKey="astra-player-registry-v1",prefix="astra-player:",memory=new Map();
