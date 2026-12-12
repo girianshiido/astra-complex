@@ -3,6 +3,12 @@ const AstraVisual = (function visualEngine(){
  const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),scale=(a,k)=>a.map(v=>v*k);
  function model(p){
   const d=p.data||{},t=p.type,point=(name,v,color)=>({name,v,color});
+  if(["real","imag"].includes(t)&&Number.isFinite(d.a)&&Number.isFinite(d.b))return {kind:t,title:t==="real"?"La partie réelle est l’abscisse du point":"La partie imaginaire est l’ordonnée du point",points:[point("z",[d.a,d.b],"a"),point(t==="real"?d.A:d.B,t==="real"?[d.a,0]:[0,d.b],"r")]};
+  if(["mul","quot"].includes(t)&&Number.isFinite(d.c)){
+   const a=[d.a,d.b],b=[d.c,d.d],r=p.answer.map(rat);
+   return {kind:"rotate",title:t==="mul"?"Le produit combine rotation et changement d’échelle":"Le quotient combine rotation inverse et changement d’échelle",delta:Math.atan2(b[1],b[0])*(t==="mul"?1:-1),points:[point("z₁",a,"a"),point("z₂",b,"b"),point("w",r,"r")]};
+  }
+  if(t==="moivre"&&d.r!==undefined&&d.n){const a=polar(d.r,d.t),r=polar(...p.answer);return {kind:"power",title:"La puissance multiplie l’argument par l’exposant",delta:Math.atan2(Math.sin((d.n-1)*Math.PI*rat(d.t)),Math.cos((d.n-1)*Math.PI*rat(d.t))),points:[point("z",a,"a"),point("w",r,"r")]};}
   if(["conj","mod","arg"].includes(t)&&Number.isFinite(d.a)&&Number.isFinite(d.b)){
    const a=[d.a,d.b];return {kind:t,title:t==="conj"?"Symétrie par rapport à l’axe réel":t==="mod"?"Le module est la distance à l’origine":"L’argument est un angle orienté",points:[point("z",a,"a"),...(t==="conj"?[point("z̄",[d.a,-d.b],"r")]:[])]};
   }
@@ -30,6 +36,8 @@ const AstraVisual = (function visualEngine(){
   for(let j=gridStep;j<range;j+=gridStep){for(const k of [-j,j]){const [x,y]=P([k,k]);svg+='<path d="M'+x+' 15 V225 M25 '+y+' H295" class="av-grid"/>';}}
   svg+='<path d="M15 120H305 M160 230V10" class="av-axis"/><text x="293" y="112" class="av-axis-label">Re</text><text x="168" y="17" class="av-axis-label">Im</text><text x="147" y="133" class="av-axis-label">O</text>';
   const a=m.points[0]?.v,b=m.points[1]?.v,r=m.points[2]?.v;
+  if(m.kind==="real"||m.kind==="imag"){svg+=poly([[0,0],[a[0],0],a,[0,a[1]]],"guide")+arrow([0,0],a,"a")+line([0,0],b,"r");}
+  if(m.kind==="power"){svg+=C([0,0],Math.hypot(...a)*unit,"circle")+C([0,0],Math.hypot(...b)*unit,"circle")+arrow([0,0],a,"a")+arrow([0,0],b,"r")+arc(Math.atan2(a[1],a[0]),m.delta,30);}
   if(m.kind==="conj"){svg+=line(a,b,"guide")+line([0,0],a,"a")+line([0,0],b,"r");}
   if(m.kind==="mod"||m.kind==="arg"){svg+=poly([[0,0],[a[0],0],a],"guide")+line([0,0],a,"a");if(m.kind==="arg")svg+=arc(0,Math.atan2(a[1],a[0]),27);}
   if(m.kind==="add"||m.kind==="sub"){const bb=m.kind==="sub"?scale(b,-1):b;svg+=poly([a,r,bb],"guide")+line([0,0],a,"a")+line([0,0],b,"b")+line([0,0],r,"r");if(m.kind==="sub")svg+=line([0,0],bb,"guide");}

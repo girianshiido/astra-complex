@@ -1,3 +1,7 @@
+## Version 4.4.1
+
+Huit illustrations planétaires vectorielles originales et distinctes, récompenses animées de conquête et de promotion, projections des composantes, produit/quotient et puissance dans le plan complexe, améliorations du focus clavier et des petits écrans. Les animations respectent la préférence de mouvement réduit.
+
 ## Version 4.4.0
 
 Parties réelle et imaginaire dès la première mission ; coefficients entiers, fractionnaires et calculés. Réinitialisation unique des anciens joueurs et sauvegardes locales à la première ouverture (autres applications et préférences visuelles préservées).
