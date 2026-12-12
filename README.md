@@ -1,3 +1,7 @@
+## Version 4.2.2
+
+Carte stellaire interactive avec trajectoire de progression, sélection des planètes et panneau de missions compact.
+
 ## Version 4.2.1
 
 Notation des vecteurs avec flèche MathML, y compris dans les corrections sauvegardées ; flèches orientées dans les figures des vecteurs et des triangles.
