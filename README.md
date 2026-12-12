@@ -1,3 +1,7 @@
+## Version 5.1.2
+
+Fiches de découverte : formules MathML, exemples distincts, rédaction mathématique précise et définition explicite du module.
+
 ## Version 5.1.1
 
 Retour contextuel, étoiles réelles au bilan, accès direct à la prochaine préparation et tests adaptés aux prérequis.

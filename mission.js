@@ -132,30 +132,99 @@ const AstraMath = (function mathEngine(){
  const prepare=(w,l)=>{selectedWorld=w;trainingSkill=missing(w,l)[0]||null;goHome();renderHome();window.AstraMenu?.panel("training");};
  const launch=(w,l)=>{if(ready(w,l)||pendingCampaign[missionKey(w,l)])start("campaign",l,w);else prepare(w,l);};
  const guide={
- real:["Dans z = a + bi, la partie réelle est a.","Re(3 + 2i) = 3"],
- imag:["La partie imaginaire est le coefficient réel de i, et non le terme imaginaire.","Im(3 + 2i) = 2"],
- conj:["Le conjugué change le signe de la partie imaginaire.","Le conjugué de 3 + 2i est 3 − 2i."],
- mod:["Le module est la distance à l’origine : √(a² + b²).","|3 + 4i| = 5"],
- arg:["Un argument est un angle orienté entre l’axe réel positif et le vecteur d’affixe z non nul.","Un argument de i est π/2."],
- affix:["L’affixe du point (a,b) est a + bi ; celle du vecteur AB est zB − zA.","A(1,2), B(3,5) : affixe de AB = 2 + 3i."],
- add:["Additionnez séparément les parties réelle et imaginaire.","(2+i)+(3−2i)=5−i"],
- sub:["Soustrayez séparément les deux coefficients.","(2+i)−(3−2i)=−1+3i"],
- mul:["Développez puis utilisez i² = −1.","(2+i)(3−i)=7+i"],
- pow:["Les puissances de i sont périodiques de période 4.","i⁵ = i"],
- quot:["Multipliez le numérateur et le dénominateur par le conjugué du dénominateur.","(1+i)/(1−i)=i"],
- toTrig:["Calculez le module et un argument de z.","1+i = √2(cos(π/4)+i sin(π/4))"],
- toAlg:["Développez la forme trigonométrique en utilisant les valeurs de cos et sin.","2(cos(π/2)+i sin(π/2))=2i"],
- trigMul:["Multipliez les modules et additionnez les arguments.","[2,π/3] × [3,π/6] = [6,π/2]"],
- trigDiv:["Divisez les modules et soustrayez les arguments.","[6,π/2] / [3,π/6] = [2,π/3]"],
- exp:["La notation exponentielle vérifie e^(iθ)=cos(θ)+i sin(θ).","2e^(iπ/2)=2i"],
- linear:["Isolez z en divisant par son coefficient non nul.","(1+i)z=2 donne z=1−i."],
- square:["Cherchez les deux racines opposées du nombre non nul.","z²=−4 donne z=2i ou z=−2i."],
- quadratic:["Pour une équation réelle du second degré, calculez le discriminant.","z²+2z+2=0 donne z=−1±i."],
- moivre:["Élevez le module à la puissance n et multipliez l’argument par n.","(2e^(iπ/3))³=−8"],
- unity:["Les racines n-ièmes de l’unité ont module 1 et arguments 2kπ/n.","Les racines quatrièmes sont 1, i, −1, −i."],
- nth:["Prenez la racine n-ième du module et divisez les arguments θ+2kπ par n.","Les racines cubiques de 8 sont 2, −1+i√3, −1−i√3."],
- triangle:["Comparez les longueurs et utilisez le théorème de Pythagore.","Des côtés de longueurs 3, 4 et 5 forment un triangle rectangle."]
- };
+  "real": [
+    "Si §z = a + bi§, alors §Re(z) = a§.",
+    "§Re(3 + 2i) = 3§."
+  ],
+  "imag": [
+    "Si §z = a + bi§, alors §Im(z) = b§. La partie imaginaire est un nombre réel.",
+    "§Im(3 + 2i) = 2§, et non §2i§."
+  ],
+  "conj": [
+    "Si §z = a + bi§, alors §z̄ = a − bi§.",
+    "Si §z = 3 + 2i§, alors §z̄ = 3 − 2i§."
+  ],
+  "mod": [
+    "Si §z = a + bi§, alors §|z| = √(a² + b²)§.",
+    "§|3 + 4i| = √(3² + 4²) = 5§."
+  ],
+  "arg": [
+    "Un argument d’un complexe non nul §z§ est un angle orienté entre l’axe réel positif et le vecteur d’affixe §z§.",
+    "Un argument de §i§ est §π/2§."
+  ],
+  "affix": [
+    "Le point de coordonnées §(a ; b)§ a pour affixe §a + bi§. L’affixe du vecteur AB est §z_(B) − z_(A)§.",
+    "Si §A(1 ; 2)§ et §B(3 ; 5)§, le vecteur AB a pour affixe §2 + 3i§."
+  ],
+  "add": [
+    "On additionne séparément les parties réelles et imaginaires.",
+    "§(2 + i) + (3 − 2i) = 5 − i§."
+  ],
+  "sub": [
+    "On soustrait séparément les parties réelles et imaginaires.",
+    "§(2 + i) − (3 − 2i) = −1 + 3i§."
+  ],
+  "mul": [
+    "On développe le produit en utilisant §i² = −1§.",
+    "§(2 + i)(3 − i) = 7 + i§."
+  ],
+  "pow": [
+    "Les puissances de §i§ sont périodiques de période 4 : §i⁴ = 1§.",
+    "§i^5 = i§."
+  ],
+  "quot": [
+    "On multiplie le numérateur et le dénominateur par le conjugué du dénominateur non nul.",
+    "§(1 + i)/(1 − i)§ est égal à §i§."
+  ],
+  "toTrig": [
+    "Pour écrire un complexe non nul sous forme trigonométrique, on calcule son module et un argument.",
+    "§1 + i = √2(cos(π/4) + i sin(π/4))§."
+  ],
+  "toAlg": [
+    "On développe la forme trigonométrique en utilisant les valeurs du cosinus et du sinus.",
+    "§2(cos(π/2) + i sin(π/2)) = 2i§."
+  ],
+  "trigMul": [
+    "On multiplie les modules et on additionne les arguments.",
+    "§[2 ; π/3] × [3 ; π/6] = [6 ; π/2]§."
+  ],
+  "trigDiv": [
+    "On divise les modules et on soustrait les arguments.",
+    "§[6 ; π/2] ÷ [3 ; π/6] = [2 ; π/3]§."
+  ],
+  "exp": [
+    "Pour tout réel §θ§, on a §e^(iθ) = cos(θ) + i sin(θ)§.",
+    "§2e^(i(π/2)) = 2i§."
+  ],
+  "linear": [
+    "On isole l’inconnue §z§ en divisant par son coefficient non nul.",
+    "§(1 + i)z = 2§ donne §z = 1 − i§."
+  ],
+  "square": [
+    "Les deux racines carrées d’un complexe non nul sont opposées.",
+    "§z² = −4§ donne §z = 2i§ ou §z = −2i§."
+  ],
+  "quadratic": [
+    "Pour une équation du second degré à coefficients réels, on calcule le discriminant.",
+    "§z² + 2z + 2 = 0§ donne §z = −1 + i§ ou §z = −1 − i§."
+  ],
+  "moivre": [
+    "Pour une puissance entière, on élève le module à cette puissance et on multiplie l’argument par l’exposant.",
+    "§(2e^(i(π/3)))³ = −8§."
+  ],
+  "unity": [
+    "Les racines §n§-ièmes de l’unité ont pour module 1 et pour arguments §2kπ/n§, avec §k = 0, …, n − 1§.",
+    "Les racines quatrièmes de l’unité sont §1§, §i§, §−1§ et §−i§."
+  ],
+  "nth": [
+    "On prend la racine §n§-ième du module et on divise les arguments §θ + 2kπ§ par §n§.",
+    "Les racines cubiques de 8 sont §2§, §−1 + i√3§ et §−1 − i√3§."
+  ],
+  "triangle": [
+    "On compare les longueurs des côtés et, pour reconnaître un triangle rectangle, on utilise la réciproque du théorème de Pythagore.",
+    "Un triangle de côtés 3, 4 et 5 est rectangle car §3² + 4² = 5²§."
+  ]
+};
  function renderCampaign(){
   const day=P.keyDate(),record=profile.daily.records[day],pending=profile.daily.pending?.day===day,cleared=worlds.reduce((n,w)=>n+P.worldDone(profile,w.id),0),doneWorlds=worlds.filter(w=>P.worldDone(profile,w.id)===3).length,total=worlds.length*3;
   const due=reviews(),all=reviews(true),mastered=Object.values(profile.reviews).filter(x=>x.mastered&&has(x.question.type)).length;
@@ -206,7 +275,7 @@ const AstraMath = (function mathEngine(){
   const settings='<div class="mission-settings"><label class="mission-toggle"><input type="checkbox" id="missionManual" '+(manual?"checked":"")+'> Réponse libre</label></div>';
   if(trainingSkill&&has(trainingSkill)){
    const t=trainingSkill,n=profile.stars[t]||0,l=P.trainingLevel(profile,t),g=guide[t]||[M.descriptions[t],""];
-   home.innerHTML='<button id="allTraining" class="mission-secondary">← Tous les entraînements</button><h2>'+escape(M.labels[t])+'</h2><p class="mission-stars">'+star(n)+'</p><div class="skill-guide"><h3>Découvrir</h3><p>'+escape(g[0])+'</p><p>'+escape(g[1])+'</p></div>'+settings+'<div class="skill-levels">'+[1,2,3].map(i=>'<button class="mission-secondary" data-train-level="'+i+'" '+(i>l?"disabled":"")+'><strong>Niveau '+i+' · '+["","Fondations","Consolidation","Expertise"][i]+'</strong><small>'+(i<=n?"Acquis · Rejouer":i===l?"À valider":"Verrouillé")+'</small></button>').join("")+'</div><button id="skillCampaign" class="mission-secondary">Carte de campagne →</button>';
+   home.innerHTML='<button id="allTraining" class="mission-secondary">← Tous les entraînements</button><h2>'+escape(M.labels[t])+'</h2><p class="mission-stars">'+star(n)+'</p><div class="skill-guide"><h3>Découvrir</h3><p class="skill-rule">'+AstraTypography.mixed(g[0])+'</p><div class="skill-example"><span>Exemple</span><p>'+AstraTypography.mixed(g[1])+'</p></div></div>'+settings+'<div class="skill-levels">'+[1,2,3].map(i=>'<button class="mission-secondary" data-train-level="'+i+'" '+(i>l?"disabled":"")+'><strong>Niveau '+i+' · '+["","Fondations","Consolidation","Expertise"][i]+'</strong><small>'+(i<=n?"Acquis · Rejouer":i===l?"À valider":"Verrouillé")+'</small></button>').join("")+'</div><button id="skillCampaign" class="mission-secondary">Carte de campagne →</button>';
    $("#allTraining").onclick=()=>{trainingSkill=null;renderHome();};$("#skillCampaign").onclick=()=>window.AstraMenu?.panel("campaign");home.querySelectorAll("[data-train-level]").forEach(b=>b.onclick=()=>start(t,Number(b.dataset.trainLevel)));
   }else{
    home.innerHTML='<div class="mission-heading"><div><h2>Entraînement</h2><p>'+mastered+' / '+allowed.length+' compétences maîtrisées</p></div><div class="mission-rank"><strong>'+total+' / '+(3*allowed.length)+' étoiles</strong></div></div>'+settings+'<div class="notation-setting"><span>Notation trigonométrique</span><div class="notation-switch"><button data-notation="compact" aria-pressed="'+(notation==="compact")+'">'+AstraTypography.expression("[ρ, θ]")+'</button><button data-notation="expanded" aria-pressed="'+(notation==="expanded")+'">'+AstraTypography.expression("ρ(cos(θ) + sin(θ)i)")+'</button></div></div>'+worlds.map(w=>'<h3 class="mission-section-title">'+escape(w.name)+'</h3><div class="mission-grid">'+w.skills.map(tile).join("")+'</div>').join("")+'<button id="trainingCampaign" class="mission-secondary">Carte de campagne →</button>';
