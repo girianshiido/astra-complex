@@ -100,3 +100,7 @@ Ouvrir `index.html` dans un navigateur ou servir le dossier avec un serveur web 
 ## Publication
 
 Le projet est conçu pour être publié directement avec GitHub Pages depuis la branche principale.
+
+## Tests de non-régression
+
+Depuis la racine du dépôt : `node tests/audit.cjs` (Node.js, aucune dépendance). Générateurs déterministes, options, figures, transitions de campagne, suppression du dernier joueur, reprise, survie, défi quotidien et notation vectorielle. Les tests de parcours simulent le DOM ; ils ne remplacent pas un test de rendu sur Safari/iPhone.

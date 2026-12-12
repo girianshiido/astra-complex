@@ -1,0 +1,55 @@
+/* Run: node tests/audit.cjs — no dependencies. */
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+(function audit(read,assert,log){
+ const files=["progress.js","mission.js","trig.js","advanced.js","math-render.js","visual.js","app.js","geometry.js","workshop.js","game-ui.js","pwa.js","sw.js"];
+ for(const path of files)new Function(read(path));
+ const p=read("progress.js"),m=read("mission.js"),t=read("trig.js"),a=read("advanced.js"),y=read("math-render.js"),v=read("visual.js");
+ const progress=p.slice(0,p.indexOf("const AstraPlayers")),math=m.slice(0,m.indexOf("(function campaign"));
+ const {P,M,T,A,Y,V}=new Function(progress+math+t+a+y+v+"return {P:AstraProgress,M:AstraMath,T:AstraTrig,A:AstraAdvanced,Y:AstraTypography,V:AstraVisual};")();
+ const key=JSON.stringify,rat=x=>{const [n,d=1]=String(x).split("/").map(Number);return n/d},close=(a,b)=>Math.abs(a-b)<1e-8*Math.max(1,Math.abs(b)),polar=(r,t)=>[Math.sqrt(rat(r))*Math.cos(Math.PI*rat(t)),Math.sqrt(rat(r))*Math.sin(Math.PI*rat(t))];
+ let count=0,figures=0;
+ P.seeded("astra-audit-v1",()=>{for(const engine of [M,T,A])for(const type of engine.types)for(let l=1;l<=3;l++)for(let j=0;j<100;j++){
+  const q=engine.make(type,l),d=q.data||{},v=q.answer;
+  assert(q.options.length===4&&new Set(q.options.map(key)).size===4&&q.options.some(x=>key(x)===key(v)),"options "+type);
+  assert(new Set(q.options.map(x=>Y.mixed(T.formatNotation(engine.display(q,x))))).size===4,"rendered choices "+type);
+  if(engine===A)assert(key(A.parse(q,A.manualValues(q,v)))===key(v),"manual input "+type);
+  if(["add","sub","mul","quot"].includes(type)){const {a,b,c,d:e}=d,den=c*c+e*e,expected=type==="add"?[a+c,b+e]:type==="sub"?[a-c,b-e]:type==="mul"?[a*c-b*e,a*e+b*c]:[(a*c+b*e)/den,(b*c-a*e)/den];assert(v.every((x,i)=>close(rat(x),expected[i])),"arithmetic "+type);}
+  if(type==="linear"){const [x,y]=v.map(A.rv);assert(close(d.a*x-d.b*y,d.c)&&close(d.b*x+d.a*y,d.d),"linear");}
+  if(type==="square"||type==="quadratic"){for(let i=0;i<4;i+=2){const [x,y]=v.slice(i,i+2).map(A.rv);assert(type==="square"?close(x*x-y*y,d.a)&&close(2*x*y,0):close(d.a*(x*x-y*y)+d.b*x+d.c,0)&&close(2*d.a*x*y+d.b*y,0),"roots");}}
+  if(type==="trigMul"||type==="trigDiv"){const [a,b]=polar(d.r,d.t),[c,e]=polar(d.r2,d.t2),den=c*c+e*e,expected=type==="trigMul"?[a*c-b*e,a*e+b*c]:[(a*c+b*e)/den,(b*c-a*e)/den];assert(polar(...v).every((x,i)=>close(x,expected[i])),"trig");}
+  const model=V.model(q);if(model){const svg=V.draw(model);assert(svg&&!/NaN|Infinity|undefined/.test(svg),"diagram "+type);figures++;}
+  count++;
+ }});
+ for(const track of Object.keys(P.tracks)){
+  const ws=P.route(track),state=P.init({errors:[]});
+  for(let i=0;i<ws.length;i++)for(let level=1;level<=3;level++){const next=P.nextMission(state,ws);assert(next.world===i&&next.level===level,"next mission");assert(!P.clear(state,i,level,5,8,ws).passed,"threshold");assert(P.clear(state,i,level,8,8,ws).passed,"clear");}
+  assert(P.nextMission(state,ws)===null&&P.medals(state,ws)===ws.length*3,"complete");
+ }
+ const review=P.init({errors:[]},0),q=M.make("mod",1);P.review(review,q,false,0);assert(P.pendingReviews(review,599999).length===0,"review not due");let entry=review.reviews[q.id];for(let i=0;i<=5;i++)P.review(review,q,true,entry.due);assert(entry.mastered,"review mastery");
+ const vectors=[["Déterminez l’affixe du vecteur AB.",1],["Les affixes des vecteurs AB et AC sont §1+i§ et §2−i§.",2],["L’affixe du vecteur AB vaut §z_(B) − z_(A)§.",1],["Calculez la distance AB.",0],["Déterminez l’affixe du milieu du segment AB.",0],["Les carrés des longueurs sont §AB² = 5§ et §AC² = 2§.",0]];
+ for(const [s,n] of vectors)assert((Y.mixed(s).match(/<mover/g)||[]).length===n,"vector typography");
+ for(const kind of ["vector","distance"])assert(V.draw(V.model({type:"affix",data:{A:[1,2],B:[3,-1],kind}})).includes("av-arrow")===(kind==="vector"),"vector drawing");
+ const storage=new Map([["astra-player-registry-v1",JSON.stringify({active:"p1",players:[{id:"p1",name:"Test",track:"first",avatar:1}]})],["astra-player:p1:astra-missions-v3","{\"xp\":123}"]]);
+ const localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
+ const nodes=new Map(),buttons=Array.from({length:8},(_,i)=>({dataset:{avatar:String(i+1)},setAttribute(){}}));
+ const get=id=>{if(!nodes.has(id))nodes.set(id,{value:"",textContent:"",classList:{toggle(){},contains(){return true}},setAttribute(){},getAttribute(){return ""},addEventListener(){},showModal(){},close(){},focus(){},querySelectorAll(){return buttons},replaceChildren(...args){this.value=args.find(a=>a.selected)?.value||"";}});return nodes.get(id)};
+ let reloads=0;new Function("document","window","localStorage","location","confirm",p)({querySelector:s=>get(s.slice(1)),getElementById:get,createElement:()=>({})},{},localStorage,{reload(){reloads++}},()=>true);
+ assert(!get("playerDelete").hidden,"delete last profile visible");get("playerDelete").onclick();const reg=JSON.parse(storage.get("astra-player-registry-v1"));assert(reg.players.length===1&&reg.active!=="p1"&&!storage.has("astra-player:p1:astra-missions-v3")&&reloads===1,"delete last profile");
+ const patched=m.replace('screens.mission=root;window.AstraCampaign=', 'window.audit={start,answer,finish,run:()=>run,profile:()=>profile};screens.mission=root;window.AstraCampaign='),store=new Map();
+ function boot(track="expert"){
+  const nodes=new Map();function elem(s){if(!nodes.has(s))nodes.set(s,{innerHTML:"",textContent:"",hidden:false,style:{},classList:{contains:()=>true,add(){},remove(){}},querySelector:k=>elem(s+" "+k),querySelectorAll:()=>[],addEventListener(){},scrollIntoView(){},focus(){}});return nodes.get(s);}
+  const document={querySelector:elem,addEventListener(){},hidden:false},window={scrollTo(){}};
+  const AstraPlayers={track:()=>track,current:()=>({name:"Test",avatar:1}),avatarUrl:()=>"avatar",store:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))}};
+  new Function("document","window","AstraPlayers","AstraSound","AstraVisual","screens","showScreen","goHome","matchMedia","setInterval","confirm",progress+t+a+y+patched)(document,window,AstraPlayers,{play(){}},{attach(){}},{},()=>{},()=>{},()=>({matches:false}),()=>{},()=>true);
+  return {api:window.audit,elem};
+ }
+ let b=boot();assert(b.elem("#campaignHome").innerHTML.includes("star-map"),"star chart");b.api.start("campaign",1,0);let run=b.api.run();const first=key(run.questions);b.api.answer(run.questions[0].answer,false);const xp=b.api.profile().xp;
+ b=boot();b.api.start("campaign",1,0);run=b.api.run();assert(run.index===1&&run.score===1&&key(run.questions)===first&&b.api.profile().xp===xp,"campaign resume");
+ while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}
+ assert(b.api.profile().campaign.aurora.cleared===1&&!Object.keys(b.api.profile().pendingCampaign.expert).length,"campaign completion");b.elem("#missionContinue").onclick();assert(b.api.run().level===2,"next");
+ b.api.start("survival",1);run=b.api.run();for(let i=0;i<3;i++){b.api.answer(null,true);b.elem("#missionNext").onclick();}assert(run.finished&&run.lives===0&&run.index===2,"survival loss");
+ b.api.start("survival",1);run=b.api.run();while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}assert(b.api.profile().arcade.expert.best===30,"survival victory");
+ b.api.start("daily",2);run=b.api.run();const qs=key(run.questions);b.api.answer(run.questions[0].answer,false);b=boot();b.api.start("daily",2);run=b.api.run();assert(run.index===1&&key(run.questions)===qs,"daily resume");while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}assert(Object.values(b.api.profile().daily.records).some(r=>r.score===10)&&!b.api.profile().daily.pending,"daily completion");
+ const ids=[...read("index.html").matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert(new Set(ids).size===ids.length,"unique html IDs");
+ log({questions:count,figures,choices:count*4,skills:21,status:"ok",note:"Engine tests and simulated DOM, not browser layout."});
+})(name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8'),assert,console.log);
