@@ -1,3 +1,7 @@
+## Version 5.0.2
+
+Huit illustrations planétaires vectorielles enrichies, huit décors orbitaux assortis, cartes légèrement décalées et habillage discret des missions. Aucun changement de contenu mathématique ni de sauvegarde.
+
 ## Version 5.0.1
 
 Logo vectoriel original, sept insignes distincts, trajectoires incurvées et vaisseau de progression sur la carte, panneaux planétaires colorés. Ressources locales et hors connexion.
