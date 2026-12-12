@@ -12,6 +12,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const q=engine.make(type,l),d=q.data||{},v=q.answer;
   assert(q.options.length===4&&new Set(q.options.map(key)).size===4&&q.options.some(x=>key(x)===key(v)),"options "+type);
   assert(new Set(q.options.map(x=>Y.mixed(T.formatNotation(engine.display(q,x))))).size===4,"rendered choices "+type);
+  if(["real","imag"].includes(type)){assert(close(rat(q.answer),type==="real"?d.a:d.b),"real/imag exact");assert(M.parse(q,[q.answer])===q.answer,"real/imag manual");assert(M.parse(q,["i"])===null,"imaginary part is real");}
   if(engine===A)assert(key(A.parse(q,A.manualValues(q,v)))===key(v),"manual input "+type);
   if(["add","sub","mul","quot"].includes(type)){const {a,b,c,d:e}=d,den=c*c+e*e,expected=type==="add"?[a+c,b+e]:type==="sub"?[a-c,b-e]:type==="mul"?[a*c-b*e,a*e+b*c]:[(a*c+b*e)/den,(b*c-a*e)/den];assert(v.every((x,i)=>close(rat(x),expected[i])),"arithmetic "+type);}
   if(type==="linear"){const [x,y]=v.map(A.rv);assert(close(d.a*x-d.b*y,d.c)&&close(d.b*x+d.a*y,d.d),"linear");}
@@ -29,12 +30,13 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const vectors=[["Déterminez l’affixe du vecteur AB.",1],["Les affixes des vecteurs AB et AC sont §1+i§ et §2−i§.",2],["L’affixe du vecteur AB vaut §z_(B) − z_(A)§.",1],["Calculez la distance AB.",0],["Déterminez l’affixe du milieu du segment AB.",0],["Les carrés des longueurs sont §AB² = 5§ et §AC² = 2§.",0]];
  for(const [s,n] of vectors){const out=Y.mixed(s);assert((out.match(/<mover/g)||[]).length===n,"vector typography");assert((out.match(/class="astra-math astra-vector"/g)||[]).length===n,"inline vector class");}
  for(const kind of ["vector","distance"])assert(V.draw(V.model({type:"affix",data:{A:[1,2],B:[3,-1],kind}})).includes("av-arrow")===(kind==="vector"),"vector drawing");
- const storage=new Map([["astra-player-registry-v1",JSON.stringify({active:"p1",players:[{id:"p1",name:"Test",track:"first",avatar:1}]})],["astra-player:p1:astra-missions-v3","{\"xp\":123}"]]);
+ const storage=new Map([["astra-reset-4.4","done"],["astra-player-registry-v1",JSON.stringify({active:"p1",players:[{id:"p1",name:"Test",track:"first",avatar:1}]})],["astra-player:p1:astra-missions-v3","{\"xp\":123}"]]);
  const localStorage={get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)};
  const nodes=new Map(),buttons=Array.from({length:8},(_,i)=>({dataset:{avatar:String(i+1)},setAttribute(){}}));
  const get=id=>{if(!nodes.has(id))nodes.set(id,{value:"",textContent:"",classList:{toggle(){},contains(){return true}},setAttribute(){},getAttribute(){return ""},addEventListener(){},showModal(){},close(){},focus(){},querySelectorAll(){return buttons},replaceChildren(...args){this.value=args.find(a=>a.selected)?.value||"";}});return nodes.get(id)};
  let reloads=0;new Function("document","window","localStorage","location","confirm",p)({querySelector:s=>get(s.slice(1)),getElementById:get,createElement:()=>({})},{},localStorage,{reload(){reloads++}},()=>true);
  assert(!get("playerDelete").hidden,"delete last profile visible");get("playerDelete").onclick();const reg=JSON.parse(storage.get("astra-player-registry-v1"));assert(reg.players.length===1&&reg.active!=="p1"&&!storage.has("astra-player:p1:astra-missions-v3")&&reloads===1,"delete last profile");
+ storage.delete("astra-reset-4.4");storage.set("astra-player:p2:astra-flight-v1","{}");storage.set("unrelated-game","keep");new Function("document","window","localStorage","location","confirm",p)({querySelector:s=>get(s.slice(1)),getElementById:get,createElement:()=>({})},{},localStorage,{reload(){}},()=>true);assert(storage.get("astra-reset-4.4")==="done"&&!storage.has("astra-player:p2:astra-flight-v1")&&storage.get("unrelated-game")==="keep","one-time scoped reset");
  const patched=m.replace('screens.mission=root;window.AstraCampaign=', 'window.audit={start,answer,finish,run:()=>run,profile:()=>profile};screens.mission=root;window.AstraCampaign='),store=new Map();
  function boot(track="expert"){
   const nodes=new Map();function elem(s){if(!nodes.has(s))nodes.set(s,{innerHTML:"",textContent:"",hidden:false,style:{},classList:{contains:()=>true,add(){},remove(){}},querySelector:k=>elem(s+" "+k),querySelectorAll:()=>[],addEventListener(){},scrollIntoView(){},focus(){}});return nodes.get(s);}
@@ -43,7 +45,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   new Function("document","window","AstraPlayers","AstraSound","AstraVisual","screens","showScreen","goHome","matchMedia","setInterval","confirm",progress+t+a+y+patched)(document,window,AstraPlayers,{play(){}},{attach(){}},{},()=>{},()=>{},()=>({matches:false}),()=>{},()=>true);
   return {api:window.audit,elem};
  }
- let b=boot();assert(b.elem("#campaignHome").innerHTML.includes("star-map"),"star chart");b.api.start("campaign",1,0);let run=b.api.run();const first=key(run.questions);b.api.answer(run.questions[0].answer,false);const xp=b.api.profile().xp;
+ let b=boot();assert(b.elem("#campaignHome").innerHTML.includes("star-map"),"star chart");b.api.start("campaign",1,0);let run=b.api.run();assert(run.questions.slice(0,4).map(q=>q.type).join(",")==="real,imag,real,imag","first lesson components");const first=key(run.questions);b.api.answer(run.questions[0].answer,false);const xp=b.api.profile().xp;
  b=boot();b.api.start("campaign",1,0);run=b.api.run();assert(run.index===1&&run.score===1&&key(run.questions)===first&&b.api.profile().xp===xp,"campaign resume");
  while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}
  assert(b.api.profile().campaign.aurora.cleared===1&&!Object.keys(b.api.profile().pendingCampaign.expert).length,"campaign completion");b.elem("#missionContinue").onclick();assert(b.api.run().level===2,"next");
@@ -51,7 +53,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  b.api.start("survival",1);run=b.api.run();while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}assert(b.api.profile().arcade.expert.best===30,"survival victory");
  b.api.start("daily",2);run=b.api.run();const qs=key(run.questions);b.api.answer(run.questions[0].answer,false);b=boot();b.api.start("daily",2);run=b.api.run();assert(run.index===1&&key(run.questions)===qs,"daily resume");while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}assert(Object.values(b.api.profile().daily.records).some(r=>r.score===10)&&!b.api.profile().daily.pending,"daily completion");
  const ids=[...read("index.html").matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert(new Set(ids).size===ids.length,"unique html IDs");
- log({questions:count,figures,choices:count*4,skills:21,status:"ok",note:"Engine tests and simulated DOM, not browser layout."});
+ log({questions:count,figures,choices:count*4,skills:[...M.types,...T.types,...A.types].length,status:"ok",note:"Engine tests and simulated DOM, not browser layout."});
 })(name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8'),assert,console.log);
 
 // Orbital engine and portable saves.

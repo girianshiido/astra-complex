@@ -10,15 +10,16 @@ const AstraMath = (function mathEngine(){
  const z=(a,b)=>{a=String(a);b=String(b);const im=b[0]==="-"?b.slice(1):b;const i=im==="1"?"i":im.includes("/")?"("+im+")i":im+"i";return pretty(b==="0"?a:a==="0"?(b[0]==="-"?"-":"")+i:a+(b[0]==="-"?" − ":" + ")+i)};
  const rad=n=>{if(n===0)return "0";let k=1;for(let i=2;i*i<=n;i++)if(n%(i*i)===0)k=i;let r=n/(k*k);return r===1?String(k):(k===1?"":k)+"√"+r};
  const ang=s=>{if(s==="0")return "0";if(s==="1")return "π";if(s==="-1")return "−π";const [n,d]=s.split("/");return pretty((n==="1"?"":n==="-1"?"-":n)+"π"+(d?"/"+d:""))};
- const labels={add:"Addition",sub:"Soustraction",mul:"Multiplication",conj:"Conjugué",mod:"Module",arg:"Argument",pow:"Puissances de i",quot:"Quotients exacts"};
- const descriptions={add:"Somme de complexes",sub:"Différence et signes",mul:"Développement et i²",conj:"Symétrie et signes",mod:"Distances et radicaux",arg:"Directions et quadrants",pow:"Cycle de période 4",quot:"Fractions et conjugué"};
+ const labels={real:"Partie réelle",imag:"Partie imaginaire",add:"Addition",sub:"Soustraction",mul:"Multiplication",conj:"Conjugué",mod:"Module",arg:"Argument",pow:"Puissances de i",quot:"Quotients exacts"};
+ const descriptions={real:"Lire ou calculer Re(z)",imag:"Lire ou calculer Im(z)",add:"Somme de complexes",sub:"Différence et signes",mul:"Développement et i²",conj:"Symétrie et signes",mod:"Distances et radicaux",arg:"Directions et quadrants",pow:"Cycle de période 4",quot:"Fractions et conjugué"};
  const types=Object.keys(labels);
 
  function arithmetic(type,l,a,b,c,d){
   const u=type==="add"?a+c:type==="sub"?a-c:type==="mul"?a*c-b*d:a*c+b*d;
   const v=type==="add"?b+d:type==="sub"?b-d:type==="mul"?a*d+b*c:b*c-a*d;
   const den=type==="quot"?c*c+d*d:1,answer=[f(u,den),f(v,den)],s={add:"+",sub:"−",mul:"×",quot:"/"}[type];
-  const q="("+z(a,b)+") "+s+" ("+z(c,d)+")",marked=t=>"§"+t+"§";
+  const reverse=(x,y)=>y?z(0,y)+(x<0?" − ":" + ")+Math.abs(x):String(x);
+  const q=l===3&&type!=="quot"&&AstraProgress.random()<.55?"("+reverse(a,b)+") "+s+" ("+reverse(c,d)+")":"("+z(a,b)+") "+s+" ("+z(c,d)+")",marked=t=>"§"+t+"§";
   const steps=type==="add"||type==="sub"?["On regroupe les parties réelles et imaginaires : "+marked("("+a+" "+s+" ("+c+")) + ("+b+" "+s+" ("+d+"))i")+".","On obtient "+marked(z(...answer))+"."]:type==="mul"?["On développe : "+marked("("+a+") × ("+c+") + ("+a+") × ("+d+")i + ("+b+") × ("+c+")i + ("+b+") × ("+d+")i²")+".","On utilise "+marked("i² = −1")+" puis on regroupe : "+marked(z(...answer))+"."]:["On multiplie en haut et en bas par le conjugué "+marked(z(c,-d))+".","On obtient "+marked("("+z(u,v)+") / ("+den+")")+", soit "+marked(z(...answer))+"."];
   const wrong=[[f(u,den),f(-v,den)],[f(v,den),f(u,den)],[f(a-c,den),f(b-d,den)],[f(a*c+b*d,den),f(a*d-b*c,den)]],options=[answer],used=new Set([JSON.stringify(answer)]);
   for(const w of wrong){if(!used.has(JSON.stringify(w))){used.add(JSON.stringify(w));options.push(w);}if(options.length===4)break;}
@@ -31,7 +32,24 @@ const AstraMath = (function mathEngine(){
   if(!a&&!b)a=1;
   if(["add","sub","mul"].includes(type)){let c=rnd(-2*l-1,2*l+1),d=rnd(-2*l-1,2*l+1);if(!c&&!d)c=1;return arithmetic(type,l,a,b,c,d);}
   let p={type,level:l,answer:null,wrong:[],question:"",steps:[]};
-  if(type==="conj"){
+  if(type==="real"||type==="imag"){
+   const real=type==="real";let expression=z(a,b),A=String(a),B=String(b),steps=[];
+   if(l===1){
+    if(AstraProgress.random()<.30){[a,b]=pick([[0,0],[0,1],[0,-1],[0,4],[-3,0],[5,0]]);A=String(a);B=String(b);expression=z(a,b);}
+   }else if(l===2){
+    if(AstraProgress.random()<.5){if(!b)b=1;B=String(b);expression=z(0,b)+(a<0?" − ":" + ")+Math.abs(a);}
+    else {const den=pick([2,3,4,5]);A=f(a,den);B=f(b,den);expression=z(A,B);}
+   }else{
+    const c=rnd(-5,5)||1,d=rnd(-5,5)||-1;
+    if(AstraProgress.random()<.5){const den=c*c+d*d;A=f(a*c+b*d,den);B=f(b*c-a*d,den);expression="("+z(a,b)+") / ("+z(c,d)+")";steps.push("On multiplie numérateur et dénominateur par le conjugué du dénominateur : §"+z(c,-d)+"§.");}
+    else {A=String(a*c-b*d);B=String(a*d+b*c);expression="("+z(a,b)+") × ("+z(c,d)+")";steps.push("On développe et on utilise §i² = −1§.");}
+    steps.push("La forme algébrique est §z = "+z(A,B)+"§.");
+   }
+   p.question="§z = "+expression+"§";p.prompt=real?"Déterminez la partie réelle de z.":"Déterminez la partie imaginaire de z.";
+   p.answer=real?A:B;p.wrong=[real?B:A,neg(p.answer),"0","1","-1"];
+   p.data={a:Number(A.split("/")[0])/Number(A.split("/")[1]||1),b:Number(B.split("/")[0])/Number(B.split("/")[1]||1),A,B};
+   p.steps=[...steps,"Dans la forme algébrique §z = a + bi§, la partie réelle est §a§ et la partie imaginaire est §b§ (un réel).","Ici, §"+(real?"Re(z) = ":"Im(z) = ")+pretty(p.answer)+"§."];
+  }else if(type==="conj"){
    if(!b)b=pick([-1,1])*l;
    p.question="Conjugué de "+z(a,b);p.answer=[String(a),String(-b)];p.wrong=[[String(-a),String(b)],[String(-a),String(-b)],[String(a),String(b)],[String(b),String(a)]];
    p.steps=["On conserve la partie réelle : "+pretty(a)+".","On change le signe de la partie imaginaire : "+pretty(-b)+".","Donc z̄ = "+z(a,-b)+"."];
@@ -60,10 +78,10 @@ const AstraMath = (function mathEngine(){
   if(["conj","mod","arg"].includes(type))p.data={a,b};
   const key=x=>JSON.stringify(x);const used=new Set([key(p.answer)]);const opts=[p.answer];
   for(const x of p.wrong){if(!used.has(key(x))){used.add(key(x));opts.push(x)}if(opts.length===4)break}
-  let j=1;while(opts.length<4){const x=type==="mod"?String(Number(p.answer)+j):type==="arg"?f(j-4,4):[String(j),"0"];j++;if(!used.has(key(x))){used.add(key(x));opts.push(x)}}
+  let j=1;while(opts.length<4){const x=type==="mod"?String(Number(p.answer)+j):type==="arg"?f(j-4,4):type==="real"||type==="imag"?String(j):[String(j),"0"];j++;if(!used.has(key(x))){used.add(key(x));opts.push(x)}}
   p.options=shuffle(opts);delete p.wrong;p.id=type+"|"+p.question;return p;
  }
- const display=(p,value)=>p.type==="mod"?rad(Number(value)):p.type==="arg"?ang(value):z(...value);
+ const display=(p,value)=>p.type==="mod"?rad(Number(value)):p.type==="arg"?ang(value):p.type==="real"||p.type==="imag"?pretty(value):z(...value);
  function parse(p,values){
   if(p.type==="mod"){
    let s=String(values[0]).trim().replace(/\s/g,"").replace(/−/g,"-").replace(/sqrt\((\d+)\)/gi,"√$1").replace(/sqrt(\d+)/gi,"√$1").replace(/\*/g,"");
@@ -71,7 +89,7 @@ const AstraMath = (function mathEngine(){
    if(/^\d+$/.test(s)){const x=Number(s);return Number.isSafeInteger(x*x)?String(x*x):null}
    const m=s.match(/^(\d*)√(\d+)$/);if(!m)return null;let x=Number(m[1]||1)**2*Number(m[2]);return Number.isSafeInteger(x)?String(x):null;
   }
-  if(p.type==="arg")return frac(values[0]);
+  if(["arg","real","imag"].includes(p.type))return frac(values[0]);
   const a=frac(values[0]),b=frac(values[1]);return a===null||b===null?null:[a,b];
  }
  return {types,labels,descriptions,make,display,parse,shuffle,z,rad,f,ang,arithmetic};
@@ -181,7 +199,7 @@ const AstraMath = (function mathEngine(){
   else if(type==="campaign"){
    if(!worlds[world]||!P.unlocked(profile,world,worlds)||level<1||level>Math.min(3,P.worldDone(profile,worlds[world].id)+1))return;
    const skills=world===worlds.length-1&&level===3?allowed:worlds[world].skills;
-   generate(P.sequence(skills,world===worlds.length-1&&level===3?Math.max(12,allowed.length):level===3?12:8,M.shuffle));
+   if(world===0&&level===1)generate(["real","imag","real","imag","conj","mod","arg","affix"]);else generate(P.sequence(skills,world===worlds.length-1&&level===3?Math.max(12,allowed.length):level===3?12:8,M.shuffle));
   }else if(type==="survival"){
    const types=P.sequence(allowed,30,M.shuffle);for(let i=0;i<30;i++)questions.push(M.make(types[i],P.survivalLevel(i)));
   }else if(type==="daily"){
@@ -203,7 +221,7 @@ const AstraMath = (function mathEngine(){
   const advancedFields=advanced?p.fields.map(label=>'<label>'+escape(label)+'<input autocomplete="off" spellcheck="false" placeholder="'+(label.includes("π")?"ex. −3/4":"ex. sqrt(3)/2")+'" required></label>').join(""):"";
   const instructions=advanced?(free?(p.mode==="unity"||p.mode==="polar"||p.mode==="family"?"Saisissez les valeurs exactes. Pour l’argument, entrez le coefficient de π.":"Saisissez les valeurs exactes, avec des fractions ou des radicaux si nécessaire."):"Choisissez la réponse exacte."):trig?(run.manual?(polar?"Saisissez le module exact et le coefficient de π (ex. −3/4).":"Saisissez les coefficients exacts (ex. −sqrt(3)/2)."):"Choisissez la forme exacte."):"";
   const trigFields=polar?'<label>Module<input autocomplete="off" spellcheck="false" placeholder="ex. sqrt(3)/2" required></label><label>Coefficient de π<input autocomplete="off" spellcheck="false" placeholder="ex. −3/4" required></label>':'<label>Partie réelle<input autocomplete="off" spellcheck="false" placeholder="ex. sqrt(3)" required></label><label>Partie imaginaire<input autocomplete="off" spellcheck="false" placeholder="ex. −1/2" required></label>';
-  root.innerHTML='<div class="mission-shell"><div class="mission-top"><button class="back-button" id="missionQuit">← Accueil</button><div><small>'+escape(title(run.type))+'</small><strong>Question '+(run.index+1)+' / '+run.questions.length+'</strong></div><div class="mission-score"><strong>'+run.score+'</strong><small> Score · '+run.streak+' d’affilée</small></div></div>'+(run.type==="survival"?'<div class="survival-status"><span>Vies : '+("♥ ".repeat(run.lives))+("♡ ".repeat(3-run.lives))+'</span><span>Vague '+(Math.floor(run.index/5)+1)+' / 6</span></div>':'')+'<div class="mission-track"><i style="width:'+(run.index/run.questions.length*100)+'%"></i></div><div class="mission-question"><small class="mission-tag">'+escape(M.labels[p.type])+' · Niveau '+p.level+'</small>'+(p.prompt?'<p class="trig-prompt">'+math(p.type==="triangle"?"Que peut-on dire du triangle ABC ?":p.prompt)+'</p>':'')+'<h2 class="'+(trig||advanced?'trig-question':'')+'">'+(trig||advanced?p.question.split('\n').map(line=>'<span class="trig-operand">'+math(line)+'</span>').join('<span class="trig-separator" aria-hidden="true">;</span>'):math(p.question))+'</h2><p class="mission-instruction">'+(trig||advanced?instructions:run.manual?(p.type==="mod"?"Saisissez la valeur exacte (ex. 2√5 ou 2sqrt(5)).":p.type==="arg"?"Saisissez le coefficient de π sous forme de fraction (ex. −3/4).":"Saisissez les deux coefficients exacts, entiers ou fractions."):"Choisissez la valeur exacte.")+'</p><div id="missionAnswers">'+(free?'<form id="missionForm"><div class="mission-fields '+(p.mode==="roots"?"roots-fields":"")+'">'+(advanced?advancedFields:trig?trigFields:p.type==="mod"||p.type==="arg"?'<label>'+ (p.type==="mod"?"Module":"Coefficient de π")+'<input autocomplete="off" spellcheck="false" aria-label="Réponse" required></label>':'<label>Partie réelle<input autocomplete="off" spellcheck="false" required></label><label>Partie imaginaire<input autocomplete="off" spellcheck="false" required></label>')+'</div><button class="primary-button compact" type="submit">Valider</button><p id="missionInvalid" role="status"></p></form>':'<div class="mission-options '+(advanced?(p.mode==="family"||p.mode==="classification"?"advanced-wide":"advanced-options"):trig?(notation==="compact"?"trig-options trig-compact":"trig-options"):"")+'">'+p.options.map((x,i)=>'<button data-choice="'+i+'"><small>'+(i+1)+'</small>'+math(M.display(p,x))+'</button>').join("")+'</div>')+'</div><button id="missionSkip" class="mission-secondary">Afficher la correction</button><div id="missionFeedback" aria-live="polite"></div></div></div>';
+  root.innerHTML='<div class="mission-shell"><div class="mission-top"><button class="back-button" id="missionQuit">← Accueil</button><div><small>'+escape(title(run.type))+'</small><strong>Question '+(run.index+1)+' / '+run.questions.length+'</strong></div><div class="mission-score"><strong>'+run.score+'</strong><small> Score · '+run.streak+' d’affilée</small></div></div>'+(run.type==="survival"?'<div class="survival-status"><span>Vies : '+("♥ ".repeat(run.lives))+("♡ ".repeat(3-run.lives))+'</span><span>Vague '+(Math.floor(run.index/5)+1)+' / 6</span></div>':'')+'<div class="mission-track"><i style="width:'+(run.index/run.questions.length*100)+'%"></i></div><div class="mission-question"><small class="mission-tag">'+escape(M.labels[p.type])+' · Niveau '+p.level+'</small>'+(p.prompt?'<p class="trig-prompt">'+math(p.type==="triangle"?"Que peut-on dire du triangle ABC ?":p.prompt)+'</p>':'')+'<h2 class="'+(trig||advanced?'trig-question':'')+'">'+(trig||advanced?p.question.split('\n').map(line=>'<span class="trig-operand">'+math(line)+'</span>').join('<span class="trig-separator" aria-hidden="true">;</span>'):math(p.question))+'</h2><p class="mission-instruction">'+(trig||advanced?instructions:run.manual?(p.type==="mod"?"Saisissez la valeur exacte (ex. 2√5 ou 2sqrt(5)).":p.type==="arg"?"Saisissez le coefficient de π sous forme de fraction (ex. −3/4).":["real","imag"].includes(p.type)?"Saisissez un nombre réel exact, entier ou fraction.":"Saisissez les deux coefficients exacts, entiers ou fractions."):"Choisissez la valeur exacte.")+'</p><div id="missionAnswers">'+(free?'<form id="missionForm"><div class="mission-fields '+(p.mode==="roots"?"roots-fields":"")+'">'+(advanced?advancedFields:trig?trigFields:["mod","arg","real","imag"].includes(p.type)?'<label>'+ (p.type==="mod"?"Module":p.type==="real"?"Partie réelle":p.type==="imag"?"Partie imaginaire":"Coefficient de π")+'<input autocomplete="off" spellcheck="false" aria-label="Réponse" required></label>':'<label>Partie réelle<input autocomplete="off" spellcheck="false" required></label><label>Partie imaginaire<input autocomplete="off" spellcheck="false" required></label>')+'</div><button class="primary-button compact" type="submit">Valider</button><p id="missionInvalid" role="status"></p></form>':'<div class="mission-options '+(advanced?(p.mode==="family"||p.mode==="classification"?"advanced-wide":"advanced-options"):trig?(notation==="compact"?"trig-options trig-compact":"trig-options"):"")+'">'+p.options.map((x,i)=>'<button data-choice="'+i+'"><small>'+(i+1)+'</small>'+math(M.display(p,x))+'</button>').join("")+'</div>')+'</div><button id="missionSkip" class="mission-secondary">Afficher la correction</button><div id="missionFeedback" aria-live="polite"></div></div></div>';
   $("#missionQuit").onclick=()=>{if(run.answered||run.index===0||confirm("Quitter cette mission ? Les réponses déjà enregistrées sont conservées.")) {run=null;renderHome();goHome();}};
   root.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>answer(p.options[Number(b.dataset.choice)],false));
   $("#missionSkip").onclick=()=>answer(null,true);

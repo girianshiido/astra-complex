@@ -1,3 +1,7 @@
+## Version 4.4.0
+
+Parties réelle et imaginaire dès la première mission ; coefficients entiers, fractionnaires et calculés. Réinitialisation unique des anciens joueurs et sauvegardes locales à la première ouverture (autres applications et préférences visuelles préservées).
+
 ## Version 4.3.2
 
 Clavier mathématique réservé aux exercices en réponse libre. Suite de non-régression validée sur moteur et DOM simulé.

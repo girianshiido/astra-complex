@@ -1,6 +1,6 @@
 const AstraProgress = (function progressEngine(){
  const worlds=[
-  {id:"aurora",name:"Aurore",subtitle:"Les premiers repères",color:"#79bfff",skills:["conj","mod","arg"]},
+  {id:"aurora",name:"Aurore",subtitle:"Les premiers repères",color:"#79bfff",skills:["real","imag","conj","mod","arg"]},
   {id:"nebula",name:"Nébula",subtitle:"Le calcul imaginaire",color:"#bca0ff",skills:["add","sub","mul","pow","quot"]},
   {id:"kepler",name:"Kepler",subtitle:"Les deux représentations",color:"#f8bf79",skills:["toTrig","toAlg"]},
   {id:"helios",name:"Hélios",subtitle:"Les orbites et leurs rapports",color:"#ff9778",skills:["trigMul","trigDiv"]},
@@ -10,12 +10,12 @@ const AstraProgress = (function progressEngine(){
   {id:"andromeda",name:"Andromède",subtitle:"La géométrie des affixes",color:"#a6db8c",skills:["affix","triangle"]}
  ];
  const tracks={first:"1re STI2D",terminal:"Terminale STI2D",expert:"Maths expertes"};
- const firstSkills=["conj","mod","arg","add","sub","mul","pow","quot","toTrig","toAlg","affix"];
+ const firstSkills=["real","imag","conj","mod","arg","add","sub","mul","pow","quot","toTrig","toAlg","affix"];
  const terminalSkills=[...firstSkills,"trigMul","trigDiv","exp","linear","square"];
  const allows=(track,type)=>track==="expert"|| (track==="terminal"?terminalSkills:firstSkills).includes(type);
  // A fixed route per curriculum: preserve world IDs and their individual records.
  const route=track=>[
-  {...worlds[0],skills:["conj","mod","arg","affix"]},worlds[1],worlds[2],
+  {...worlds[0],skills:["real","imag","conj","mod","arg","affix"]},worlds[1],worlds[2],
   worlds[3],{...worlds[4],skills:["exp"]},
   {...worlds[6],subtitle:"Les équations complexes",skills:["linear","square","quadratic"]},
   {...worlds[5],skills:["unity","nth","moivre"]},{...worlds[7],skills:["triangle"]}
@@ -65,6 +65,12 @@ const AstraPlayers = (function playersUI(){
  let storage=true;
  const get=k=>{if(memory.has(k))return memory.get(k);try{return localStorage.getItem(k);}catch{storage=false;return null;}};
  const put=(k,v)=>{try{localStorage.setItem(k,v);memory.delete(k);return true;}catch{storage=false;memory.set(k,v);return false;}};
+ const resetKey="astra-reset-4.4";
+ if(get(resetKey)!=="done"){
+  try{const names=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i));for(const k of names)if(k&&(k===registryKey||k.startsWith(prefix)||/^astra-(?:missions-v3|trig-notation|lab-best|operation-stats|best-.+|last-mode|global-best|workshop-stats|manual|difficulty|flight-v1)$/.test(k)))localStorage.removeItem(k);
+   put(resetKey,"done");
+  }catch{storage=false;}
+ }
  let registry;try{registry=JSON.parse(get(registryKey)||"null");}catch{}
  if(!registry||!Array.isArray(registry.players)||!registry.players.length){
   registry={active:"pilot-1",players:[{id:"pilot-1",name:"Joueur 1",avatar:1}]};
