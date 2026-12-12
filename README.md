@@ -1,3 +1,7 @@
+## Version 5.0.0
+
+Première refonte graphique : titre, emblème commun, campagne mise en avant, palette claire contrastée, jauges, sprite vectoriel du vaisseau, récompenses et boutons homogénéisés. Aucun changement de sauvegarde ou de moteur mathématique.
+
 ## Version 4.4.4
 
 Atelier temporairement désactivé : entrée du menu, écran, chargement JavaScript/CSS et précache retirés. `workshop.js` et `workshop.css` sont conservés sans modification, ainsi que les fragments HTML dans `archive/workshop.html`. Pour une future réactivation, réintégrer les fragments, les ressources et le précache. Les statistiques existantes restent intactes.
