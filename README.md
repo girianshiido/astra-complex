@@ -1,3 +1,7 @@
+## Version 5.1.5
+
+Corrections Edge/Chromium : séparation des styles du bilan, record de série de bonnes réponses sauvegardé par joueur, opérateurs Re/Im lisibles, barres de module appariées, suppression des scrollbars internes à MathML, lecture du laboratoire et bouton de révision harmonisés. Les anciens records de série non enregistrés ne sont pas reconstruits.
+
 ## Version 5.1.4
 
 Passage automatique après une seconde pour les réponses correctes, correction et passage manuel en cas d’erreur. Protection contre les transitions obsolètes après changement de question ou de session.

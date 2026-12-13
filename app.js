@@ -382,10 +382,10 @@ function renderLab() {
   }
 
   $("#labAffix").innerHTML = AstraTypography.expression(`z = ${formatComplex(labState.z)}`);
-  $("#labCoordinates").textContent = `Re(z) = ${rawNumber(labState.z.re)} · Im(z) = ${rawNumber(labState.z.im)}`;
+  $("#labCoordinates").innerHTML = AstraTypography.expression(`Re(z) = ${rawNumber(labState.z.re)}`) + AstraTypography.expression(`Im(z) = ${rawNumber(labState.z.im)}`);
   const n = labState.z.re ** 2 + labState.z.im ** 2;
   const angle = n ? Math.atan2(labState.z.im,labState.z.re) : null;
-  $("#labPolar").innerHTML = AstraTypography.expression(`|z| = ${Number.isInteger(Math.sqrt(n)) ? Math.sqrt(n) : `√${n}`}`) + " · " + (angle === null ? "Argument non défini" : AstraTypography.expression(`arg(z) ≈ ${(angle*180/Math.PI).toFixed(1).replace(".",",")}°`));
+  $("#labPolar").innerHTML = AstraTypography.expression(`|z| = ${Number.isInteger(Math.sqrt(n)) ? Math.sqrt(n) : `√${n}`}`) + (angle === null ? "<span>Argument non défini</span>" : AstraTypography.expression(`arg(z) ≈ ${(angle*180/Math.PI).toFixed(1).replace(".",",")}°`));
   $("#labRuleTitle").textContent = meta.title;
   $("#labRuleText").textContent = showTransformation
     ? `${meta.rule}  →  ${meta.label} = ${formatComplex(meta.transformed)}`
@@ -774,8 +774,8 @@ function finishGame() {
 }
 
 function updateBestScore() {
-  const best = Number(AstraPlayers.store.getItem("astra-global-best") || 0);
-  $("#headerBest").textContent = best ? `${best} / 10` : "—";
+  let best=0;try{const p=JSON.parse(AstraPlayers.store.getItem("astra-missions-v3")||"{}");best=Math.max(0,Number(p.bestStreak)||0);}catch{}
+  $("#headerBest").textContent=String(best);
 }
 
 function goHome() {

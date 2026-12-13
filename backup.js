@@ -18,7 +18,7 @@ const AstraBackup = (function backupEngine(){
  function perTrack(x,fn){if(!obj(x)||Object.keys(x).some(k=>!tracks.includes(k)))fail();Object.values(x).forEach(fn);}
  function missions(x){
   if(!obj(x))fail();for(const k of ["stars","seen","correct"])if(x[k]!==undefined&&(!obj(x[k])||!Object.values(x[k]).every(v=>int(v,0,k==="stars"?3:1e9))))fail();
-  for(const k of ["xp","rounds"])if(x[k]!==undefined&&!int(x[k]))fail();
+  for(const k of ["xp","rounds","bestStreak"])if(x[k]!==undefined&&!int(x[k]))fail();
   if(x.errors!==undefined){if(!Array.isArray(x.errors))fail();x.errors.forEach(question);}
   if(x.reviews!==undefined){if(!obj(x.reviews))fail();for(const v of Object.values(x.reviews)){if(!obj(v)||!int(v.stage,0,5)||!int(v.lapses)||typeof v.mastered!=="boolean"||(!v.mastered&&!int(v.due,0,1e14)))fail();question(v.question);}}
   if(x.campaign!==undefined)campaign(x.campaign);if(x.daily!==undefined)daily(x.daily);if(x.campaignByTrack!==undefined)perTrack(x.campaignByTrack,campaign);if(x.dailyByTrack!==undefined)perTrack(x.dailyByTrack,daily);if(x.pendingCampaign!==undefined)perTrack(x.pendingCampaign,v=>{if(!obj(v))fail();Object.values(v).forEach(run);});
