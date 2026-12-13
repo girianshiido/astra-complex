@@ -44,6 +44,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    if(d.b||Math.abs(d.a)>1)assert(q.steps.some(s=>Y.mixed(s).includes("<mfrac>")));
   }
   if(type==="quadratic"){
+   const saved=JSON.parse(JSON.stringify(q));
+   saved.steps[0]="old";
+   A.refreshEquation(saved);
+   assert.equal(key(saved),key(q));
+   assert(saved.steps[0].endsWith(" = "+(d.b*d.b-4*d.a*d.c)+"§."));
    assert(!/[(][0-9]+[)]/.test(q.steps[0]),"redundant parentheses in discriminant");
    if(d.b<0)assert(q.steps[0].includes("(−"+Math.abs(d.b)+")²"));
    if(d.c<0)assert(q.steps[0].includes("× (−"+Math.abs(d.c)+")"));

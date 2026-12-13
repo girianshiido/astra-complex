@@ -45,7 +45,7 @@ const AstraAdvanced = (function advancedEngine(){
   steps.push("Donc "+solution);
   return {question,steps};
  }
- const discriminantStep=({a,b,c,delta})=>"Le discriminant vaut "+fmt("Δ = "+factor(b)+"² − 4 × "+(a===1?"":a+" × ")+factor(c)+" = "+delta)+".";
+ const discriminantStep=({a,b,c})=>"Le discriminant vaut "+fmt("Δ = "+factor(b)+"² − 4 × "+(a===1?"":a+" × ")+factor(c)+" = "+(b*b-4*a*c))+".";
  // Saved challenges and reviews carry their original text. Preserve their keys and answers.
  function refreshEquation(p){
   if(!p.data)return;
@@ -102,7 +102,7 @@ const AstraAdvanced = (function advancedEngine(){
    }
    p.mode="roots";p.fields=["Re(z₁)","Im(z₁)","Re(z₂)","Im(z₂)"];p.question=fmt(poly(a,b,c)+" = 0");p.prompt="Résolvez dans §ℂ§.";p.answer=canonical(roots);
    const v1=p.answer.slice(0,2),v2=p.answer.slice(2,4);
-   p.steps=[discriminantStep({a,b,c,delta}),delta<0?"Comme §Δ§ est négatif, les racines sont conjuguées : "+fmt("z = ("+(-b)+" ± i√"+(-delta)+") / ("+(2*a)+")")+".":delta===0?"Le discriminant est nul : la racine est double.":"Le discriminant est positif : les deux racines sont réelles.", "L’ensemble des solutions est "+fmt(setText(p.answer))+"."];
+   p.steps=[discriminantStep({a,b,c}),delta<0?"Comme §Δ§ est négatif, les racines sont conjuguées : "+fmt("z = ("+(-b)+" ± i√"+(-delta)+") / ("+(2*a)+")")+".":delta===0?"Le discriminant est nul : la racine est double.":"Le discriminant est positif : les deux racines sont réelles.", "L’ensemble des solutions est "+fmt(setText(p.answer))+"."];
    wrong=[canonical([neg(v1[0]),v1[1],neg(v2[0]),v2[1]]),canonical([...v1,...v1]),canonical([v1[0],neg(v1[1]),v2[0],v2[1]]),canonical([v1[0],mul(v1[1],"4"),v2[0],mul(v2[1],"4")])];data={a,b,c};
   }else if(type==="affix"){
    const A=[rnd(-4,4),rnd(-4,4)],B=[rnd(-4,4),rnd(-4,4)];
