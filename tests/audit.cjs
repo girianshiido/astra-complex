@@ -77,3 +77,20 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 
 // Orbital engine and portable saves.
 {const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');const source=read('flight.js');const E=new Function(source.slice(0,source.indexOf('const AstraFlight ='))+'return AstraFlightEngine')();for(const track of ['first','terminal','expert'])for(let level=1;level<=3;level++)for(let j=0;j<100;j++){const q=E.make(track,level),ops=E.available(track,level),route=E.shortest(q.start,q.target,ops);assert.equal(route.length,q.optimal);assert.equal(q.fuel,q.optimal+1);let x=q.start;for(const id of route)x=ops.find(o=>o.id===id).fn(x);assert(E.eq(x,q.target));const d=E.dock(track,level);assert(E.eq(E.actions.find(o=>o.id===d.op).fn(d.start),d.target));const a=E.reasoning(level);assert.equal(a.rows.filter(r=>r.false).length,1);assert(a.rows[a.answer].false);}const B=new Function(read('backup.js')+'return AstraBackup')(),payload={format:'astra-complex-player',version:1,player:{name:'Test',track:'first',avatar:2},data:{'astra-global-best':'10'}};assert.deepEqual(B.validate(payload),{player:payload.player,data:payload.data});assert.throws(()=>B.validate({...payload,data:{'unknown':'x'}}));assert.throws(()=>B.validate({...payload,data:{'astra-missions-v3':'{"stars":{"add":99}}'}}));console.log('Orbital engine and backup validation: OK');}
+
+// Navigation headings use the shortest turn, even across the ±180° seam.
+{
+ const source=fs.readFileSync(path.join(__dirname,'..','flight.js'),'utf8');
+ const E=new Function(source.split('const AstraFlight =')[0]+'return AstraFlightEngine')();
+ for(const x of [-4,0,4])for(const y of [-3,0,3])for(const op of E.actions){
+  const from=[x,y],to=op.fn(from);
+  for(const initial of [-180,-20,0,90,170,270]){
+   const h=E.course(from,to,initial);
+   assert(Math.abs(h-initial)<=180.00001);
+   if(E.eq(from,to)){assert.equal(h,initial);continue}
+   const [dx,dy]=[to[0]-x,to[1]-y],length=Math.hypot(dx,dy);
+   assert(Math.abs(Math.sin(h*Math.PI/180)-dx/length)<1e-8);
+   assert(Math.abs(Math.cos(h*Math.PI/180)-dy/length)<1e-8);
+  }
+ }
+}

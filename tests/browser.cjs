@@ -54,14 +54,43 @@ async function session(browser,name,viewport,url){
   assert.equal(await page.locator('#missionForm input').count(),1);
   await page.locator('#missionForm input').fill('0');await page.locator('#missionForm button[type=submit]').click();await visible(page,'#missionFeedback .mission-feedback');await layout(page,name+' manual');
   await page.locator('#missionQuit').click();await visible(page,'#trainingPanel');await page.locator('#trainingPanel [data-menu-back]').click();await page.locator('#menuSpecial').click();await page.locator('#specialFlight').click();await visible(page,'.flight-grid');await layout(page,name+' flight');
+  // Reproduce the top-of-axis collision at 5i, even on a large desktop.
+  await page.evaluate(()=>{
+   AstraFlightEngine.make=()=>({start:[0,4],target:[3,2],fuel:5,optimal:5,ops:['east','west','north','south','conj']});
+   AstraFlight.open('flight');
+  });
+  const control=id=>page.locator('[data-command="'+id+'"]');
+  await control('north').click();
   if(name==="Edge desktop"){
-   await page.evaluate(()=>AstraFlight.open('flight'));
-   for(let j=0;j<2;j++){
+
+   for(let j=0;j<1;j++){
     const src=(await page.locator('.flight-shell').screenshot({type:'jpeg',quality:73,scale:'css'})).toString('base64');
     for(let i=0;i<src.length;i+=2000)console.log('FLIGHT'+j+':'+src.slice(i,i+2000));
-    await page.locator('[data-command="east"]').click();
    }
   }
+  const valid=await page.evaluate(()=>{
+   const box=s=>document.querySelector(s).getBoundingClientRect();
+   const labels=[...document.querySelectorAll('.flight-legend,.flight-tick')].map(e=>e.getBoundingClientRect());
+   const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+   const board=box('.flight-grid');
+   return labels.every((a,i)=>a.top>=board.top&&a.bottom<=board.bottom&&a.left>=board.left&&a.right<=board.right&&
+    !labels.slice(i+1).some(b=>overlap(a,b)))&&!overlap(box('.flight-ship'),box('.flight-legend:last-of-type'));
+  });
+  assert(valid,name+' overlapping marks at 5i');
+  assert.equal(await page.locator('.flight-ship animateTransform').count(),0);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await control('east').click();
+  assert.equal(await page.locator('.flight-heading animateTransform').count(),1);
+  await page.waitForFunction(()=>{
+   const pose=sel=>document.querySelector(sel).transform.animVal.getItem(0).matrix;
+   return Math.abs(pose('.flight-heading').b-1)<.01&&Math.abs(pose('.flight-ship').e-185)<.05;
+  },null,{timeout:4000});
+  await control('conj').click();
+  await page.waitForFunction(()=>{
+   const pose=sel=>document.querySelector(sel).transform.animVal.getItem(0).matrix;
+   return Math.abs(pose('.flight-heading').a+1)<.01&&Math.abs(pose('.flight-ship').f-270)<.05;
+  },null,{timeout:4000});
+  await page.emulateMedia({reducedMotion:'reduce'});
   assert.equal(errors.length,0,errors.join('\n'));
   if(name.startsWith('Chromium')){
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:20000});
