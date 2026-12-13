@@ -1,3 +1,15 @@
+## Version 5.4.0
+
+Astra Complex embarque ses polices et les conserve dans le cache hors ligne. À la première visite, le jeu télécharge environ 966 Kio de polices depuis son propre domaine. Les profils et les résultats sont conservés.
+
+| Usage | Police | Source et licence |
+|---|---|---|
+| Interface, titre, graduations et clavier | Manrope variable 200–800 | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/manrope) · [OFL](assets/fonts/Manrope-OFL.txt) |
+| Formules MathML | STIX Two Math 2.12 | [STIX](https://github.com/stipub/stixfonts) · [OFL](assets/fonts/STIX-OFL.txt) |
+| Lettres et libellés en italique | STIX Two Text Italic | [STIX](https://github.com/stipub/stixfonts) · [OFL](assets/fonts/STIX-OFL.txt) |
+
+Les noms CSS Astra Sans, Astra Math et Astra Italic désignent les fichiers de ce dépôt. Les deux fichiers STIX proviennent du paquet stix2-otf de TeX Live 2025, convertis en WOFF sans sous-ensemble ni modification des tables. Le moteur MathML et la rastérisation restent propres à chaque navigateur. Un symbole absent des fichiers embarqués peut utiliser une police de secours.
+
 ## Version 5.3.3
 
 Une règle commune aligne les formules sur le texte. Les tests de navigateur mesurent les écarts de ligne de base et vérifient le centrage des formules isolées. La méthode et ses limites figurent dans [l’audit](AUDIT.md).

@@ -424,6 +424,8 @@ const AstraMath = (function mathEngine(){
  if(typeof window.addEventListener==="function"){
   const refit=()=>{fitMath(root.querySelector(".mission-question"));fitMath(home.querySelector(".skill-guide"));};
   window.addEventListener("resize",refit);
+  // MathML can first appear after the title screen has already loaded.
+  document.fonts?.addEventListener("loadingdone",refit);
   document.fonts?.ready.then(refit);
  }
  function renderHome(){
