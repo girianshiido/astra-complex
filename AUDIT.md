@@ -107,6 +107,10 @@ Dans chaque configuration, un témoin volontairement décalé de 6 pixels doit d
 
 Le contrôle s’applique aux fiches, consignes, réponses expliquées, étapes de correction, lectures des deux laboratoires et indications de pilotage et d’amarrage. Il couvre un échantillon de questions reproductible et ne mesure pas tous les tracés internes des polices ni les libellés dessinés dans les figures.
 
+## Polices embarquées depuis la version 5.4.0
+
+Le serveur de test fournit les mêmes polices que le jeu. Avant les mesures, le navigateur doit charger les trois familles, sans requête vers un autre domaine. Les fiches doivent sélectionner Astra Math en premier. Sous Chromium, le contrôle se répète après un rechargement hors ligne. Un changement de police déclenche un nouvel ajustement des formules visibles.
+
 ## Limites de l’audit
 
 Les tests échantillonnent les exercices. Les mesures de débordement ne garantissent pas la lisibilité de chaque glyphe sur chaque appareil. Les formats mobiles sont émulés. Les niveaux de quelques entraînements, notamment l’addition et les triangles, diffèrent encore surtout par les données numériques. Leur difficulté réelle reste à mesurer en classe.

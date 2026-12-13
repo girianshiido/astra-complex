@@ -1,5 +1,21 @@
 /* Run: node tests/audit.cjs — no dependencies. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+// A text-only fallback can load successfully while losing OpenType math layout.
+{
+ const root=path.join(__dirname,'..');
+ const css=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+ const worker=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+ const fonts=Array.from(css.matchAll(/url\("(assets\/fonts\/[^"]+)"\)/g),m=>m[1]);
+ assert.equal(fonts.length,3);
+ for(const file of fonts){
+  assert(fs.existsSync(path.join(root,file)),file);
+  assert(worker.includes("'./"+file+"'"),'offline '+file);
+ }
+ const w=fs.readFileSync(path.join(root,'assets/fonts/STIXTwoMath-Regular.woff'));
+ assert.equal(w.toString('ascii',0,4),'wOFF');
+ assert.equal(w.readUInt32BE(8),w.length);
+ assert(Array.from({length:w.readUInt16BE(12)},(_,i)=>w.toString('ascii',44+20*i,48+20*i)).includes('MATH'));
+}
 (function audit(read,assert,log){
  const files=["progress.js","mission.js","trig.js","advanced.js","math-render.js","visual.js","app.js","geometry.js","workshop.js","game-ui.js","pwa.js","sw.js"];
  for(const path of files)new Function(read(path));
