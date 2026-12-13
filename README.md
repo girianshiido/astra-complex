@@ -1,3 +1,7 @@
+## Version 5.2.8
+
+Dans les puissances de Moivre, le point d’interrogation est traité comme une ponctuation. Les exposants fractionnaires regroupent le coefficient, i et π au numérateur. Un contrôle en thème clair vérifie les quatre réponses et l’énoncé sur 360 pixels de large.
+
 ## Version 5.2.7
 
 Les opérations groupent les sommes et les différences, ainsi que les termes négatifs après un opérateur. Les réels et les imaginaires purs positifs s’écrivent sans parenthèses. Les formules des fiches s’alignent sur le texte et les énoncés ajustés à la largeur du téléphone ne créent plus de zone de défilement interne.

@@ -108,3 +108,11 @@ math.astra-math,math.astra-math *,.math-fit,.math-fit>span{transition-property:n
 .mission-feedback li{overflow:visible}
 .mission-question h2:not(.trig-question){display:flex;align-items:center;justify-content:center}
 .mission-question :is(.mission-options button,.trig-operand) math.astra-math{vertical-align:baseline}
+
+/* Only the page scrolls. Leave room for exponent ink without native scroll indicators. */
+.mission-question :is(.trig-operand,.mission-options button,math.astra-math),
+.mission-question math.astra-math :is(mrow,msup,mfrac,mtext){
+ overflow:visible;scrollbar-width:none;
+}
+.mission-question :is(.trig-operand,.mission-options button,math.astra-math)::-webkit-scrollbar,
+.mission-question math.astra-math *::-webkit-scrollbar{display:none;width:0;height:0}

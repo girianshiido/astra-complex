@@ -220,6 +220,24 @@ async function matrix(browser,name,url,viewports){
    exercise(q,'compact');
   });
   assert.equal(await page.locator('.mission-question h2 math').textContent(),'(1+2i)+2');
+  // Light theme on a narrow phone. Check the right edge of the prompt and all four powers.
+  await page.setViewportSize({width:360,height:800});
+  await page.evaluate(()=>{
+   const html=document.documentElement,theme=html.dataset.theme;
+   html.dataset.theme='light';
+   const q=AstraAdvanced.make('moivre',2);
+   q.question='§z = (cos(−π/6) + i sin(−π/6))§'+String.fromCharCode(10)+'§z^5 = ?§';
+   q.options=['-5/6','5/6','1/3','-1/6'].map(t=>['1',t]);
+   q.answer=q.options[0];
+   exercise(q,'compact');
+   const nodes=document.querySelectorAll('.mission-question .trig-operand,.mission-options button,.mission-question math,.mission-question msup,.mission-question mfrac');
+   for(const node of nodes){
+    const css=getComputedStyle(node);
+    if(['auto','scroll'].includes(css.overflowY)||!node.getBoundingClientRect().width)throw Error('Moivre scroll container '+node.tagName);
+   }
+   if(document.querySelectorAll('.mission-options msup mfrac').length!==4||!document.querySelector('.trig-operand mtext')?.textContent.includes('?'))throw Error('Moivre layout');
+   if(theme===undefined)delete html.dataset.theme;else html.dataset.theme=theme;
+  });
   // Drive five real rounds, with all nine operations available by round three.
   const distances=await page.evaluate(()=>{
    const make=AstraFlightEngine.make;

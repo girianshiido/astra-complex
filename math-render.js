@@ -53,7 +53,7 @@ const AstraTypography = (function typography(){
       const i=id("i"),pi=id("π"),variable=k?id("k"):"";
       if(den){
        const denominator=den==="n"?id("n"):num(den);
-       exponent+=!c&&!variable?i+frac(pi,denominator):frac(c+i+variable+pi,denominator);
+       exponent+=frac(c+i+variable+pi,denominator);
       }else exponent+=c+i+variable+pi;
      }
      if(valid){out.push(tag("msup",id("e")+row(exponent||num("0"))));s=s.slice(outerEnd+1);continue;}
@@ -66,6 +66,7 @@ const AstraTypography = (function typography(){
     out.push(tag("msup",prev+row(nodes(exp))));s=s.slice(m[0].length);continue;
    }
    // mtext is an HTML integration point, so the SVG keeps its own coordinate system.
+   if(s==="?"){out.push(tag("mtext","?"));break;}
    if(s.startsWith("z̄")){out.push(tag("mtext",conjugate));s=s.slice(2);continue;}
    if((m=s.match(/^[a-zA-Z]̄/))){out.push('<mover accent="true">'+id(m[0][0])+'<mo stretchy="true" accent="true">&#x0305;</mo>'+"</mover>");s=s.slice(m[0].length);continue;}
    if((m=s.match(/^\d+(?:[.,]\d+)?/))){out.push(num(m[0]));s=s.slice(m[0].length);continue;}
