@@ -34,7 +34,7 @@ const AstraAdvanced = (function advancedEngine(){
   let p={type,level:l,kind:"advanced",question:"",prompt:"",steps:[],answer:null,mode:"polar",fields:rootFields},wrong=[],data={};
   if(type==="exp"){
    if(l===1||rnd(0,1)){
-    p.question=fmt("z = "+(l===3&&rnd(0,1)?trig(r,t):z(v)));p.prompt="Écrivez z sous forme exponentielle, avec un argument dans ]−π ; π].";p.answer=[r,t];
+    p.question=fmt("z = "+(l===3&&rnd(0,1)?trig(r,t):z(v)));p.prompt="Écrivez §z§ sous forme exponentielle, avec un argument dans §]−π ; π]§.";p.answer=[r,t];
     p.steps=["On détermine le module : "+fmt("|z| = "+radical(r))+".","Les valeurs de "+fmt("cos(θ) = "+radical(cosSq(k)))+" et "+fmt("sin(θ) = "+radical(cosSq(6-k)))+" donnent "+fmt("θ = "+angle(t))+".","Donc "+fmt("z = "+exp(r,t))+"."];
     wrong=[[r,normalized(neg(t))],[mul(r,"4"),t],[r,normalized(f(k+6,12))],[r,normalized(f(k+12,12))]];data={r,t,v};
    }else{
@@ -44,28 +44,28 @@ const AstraAdvanced = (function advancedEngine(){
    }
   }else if(type==="moivre"){
    const n=l===1?rnd(2,4):l===2?rnd(3,6):pick([-1,1])*rnd(2,6),out=power(r,t,n);
-   p.question=fmt("z = "+trig(r,t))+"\n"+fmt("z^"+n+" = ?");p.prompt="Donnez la puissance sous forme exponentielle, avec un argument dans ]−π ; π].";p.answer=out;
-   p.steps=["La formule de Moivre donne "+fmt("z^"+n+" = ("+radical(r)+")^"+n+" e^(i("+angle(mul(t,String(n)))+"))")+".","Le module est "+fmt(radical(out[0]))+".","On réduit l’argument modulo 2π : "+fmt(angle(out[1]))+". Donc "+fmt("z^"+n+" = "+exp(...out))+"."];
+   p.question=fmt("z = "+trig(r,t))+"\n"+fmt("z^"+n+" = ?");p.prompt="Donnez la puissance sous forme exponentielle, avec un argument dans §]−π ; π]§.";p.answer=out;
+   p.steps=["La formule de Moivre donne "+fmt("z^"+n+" = ("+radical(r)+")^"+n+" e^(i("+angle(mul(t,String(n)))+"))")+".","Le module est "+fmt(radical(out[0]))+".","On réduit l’argument modulo §2π§ : "+fmt(angle(out[1]))+". Donc "+fmt("z^"+n+" = "+exp(...out))+"."];
    wrong=[[r,out[1]],[out[0],t],[out[0],normalized(neg(out[1]))],[out[0],normalized(f(k*n+6,12))]];data={r,t,n};
   }else if(type==="unity"){
    const n=pick(l===1?[3,4,6]:l===2?[5,6,8,10,12]:[7,9,12,15,16,20]),j=rnd(0,n-1),a=normalized(f(2*j,n));
-   p.mode="unity";p.fields=["Coefficient de π"];p.question=fmt("z^"+n+" = 1")+"\n"+fmt("k = "+j);p.prompt="Les racines sont numérotées par "+fmt("e^(i(2π/nk))")+", avec "+fmt("k = 0, …, n − 1")+". Donnez celle d’indice k sous forme exponentielle, avec un argument dans ]−π ; π].";p.answer=[a];
-   p.steps=["Les "+n+" racines ont pour forme "+fmt("e^(i(2π/"+n+"k))")+" avec "+fmt("k = 0, …, "+(n-1))+".","Pour l’indice demandé, l’angle est "+fmt(angle(f(2*j,n)))+".","Après réduction modulo 2π, on obtient "+fmt(exp("1",a))+"."];
+   p.mode="unity";p.fields=["Coefficient de π"];p.question=fmt("z^"+n+" = 1")+"\n"+fmt("k = "+j);p.prompt="Les racines sont numérotées par "+fmt("e^(i(2π/nk))")+", avec "+fmt("k = 0, …, n − 1")+". Donnez celle d’indice §k§ sous forme exponentielle, avec un argument dans §]−π ; π]§.";p.answer=[a];
+   p.steps=["Les "+n+" racines ont pour forme "+fmt("e^(i(2π/"+n+"k))")+" avec "+fmt("k = 0, …, "+(n-1))+".","Pour l’indice demandé, l’angle est "+fmt(angle(f(2*j,n)))+".","Après réduction modulo §2π§, on obtient "+fmt(exp("1",a))+"."];
    wrong=[[normalized(f(2*(j+1),n))],[normalized(f(2*(j-1),n))],[normalized(neg(a))],[normalized(f(2*(j+2),n))]];data={n,j};
   }else if(type==="nth"){
    const n=pick(l===1?[2,3]:l===2?[3,4,5]:[4,5,6]),rho=pick(l===1?["1","4","9"]:l===2?["1","2","4","9"]:["1","2","3","1/4","1/2","4"]),[rn,rd=1]=pair(rho),w=f(rn**n,rd**n),initial=mul(t,f(1,n));
-   p.mode="family";p.n=n;p.fields=["Module des solutions","Coefficient de π de l’angle initial"];p.question=fmt("z^"+n+" = "+exp(w,t));p.prompt="Déterminez toutes les solutions. L’angle initial doit appartenir à ]−π/"+n+" ; π/"+n+"].";p.answer=[rho,initial];
+   p.mode="family";p.n=n;p.fields=["Module des solutions","Coefficient de π de l’angle initial"];p.question=fmt("z^"+n+" = "+exp(w,t));p.prompt="Déterminez toutes les solutions. L’angle initial doit appartenir à §]−π/"+n+" ; π/"+n+"]§.";p.answer=[rho,initial];
    p.steps=["L’équation des modules est "+fmt("ρ^"+n+" = "+radical(w))+", donc "+fmt("ρ = "+radical(rho))+".","Les arguments vérifient "+fmt(n+"θ = "+angle(t)+" + 2πk")+" ; on divise par "+n+".","Les "+n+" solutions distinctes sont "+fmt(family(rho,initial,n))+"."];
    wrong=[[mul(rho,"4"),initial],[rho,mul(initial,"-1")],[rho,f(1,3*n)],[mul(rho,"9"),initial]];data={n,w,t,rho};
   }else if(type==="linear"){
-   const a=pick([-3,-2,-1,1,2,3]),b=l===1?0:rnd(-3,3),c=rnd(-6,6),d=rnd(-6,6),den=a*a+b*b;
-   p.mode="complex";p.fields=complexFields;p.question=fmt("("+z([sq(String(a)),sq(String(b))])+")z = "+z([sq(String(c)),sq(String(d))]));p.prompt="Résolvez dans ℂ.";
+   const a=pick([-3,-2,-1,1,2,3]),b=l===1?0:l===2?pick([-1,1])*Math.abs(a):pick([-3,-2,-1,1,2,3]),c=rnd(-6,6),d=rnd(-6,6),den=a*a+b*b;
+   p.mode="complex";p.fields=complexFields;p.question=fmt("("+z([sq(String(a)),sq(String(b))])+")z = "+z([sq(String(c)),sq(String(d))]));p.prompt="Résolvez dans §ℂ§.";
    p.answer=[sq(f(a*c+b*d,den)),sq(f(a*d-b*c,den))];
    p.steps=["On divise par le coefficient non nul : "+fmt("z = ("+z([sq(String(c)),sq(String(d))])+") / ("+z([sq(String(a)),sq(String(b))])+")")+".","Si nécessaire, on multiplie par le conjugué du dénominateur.","Donc "+fmt("z = "+z(p.answer))+"."];
    wrong=[[neg(p.answer[0]),p.answer[1]],[p.answer[0],neg(p.answer[1])],[p.answer[1],p.answer[0]]];data={a,b,c,d};
   }else if(type==="square"){
-   const a=pick(l===1?[-25,-16,-9,-4,-1,0,1,4,9,16,25]:[-28,-18,-12,-8,-3,-2,0,2,3,5,8,12,18,28]);
-   p.mode="roots";p.fields=["Re(z₁)","Im(z₁)","Re(z₂)","Im(z₂)"];p.question=fmt("z² = "+a);p.prompt="Résolvez dans ℂ. Si la solution est unique, saisissez-la deux fois.";
+   const a=pick(l===1?[-25,-16,-9,-4,-1,0,1,4,9,16,25]:l===2?[-7,-5,-3,-2,2,3,5,7]:[-28,-18,-12,-8,8,12,18,28]);
+   p.mode="roots";p.fields=["Re(z₁)","Im(z₁)","Re(z₂)","Im(z₂)"];p.question=fmt("z² = "+a);p.prompt="Résolvez dans §ℂ§.";
    p.answer=a<0?canonical(["0",String(a),"0",String(-a)]):canonical([String(-a),"0",String(a),"0"]);
    p.steps=[a<0?"Le second membre est négatif : "+fmt("z² = (i√"+(-a)+")²")+".":a===0?"Un carré est nul si et seulement si sa base est nulle.":"Le second membre est positif : "+fmt("z² = (√"+a+")²")+".","On factorise par différence de deux carrés.","L’ensemble des solutions est "+fmt(setText(p.answer))+"."];
    wrong=[canonical([p.answer[1],p.answer[0],p.answer[3],p.answer[2]]),canonical([...p.answer.slice(0,2),...p.answer.slice(0,2)]),canonical([sq(String(a)),"0",sq(String(-a)),"0"])];data={a};
@@ -78,33 +78,43 @@ const AstraAdvanced = (function advancedEngine(){
     const u=rnd(1,l),w=rnd(1,l),v=rnd(-5,5),x=rnd(-5,5);a=u*w;b=u*x+w*v;c=v*x;delta=b*b-4*a*c;
     roots=[sq(f(-v,u)),"0",sq(f(-x,w)),"0"];
    }
-   p.mode="roots";p.fields=["Re(z₁)","Im(z₁)","Re(z₂)","Im(z₂)"];p.question=fmt(poly(a,b,c)+" = 0");p.prompt="Résolvez dans ℂ. En cas de racine double, saisissez deux fois la même racine.";p.answer=canonical(roots);
+   p.mode="roots";p.fields=["Re(z₁)","Im(z₁)","Re(z₂)","Im(z₂)"];p.question=fmt(poly(a,b,c)+" = 0");p.prompt="Résolvez dans §ℂ§.";p.answer=canonical(roots);
    const v1=p.answer.slice(0,2),v2=p.answer.slice(2,4);
-   p.steps=["Le discriminant vaut "+fmt("Δ = ("+b+")² − 4 × "+a+" × ("+c+") = "+delta)+".",delta<0?"Comme Δ est négatif, les racines sont conjuguées : "+fmt("z = ("+(-b)+" ± i√"+(-delta)+") / ("+(2*a)+")")+".":delta===0?"Le discriminant est nul : la racine est double.":"Le discriminant est positif : les deux racines sont réelles.", "L’ensemble des solutions est "+fmt(setText(p.answer))+"."];
+   p.steps=["Le discriminant vaut "+fmt("Δ = ("+b+")² − 4 × "+a+" × ("+c+") = "+delta)+".",delta<0?"Comme §Δ§ est négatif, les racines sont conjuguées : "+fmt("z = ("+(-b)+" ± i√"+(-delta)+") / ("+(2*a)+")")+".":delta===0?"Le discriminant est nul : la racine est double.":"Le discriminant est positif : les deux racines sont réelles.", "L’ensemble des solutions est "+fmt(setText(p.answer))+"."];
    wrong=[canonical([neg(v1[0]),v1[1],neg(v2[0]),v2[1]]),canonical([...v1,...v1]),canonical([v1[0],neg(v1[1]),v2[0],v2[1]]),canonical([v1[0],mul(v1[1],"4"),v2[0],mul(v2[1],"4")])];data={a,b,c};
   }else if(type==="affix"){
-   const A=[rnd(-4,4),rnd(-4,4)],B=[rnd(-4,4),rnd(-4,4)];if(A[0]===B[0]&&A[1]===B[1])B[0]++;
-   const dx=B[0]-A[0],dy=B[1]-A[1],kind=pick(l===1?["vector","mid"]:["vector","mid","distance"]);
-   p.question=fmt("z_(A) = "+z(A.map(x=>sq(String(x)))))+"\n"+fmt("z_(B) = "+z(B.map(x=>sq(String(x)))));
-   if(kind==="distance"){
-    p.mode="distance";p.fields=["Distance exacte"];p.prompt="Calculez la distance AB.";p.answer=[String(dx*dx+dy*dy)];
-    p.steps=["L’affixe du vecteur AB vaut "+fmt("z_(B) − z_(A) = "+z([sq(String(dx)),sq(String(dy))]))+".","La distance vaut son module : "+fmt("AB = √(("+dx+")² + ("+dy+")²) = "+radical(p.answer[0]))+"."];
-    wrong=[[String((Math.abs(dx)+Math.abs(dy))**2)],[String(Math.abs(dx*dx-dy*dy))],[String(dx*dx+dy*dy+1)]];data={A,B,kind};
+   const A=[rnd(-4,4),rnd(-4,4)],B=[rnd(-4,4),rnd(-4,4)];
+   if(A[0]===B[0]&&A[1]===B[1])B[0]++;
+   const dx=B[0]-A[0],dy=B[1]-A[1],kind=l===1?"point":l===2?pick(["vector","mid"]):"distance";
+   const xy=v=>"("+v.join(" ; ")+")",pairOf=v=>v.map(x=>sq(String(x)));
+   p.question=fmt("A"+xy(A))+(l===1?"":"\n"+fmt("B"+xy(B)));
+   data={A,B,kind};
+   if(kind==="point"){
+    p.mode="complex";p.fields=complexFields;p.prompt="Quelle est l’affixe du point §A§ ?";
+    p.answer=pairOf(A);
+    p.steps=["On lit l’abscisse §"+A[0]+"§ puis l’ordonnée §"+A[1]+"§.","Ainsi §z_(A) = "+z(p.answer)+"§."];
+    wrong=[pairOf([A[1],A[0]]),pairOf([A[0],-A[1]]),pairOf([-A[0],A[1]]),pairOf([-A[1],A[0]])];
+   }else if(kind==="distance"){
+    p.mode="distance";p.fields=["Distance exacte"];p.prompt="Calculez la distance §AB§.";p.answer=[String(dx*dx+dy*dy)];
+    p.question=fmt("z_(A) = "+z(pairOf(A)))+"\n"+fmt("z_(B) = "+z(pairOf(B)));
+    p.steps=["On lit §A"+xy(A)+"§ et §B"+xy(B)+"§.","Les coordonnées du vecteur AB sont §"+xy([dx,dy])+"§.","Par le théorème de Pythagore, §AB = √(("+dx+")² + ("+dy+")²) = "+radical(p.answer[0])+"§."];
+    wrong=[[String((Math.abs(dx)+Math.abs(dy))**2)],[String(Math.abs(dx*dx-dy*dy))],[String(dx*dx+dy*dy+1)]];
    }else{
-    p.mode="complex";p.fields=complexFields;p.prompt=kind==="vector"?"Déterminez l’affixe du vecteur AB.":"Déterminez l’affixe du milieu du segment AB.";
-    p.answer=kind==="vector"?[sq(String(dx)),sq(String(dy))]:[sq(f(A[0]+B[0],2)),sq(f(A[1]+B[1],2))];
-    p.steps=[kind==="vector"?"On soustrait les affixes : "+fmt("z_(B) − z_(A)")+".":"On calcule la moyenne des affixes : "+fmt("(z_(A) + z_(B)) / (2)")+".","On obtient "+fmt(z(p.answer))+"."];
-    wrong=[[neg(p.answer[0]),neg(p.answer[1])],[p.answer[1],p.answer[0]],[sq(String(A[0]+B[0])),sq(String(A[1]+B[1]))],[sq(String(dx)),sq(String(dy))]];data={A,B,kind};
+    const vector=kind==="vector",coords=vector?[dx,dy]:A.map((v,i)=>f(v+B[i],2));
+    p.mode="complex";p.fields=complexFields;p.prompt=vector?"Déterminez l’affixe du vecteur AB.":"Déterminez l’affixe du milieu du segment §[AB]§.";
+    p.answer=pairOf(coords);
+    p.steps=[vector?"On soustrait les coordonnées de §A§ à celles de §B§.":"On calcule la moyenne de chaque paire de coordonnées.","Les coordonnées obtenues sont §"+xy(coords)+"§. L’affixe cherchée est §"+z(p.answer)+"§."];
+    wrong=[[neg(p.answer[0]),neg(p.answer[1])],[p.answer[1],p.answer[0]],pairOf([A[0]+B[0],A[1]+B[1]]),pairOf([dx,dy])];
    }
   }else{
-   const kind=rnd(0,3),A=[rnd(-3,3),rnd(-3,3)],uv=pick(l===1?[[1,0],[0,2],[1,1],[2,1]]:[[1,2],[2,3],[3,1],[-2,1],[2,2]]),[x,y]=uv;let w;
+   const kind=rnd(0,3),A=[rnd(-3,3),rnd(-3,3)],uv=pick(l===1?[[1,0],[0,2],[1,1],[2,1]]:l===2?[[1,2],[2,3],[3,1],[-2,1],[2,2]]:[[3,-2],[-4,-3],[2,-5],[-3,5]]),[x,y]=uv;let w;
    if(kind===3)w=[-y,x];
    else if(kind===2)w=[-2*y,2*x];
    else if(kind===1){const choices=[[x,-y],[-x,y],[y,x],[-y,-x]].filter(([u,v])=>x*v-y*u!==0&&x*u+y*v!==0);if(choices.length)w=pick(choices);else{uv[0]=3;uv[1]=4;w=[3,-4];}}
    else w=[2*uv[0]-uv[1],2*uv[1]+uv[0]];
    const B=A.map((a,i)=>a+uv[i]),C=A.map((a,i)=>a+w[i]),u=uv[0],v=uv[1],dot=u*w[0]+v*w[1],n1=u*u+v*v,n2=w[0]**2+w[1]**2,ans=(dot===0?2:0)+(n1===n2?1:0);
-   p.mode="classification";p.fields=["Type de triangle (1, 2, 3 ou 4)"];p.prompt="Que peut-on dire du triangle ABC ?";p.question=fmt("z_(A) = "+z(A.map(x=>sq(String(x)))))+"\n"+fmt("z_(B) = "+z(B.map(x=>sq(String(x)))))+"\n"+fmt("z_(C) = "+z(C.map(x=>sq(String(x)))));
-   p.answer=[String(ans)];p.steps=["Les affixes des vecteurs AB et AC sont "+fmt(z([sq(String(u)),sq(String(v))]))+" et "+fmt(z(w.map(x=>sq(String(x)))))+".","Les carrés des longueurs sont "+fmt("AB² = "+n1)+" et "+fmt("AC² = "+n2)+".","Le produit scalaire vaut "+fmt(String(dot))+". "+(dot===0?"Les vecteurs sont orthogonaux.":"Les vecteurs ne sont pas orthogonaux."),"Conclusion : "+classNames[ans]+"."];wrong=[["0"],["1"],["2"],["3"]];data={A,B,C,ans};
+   p.mode="classification";p.fields=["Type de triangle (1, 2, 3 ou 4)"];p.prompt="Comment caractériser le triangle §ABC§ en §A§ ?";p.question=fmt("z_(A) = "+z(A.map(x=>sq(String(x)))))+"\n"+fmt("z_(B) = "+z(B.map(x=>sq(String(x)))))+"\n"+fmt("z_(C) = "+z(C.map(x=>sq(String(x)))));
+   p.answer=[String(ans)];p.steps=["Les affixes des vecteurs AB et AC sont "+fmt(z([sq(String(u)),sq(String(v))]))+" et "+fmt(z(w.map(x=>sq(String(x)))))+".","Les carrés des longueurs sont "+fmt("AB² = "+n1)+" et "+fmt("AC² = "+n2)+".","Le produit scalaire des deux vecteurs vaut "+fmt("("+u+") × ("+w[0]+") + ("+v+") × ("+w[1]+") = "+dot)+". "+(dot===0?"Les vecteurs sont orthogonaux.":"Les vecteurs ne sont pas orthogonaux."),"Conclusion : "+classNames[ans]+"."];wrong=[["0"],["1"],["2"],["3"]];data={A,B,C,ans};
   }
   p.data=data;
   const key=x=>JSON.stringify(x),used=new Set([key(p.answer)]),options=[p.answer];
@@ -126,7 +136,7 @@ const AstraAdvanced = (function advancedEngine(){
   return fmt(p.mode==="roots"?setText(v):p.mode==="complex"?z(v):p.mode==="distance"?radical(v[0]):p.mode==="unity"?exp("1",v[0]):p.mode==="family"?family(...v,p.n):exp(...v));
  }
  function parseRoot(input){
-  let s=String(input??"").trim().replace(/\s/g,"").replace(/−/g,"-").replace(/sqrt/gi,"√").replace(/\*/g,"");
+  let s=String(input??"").trim().replace(/\s/g,"").replace(/−/g,"-").replace(/sqrt/gi,"√").replace(/(\d)\*(?=√)/g,"$1");
   if(s.length>30)return null;
   let m=s.match(/^([+-]?)(\d+)(?:\/(\d+))?$/),n,d,sign;
   if(m){sign=m[1]==="-"?-1:1;n=Number(m[2])**2;d=Number(m[3]||1)**2;}

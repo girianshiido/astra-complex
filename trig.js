@@ -27,23 +27,25 @@ const AstraTrig = (function trigEngine(){
  function make(type,l){
   const angles=l===1?[0,3,-3,6,-6,9,-9,12]:[0,2,-2,3,-3,4,-4,6,-6,8,-8,9,-9,10,-10,12];
   const radii=l===1?["1","4","9","16"]:l===2?["1","2","3","4","8","9","12","16","25"]:["1","2","3","4","8","9","12","16","25","1/4","9/4","1/2","3/4"];
-  const k=pick(angles),r=pick(radii),a=angle(k),v=coordinates(r,k);
+  const k=pick(l===3?angles.filter(x=>x!==0):angles),r=pick(l===3?radii.slice(-4):radii),a=angle(k),v=coordinates(r,k);
   let p={type,level:l,kind:"trig",answer:null,steps:[],options:[],question:"",prompt:"",data:{r,t:a,v}},wrong=[];
   if(type==="toTrig"){
-   p.question=fmt("z = "+alg(v));p.prompt="Déterminez la forme trigonométrique de z, avec un argument dans ]−π ; π].";p.answer=[r,a];
+   p.question=fmt("z = "+alg(v));p.prompt="Déterminez la forme trigonométrique de §z§, avec un argument dans §]−π ; π]§.";p.answer=[r,a];
    p.steps=["On calcule le module : "+fmt("|z| = √(("+root(v[0])+")² + ("+root(v[1])+")²) = "+root(r))+".","On divise les parties réelle et imaginaire par le module : "+fmt("cos(θ) = "+root(cosSq(k)))+" et "+fmt("sin(θ) = "+root(cosSq(6-k)))+".","Dans l’intervalle demandé, "+fmt("θ = "+angleText(a))+". Ainsi "+fmt("z = "+polar(r,a))+"."];
    wrong=[[r,angle(-k)],[r,angle(12-k)],[mul(r,"4"),a],[r,angle(k+6)]];
   } else if(type==="toAlg"){
-   p.question=fmt("z = "+polar(r,a));p.prompt="Déterminez la forme algébrique exacte de z.";p.answer=v;
+   p.question=fmt("z = "+polar(r,a));p.prompt="Déterminez la forme algébrique exacte de §z§.";p.answer=v;
    p.steps=["Valeurs remarquables : "+fmt("cos("+angleText(a)+") = "+root(cosSq(k)))+" et "+fmt("sin("+angleText(a)+") = "+root(cosSq(6-k)))+".","On multiplie chaque coefficient par le module "+fmt(root(r))+" : "+fmt("Re(z) = "+root(v[0]))+" et "+fmt("Im(z) = "+root(v[1]))+".","Donc "+fmt("z = "+alg(v))+"."];
    wrong=[[v[0],neg(v[1])],[neg(v[0]),v[1]],[v[1],v[0]],coordinates("1",k)];
   }else{
-   const k2=pick(angles),r2=pick(radii),a2=angle(k2),isMul=type==="trigMul";
+   const isMul=type==="trigMul";
+   const crossing=angles.filter(j=>normalize(isMul?k+j:k-j)!==(isMul?k+j:k-j));
+   const k2=pick(l===3&&crossing.length?crossing:angles),r2=pick(radii),a2=angle(k2);
    const resultR=isMul?mul(r,r2):div(r,r2), raw=isMul?k+k2:k-k2, resultA=angle(raw), rawA=f(raw,12);
    p.question=fmt("z₁ = "+polar(r,a))+"\n"+fmt("z₂ = "+polar(r2,a2));
-   p.prompt=isMul?"Déterminez la forme trigonométrique du produit z₁z₂, avec un argument dans ]−π ; π].":"Déterminez la forme trigonométrique du quotient z₁/z₂, avec un argument dans ]−π ; π].";
+   p.prompt=isMul?"Déterminez la forme trigonométrique du produit §z₁z₂§, avec un argument dans §]−π ; π]§.":"Déterminez la forme trigonométrique du quotient §(z₁)/(z₂)§, avec un argument dans §]−π ; π]§.";
    p.data={r,t:a,r2,t2:a2};p.answer=[resultR,resultA];
-   p.steps=[(isMul?"On multiplie les modules : ":"On divise les modules : ")+fmt("("+root(r)+")"+(isMul?" × ":" ÷ ")+"("+root(r2)+") = "+root(resultR))+".",(isMul?"On additionne les arguments : ":"On soustrait les arguments : ")+fmt(angleText(a)+(isMul?" + ":" − ")+"("+angleText(a2)+") = "+angleText(rawA))+".",(raw!==normalize(raw)?"On réduit l’angle modulo 2π : "+fmt(angleText(resultA))+". ":"")+"La forme demandée est "+fmt(polar(resultR,resultA))+"."];
+   p.steps=[(isMul?"On multiplie les modules : ":"On divise les modules : ")+fmt("("+root(r)+")"+(isMul?" × ":" ÷ ")+"("+root(r2)+") = "+root(resultR))+".",(isMul?"On additionne les arguments : ":"On soustrait les arguments : ")+fmt(angleText(a)+(isMul?" + ":" − ")+"("+angleText(a2)+") = "+angleText(rawA))+".",(raw!==normalize(raw)?"On réduit l’angle modulo §2π§ : "+fmt(angleText(resultA))+". ":"")+"La forme demandée est "+fmt(polar(resultR,resultA))+"."];
    wrong=[[resultR,angle(isMul?k-k2:k+k2)],[isMul?div(r,r2):mul(r,r2),resultA],[resultR,angle(-raw)],[resultR,angle(raw+6)]];
   }
   const key=x=>JSON.stringify(x),used=new Set([key(p.answer)]),options=[p.answer];
@@ -52,7 +54,7 @@ const AstraTrig = (function trigEngine(){
   p.options=shuffle(options);p.id=type+"|"+p.question;return p;
  }
  function parseRoot(input){
-  let s=String(input).trim().replace(/\s/g,"").replace(/−/g,"-").replace(/sqrt/gi,"√").replace(/\*/g,"");
+  let s=String(input).trim().replace(/\s/g,"").replace(/−/g,"-").replace(/sqrt/gi,"√").replace(/(\d)\*(?=√)/g,"$1");
   if(s.length>30)return null;
   let m=s.match(/^([+-]?)(\d+)(?:\/(\d+))?$/),n,d,sign;
   if(m){sign=m[1]==="-"?-1:1;n=Number(m[2])**2;d=Number(m[3]||1)**2;}
@@ -71,7 +73,7 @@ const AstraTrig = (function trigEngine(){
  // Preserve the canonical problem strings, including those saved for revision.
  return String(input).replace(/((?:\d*√\d+|\d+)(?:\/\d+)?)?\(cos\(([^()]*)\) \+ i sin\(\2\)\)/g,(_,rho,theta)=>{
   if(notation==="expanded")return (rho||"")+"(cos("+theta+") + sin("+theta+")i)";
-  return "["+(rho||"1")+", "+theta+"]";
+  return "["+(rho||"1")+" ; "+theta+"]";
  });
 }
  return {labels,descriptions,types,make,display,parse,root,angleText,coordinates,parseRoot,polar,alg,formatNotation};

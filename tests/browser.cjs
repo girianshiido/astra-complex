@@ -20,7 +20,7 @@ async function layout(page,label){
  console.log(label,metrics);
 }
 async function session(browser,name,viewport,url){
- const context=await browser.newContext({viewport,deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const context=await browser.newContext({viewport,deviceScaleFactor:viewport.width>900?1:2,isMobile:viewport.width<900,hasTouch:viewport.width<900,reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];
  page.on('pageerror',err=>errors.push(String(err)));
  page.on('dialog',d=>d.accept());
@@ -44,16 +44,51 @@ async function session(browser,name,viewport,url){
   await page.locator('#titlePlay').click();await visible(page,'#gameMenu');await layout(page,name+' menu');
   await page.locator('#startCampaign').click();await visible(page,'[data-train-level="1"]');assert(await page.locator('[data-train-level="2"]').isDisabled());await page.locator('#skillCampaign').click();await visible(page,'#continueCampaign');await layout(page,name+' campaign');assert(await page.locator('[data-prepare]').count()>0);await page.evaluate(()=>{const registry=JSON.parse(localStorage.getItem('astra-player-registry-v1'));const k='astra-player:'+registry.active+':astra-missions-v3';const p=JSON.parse(localStorage.getItem(k));for(const t of ['real','imag','conj','mod','arg','affix'])p.stars[t]=1;localStorage.setItem(k,JSON.stringify(p));});await page.reload();await visible(page,'#titlePlay');await page.locator('#titlePlay').click();await page.locator('#mapAccess').click();
   await page.locator('#continueCampaign').click();await visible(page,'#missionScreen .mission-tag');
-  assert.match(await page.locator('#missionScreen .mission-tag').innerText(),/Partie réelle/);
+  assert.match(await page.locator('#missionScreen .mission-tag').textContent(),/Partie réelle/);
   const correct=await page.evaluate(()=>{const registry=JSON.parse(localStorage.getItem('astra-player-registry-v1'));const profile=JSON.parse(localStorage.getItem('astra-player:'+registry.active+':astra-missions-v3'));const q=profile.pendingCampaign.first['aurora:1'].questions[0];return q.options.findIndex(x=>JSON.stringify(x)===JSON.stringify(q.answer));});
   await page.locator('[data-choice="'+correct+'"]').click();await visible(page,'.auto-next');await page.waitForFunction(()=>document.querySelector('.mission-tag')?.textContent.includes('Partie imaginaire'));await layout(page,name+' auto advance');
   await page.reload();await visible(page,'#titlePlay');await page.locator('#titlePlay').click();await page.locator('#mapAccess').click();await page.locator('#continueCampaign').click();
-  assert.match(await page.locator('#missionScreen .mission-tag').innerText(),/Partie imaginaire/);
+  assert.match(await page.locator('#missionScreen .mission-tag').textContent(),/Partie imaginaire/);
   await page.locator('#missionQuit').click();await visible(page,'#campaignPanel');await page.locator('#campaignPanel [data-menu-back]').click();await page.locator('#discoverButton').click();
   await page.locator('#missionManual').check();await page.locator('[data-mission="real"]').click();await page.locator('[data-train-level="1"]').click();await visible(page,'#missionForm');
   assert.equal(await page.locator('#missionForm input').count(),1);
   await page.locator('#missionForm input').fill('0');await page.locator('#missionForm button[type=submit]').click();await visible(page,'#missionFeedback .mission-feedback');await layout(page,name+' manual');
   await page.locator('#missionQuit').click();await visible(page,'#trainingPanel');await page.locator('#trainingPanel [data-menu-back]').click();await page.locator('#menuSpecial').click();await page.locator('#specialFlight').click();await visible(page,'.flight-grid');await layout(page,name+' flight');
+  // Reproduce the top-of-axis collision at 5i, even on a large desktop.
+  await page.evaluate(()=>{
+   AstraFlightEngine.make=()=>({start:[0,4],target:[3,2],fuel:5,optimal:5,ops:['east','west','north','south','conj']});
+   AstraFlight.open('flight');
+  });
+  const control=id=>page.locator('[data-command="'+id+'"]');
+  await control('north').click();
+  const collisions=await page.evaluate(()=>{
+   const box=s=>document.querySelector(s).getBoundingClientRect();
+   const labels=[...document.querySelectorAll('.flight-legend,.flight-tick')].map(e=>e.getBoundingClientRect());
+   const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+   const board=box('.flight-grid');
+   const problems=[];
+   labels.forEach((a,i)=>{
+    if(a.top<board.top||a.bottom>board.bottom||a.left<board.left||a.right>board.right)problems.push('outside '+i);
+    labels.forEach((b,j)=>{if(j>i&&overlap(a,b))problems.push([i,j]);});
+   });
+   if(overlap(box('.flight-ship'),box('.flight-legend:last-of-type')))problems.push('ship and Im');
+   return problems;
+  });
+  assert.deepEqual(collisions,[],name+' overlapping marks at 5i '+JSON.stringify(collisions));
+  assert.equal(await page.locator('.flight-ship animateTransform').count(),0);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await control('east').click();
+  assert.equal(await page.locator('.flight-heading animateTransform').count(),1);
+  await page.waitForFunction(()=>{
+   const pose=sel=>document.querySelector(sel).transform.animVal.getItem(0).matrix;
+   return Math.abs(pose('.flight-heading').b-1)<.01&&Math.abs(pose('.flight-ship').e-185)<.05;
+  },null,{timeout:4000});
+  await control('conj').click();
+  await page.waitForFunction(()=>{
+   const pose=sel=>document.querySelector(sel).transform.animVal.getItem(0).matrix;
+   return Math.abs(pose('.flight-heading').a+1)<.01&&Math.abs(pose('.flight-ship').f-270)<.05;
+  },null,{timeout:4000});
+  await page.emulateMedia({reducedMotion:'reduce'});
   assert.equal(errors.length,0,errors.join('\n'));
   if(name.startsWith('Chromium')){
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:20000});
@@ -62,7 +97,108 @@ async function session(browser,name,viewport,url){
   console.log(name+' browser journey OK');
  }finally{await context.close();}
 }
+// Expose the renderer only in this isolated HTTP fixture. Never change real saves.
+async function matrix(browser,name,url,viewports){
+ const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce'});
+ try{
+  const page=await context.newPage();
+  const errors=[];
+  page.on('pageerror',err=>errors.push(String(err)));
+  const source=await fs.readFile(path.join(root,'mission.js'),'utf8');
+  const patched=source.replace('screens.mission=root;',`
+   window.exercise=(q,style,manual=false)=>{
+    notation=style;showScreen('mission');
+    run={type:q.type,level:q.level,questions:[q],index:0,manual,results:{},score:0,streak:0,xp:0,best:0};render();
+   };
+   window.guideFor=t=>{trainingSkill=t;renderHome();};
+   screens.mission=root;`);
+  await page.route('**/*',route=>{
+   const target=route.request().url();
+   if(!target.startsWith(url))return route.abort();
+   return target.endsWith('/mission.js')?route.fulfill({contentType:'text/javascript; charset=utf-8',body:patched}):route.continue();
+  });
+  await page.addInitScript(()=>{
+   localStorage.setItem('astra-reset-4.4','done');
+   localStorage.setItem('astra-player-registry-v1',JSON.stringify({active:'math',players:[{id:'math',name:'Test',avatar:1,track:'expert'}]}));
+  });
+  await page.goto(url);
+  // Drive five real rounds, with all nine operations available by round three.
+  const distances=await page.evaluate(()=>{
+   const make=AstraFlightEngine.make;
+   let current;
+   AstraFlightEngine.make=(...args)=>current=make(...args);
+   try{
+    AstraFlight.open('flight');
+    const result=[];
+    for(let i=0;i<5;i++){
+     const {path,optimal}=current;
+     const caption=document.querySelector('.flight-minimum').textContent;
+     if(!caption.includes(optimal+' coups'))throw Error('Displayed minimum');
+     result.push(optimal);
+     for(const id of path)document.querySelector('[data-command="'+id+'"]').click();
+     if(!document.querySelector('.flight-feedback').textContent.includes('Trajet optimal'))throw Error('Optimal route refused');
+     document.querySelector('#flightNext').click();
+    }
+    if(!document.querySelector('.flight-result-score').textContent.includes('5 / 5'))throw Error('Flight score');
+    return result;
+   }finally{AstraFlightEngine.make=make;}
+  });
+  assert.deepEqual(distances,[2,3,5,6,7]);
+  for(const [orientation,viewport] of viewports){
+   await page.setViewportSize(viewport);
+   const report=await page.evaluate(()=>{
+    let count=0,guides=0;
+    const issues=[];
+    const inspect=(id,selector)=>{
+     const elements=[...document.querySelectorAll(selector)];
+     for(const frame of document.querySelectorAll('#missionScreen.active .math-fit,#homeScreen.active .math-fit')){
+      const outer=frame.getBoundingClientRect(),inner=frame.querySelector('math').getBoundingClientRect();
+      if(inner.width&&(inner.right>outer.right+1||inner.left<outer.left-1||inner.bottom>outer.bottom+1||inner.top<outer.top-1))issues.push([id,'formula outside frame',outer.toJSON(),inner.toJSON()]);
+     }
+     for(const el of elements){
+      if(!el.getBoundingClientRect().width)continue;
+      if(el.scrollWidth>el.clientWidth+3)issues.push([id,el.className,el.scrollWidth-el.clientWidth]);
+      if(/[§^]|undefined|NaN/.test(el.textContent))issues.push([id,'raw expression',el.textContent]);
+     }
+    };
+    goHome();AstraMenu.panel('training');
+    for(const engine of [AstraMath,AstraTrig,AstraAdvanced])for(const t of engine.types){
+     guideFor(t);inspect(t,'.skill-rule,.skill-example p,.skill-level');guides++;
+    }
+    AstraProgress.seeded('layout-v52',()=>{
+     for(const engine of [AstraMath,AstraTrig,AstraAdvanced])for(const t of engine.types)for(let l=1;l<=3;l++){
+      const q=engine.make(t,l);
+      for(const style of ['compact','expanded']){
+       exercise(q,style);
+       inspect(t+l+style,'.mission-question,.mission-question h2,.trig-operand,.mission-options button,.trig-prompt,#missionForm');
+       document.querySelector('#missionSkip').click();
+       inspect(t+l+style,'.feedback-heading strong,.feedback-method li');
+       count++;
+      }
+     }
+    });
+    for(const t of ['real','imag'])for(let i=0;i<8;i++){
+     const q=AstraMath.make(t,3,i);exercise(q,'compact');
+     const inputs=[...document.querySelectorAll('#missionForm input')];
+     const values=q.mode==='pair'?q.answer:q.mode==='build'?[AstraMath.z(...q.answer)]:[q.answer];
+     if(inputs.length!==values.length||document.querySelector('[data-choice]'))throw Error(t+i+' free answer');
+     inputs.forEach((el,j)=>el.value=values[j]);
+     document.querySelector('#missionForm').requestSubmit();
+     if(!document.querySelector('.mission-feedback.success'))throw Error(t+i+' validation');
+    }
+    return {count,guides,issues};
+   });
+   console.log(name,orientation,'math matrix',JSON.stringify(report));
+   assert.equal(report.count,138);assert.equal(report.guides,23);
+   assert.deepEqual(report.issues,[]);
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+}
 (async()=>{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url='http://127.0.0.1:'+server.address().port+'/astra-complex/';
- try{for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){const browser=await engine.launch({headless:true});try{for(const [orientation,viewport] of [['portrait',{width:375,height:667}],['landscape',{width:667,height:375}]])await session(browser,name+' '+orientation,viewport,url);}finally{await browser.close();}}}
+ const edge=process.argv.includes('--edge');
+ const engines=edge?[['Edge',chromium]]:[['Chromium',chromium],['WebKit',webkit]];
+ const viewports=[['desktop',{width:1366,height:768}],['portrait',{width:375,height:667}],['landscape',{width:667,height:375}]];
+ try{for(const [name,engine] of engines){const browser=await engine.launch({headless:true,...(edge?{channel:'msedge'}:{})});try{await matrix(browser,name,url,viewports);for(const [orientation,viewport] of viewports)await session(browser,name+' '+orientation,viewport,url);}finally{await browser.close();}}}
  finally{server.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

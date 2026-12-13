@@ -1,3 +1,11 @@
+## Version 5.2.0
+
+[Audit des 23 compétences et des 69 niveaux](AUDIT.md) · [Jouer à Astra Complex](https://girianshiido.github.io/astra-complex/)
+
+Aurore introduit les coefficients implicites et les questions inverses en réponse libre. Les extractions nécessitant un produit ou un quotient rejoignent la synthèse de Nébula. Les corrections détaillées peuvent être consultées sans passage automatique.
+
+Le pilotage orbital adapte les trajets aux réussites, jusqu’à sept coups minimum. Le vaisseau s’oriente dans le sens du déplacement. Le repère et les formules sont contrôlés sur Edge Windows, Chromium et WebKit.
+
 ## Version 5.1.7
 
 Pictogrammes vectoriels du conjugué, du module et des puissances (dont exponentielle), indépendants des particularités de rendu MathML de Safari. Ajustement des accents et des exposants littéraux du moteur MathML.

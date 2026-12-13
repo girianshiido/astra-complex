@@ -3,14 +3,15 @@ const AstraVisual = (function visualEngine(){
  const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),scale=(a,k)=>a.map(v=>v*k);
  function model(p){
   const d=p.data||{},t=p.type,point=(name,v,color)=>({name,v,color});
+  if(p.mode==="build"||p.mode==="pair")return {kind:"mod",title:"L’abscisse et l’ordonnée donnent les deux coefficients",points:[point("z",[d.a,d.b],"a")]};
   if(["real","imag"].includes(t)&&Number.isFinite(d.a)&&Number.isFinite(d.b))return {kind:t,title:t==="real"?"La partie réelle est l’abscisse du point":"La partie imaginaire est l’ordonnée du point",points:[point("z",[d.a,d.b],"a"),point(t==="real"?d.A:d.B,t==="real"?[d.a,0]:[0,d.b],"r")]};
   if(["mul","quot"].includes(t)&&Number.isFinite(d.c)){
-   const a=[d.a,d.b],b=[d.c,d.d],r=p.answer.map(rat);
+   const a=[d.a,d.b],b=[d.c,d.d],r=(d.result||p.answer).map(rat);
    return {kind:"rotate",title:t==="mul"?"Le produit combine rotation et changement d’échelle":"Le quotient combine rotation inverse et changement d’échelle",delta:Math.atan2(b[1],b[0])*(t==="mul"?1:-1),points:[point("z₁",a,"a"),point("z₂",b,"b"),point("w",r,"r")]};
   }
   if(t==="moivre"&&d.r!==undefined&&d.n){const a=polar(d.r,d.t),r=polar(...p.answer);return {kind:"power",title:"La puissance multiplie l’argument par l’exposant",delta:Math.atan2(Math.sin((d.n-1)*Math.PI*rat(d.t)),Math.cos((d.n-1)*Math.PI*rat(d.t))),points:[point("z",a,"a"),point("w",r,"r")]};}
   if(["conj","mod","arg"].includes(t)&&Number.isFinite(d.a)&&Number.isFinite(d.b)){
-   const a=[d.a,d.b];return {kind:t,title:t==="conj"?"Symétrie par rapport à l’axe réel":t==="mod"?"Le module est la distance à l’origine":"L’argument est un angle orienté",points:[point("z",a,"a"),...(t==="conj"?[point("z̄",[d.a,-d.b],"r")]:[])]};
+   const a=[d.a,d.b];return {kind:t,title:t==="conj"?"Symétrie par rapport à l’axe réel":t==="mod"?"Le module est la distance à l’origine":"L’argument est un angle orienté",points:[point(t==="conj"&&p.level===3&&p.prompt?"z̄":"z",a,"a"),...(t==="conj"?[point(p.level===3&&p.prompt?"z":"z̄",[d.a,-d.b],"r")]:[])]};
   }
   if(["add","sub"].includes(t)&&Number.isFinite(d.c)){let a=[d.a,d.b],b=[d.c,d.d],r=t==="add"?add(a,b):sub(a,b);return {kind:t,title:t==="add"?"Parallélogramme de la somme":"Addition de l’opposé",points:[point("z₁",a,"a"),point("z₂",b,"b"),point("w",r,"r")]};}
   if(["toTrig","toAlg","exp"].includes(t)&&d.r!==undefined){return {kind:"arg",title:"Module, argument et projections",points:[point("z",polar(d.r,d.t),"a")]};}
@@ -20,6 +21,8 @@ const AstraVisual = (function visualEngine(){
   if(t==="nth"&&d.n){const radius=root(p.answer[0]),initial=rat(p.answer[1]);return {kind:"roots",title:"Les solutions sont réparties régulièrement sur un cercle",radius,points:Array.from({length:d.n},(_,j)=>point("z"+j,polar(p.answer[0],initial+2*j/d.n),"r"))};}
   if(t==="square"||t==="quadratic"){if(p.answer?.length!==4)return null;return {kind:"rootPair",title:"Les solutions représentées dans le plan complexe",points:[point("z₁",p.answer.slice(0,2).map(root),"a"),...(p.answer.slice(0,2).join()===p.answer.slice(2).join()?[]:[point("z₂",p.answer.slice(2).map(root),"r")])]};}
   if(t==="triangle"&&d.A&&d.B&&d.C)return {kind:"triangle",title:"Les deux vecteurs issus de A déterminent la nature du triangle en A",points:[point("A",d.A,"a"),point("B",d.B,"b"),point("C",d.C,"r")]};
+  if(t==="affix"&&d.kind==="point")return {kind:"mod",title:"Le point A et ses projections sur les axes",points:[point("A",d.A,"a")]};
+  if(t==="linear"&&d.a!==undefined)return {kind:"rootPair",title:"Le point d’affixe solution",points:[point("z",p.answer.map(root),"r")]};
   if(t==="affix"&&d.A&&d.B)return {kind:d.kind==="mid"?"mid":d.kind==="vector"?"vector":"segment",title:d.kind==="mid"?"Le milieu du segment AB":d.kind==="distance"?"La longueur du segment AB":"Le vecteur allant de A à B",points:[point("A",d.A,"a"),point("B",d.B,"b"),...(d.kind==="mid"?[point("M",scale(add(d.A,d.B),.5),"r")]:[])]};
   return null;
  }
@@ -39,7 +42,7 @@ const AstraVisual = (function visualEngine(){
   if(m.kind==="real"||m.kind==="imag"){svg+=poly([[0,0],[a[0],0],a,[0,a[1]]],"guide")+arrow([0,0],a,"a")+line([0,0],b,"r");}
   if(m.kind==="power"){svg+=C([0,0],Math.hypot(...a)*unit,"circle")+C([0,0],Math.hypot(...b)*unit,"circle")+arrow([0,0],a,"a")+arrow([0,0],b,"r")+arc(Math.atan2(a[1],a[0]),m.delta,30);}
   if(m.kind==="conj"){svg+=line(a,b,"guide")+line([0,0],a,"a")+line([0,0],b,"r");}
-  if(m.kind==="mod"||m.kind==="arg"){svg+=poly([[0,0],[a[0],0],a],"guide")+line([0,0],a,"a");if(m.kind==="arg")svg+=arc(0,Math.atan2(a[1],a[0]),27);}
+  if(m.kind==="mod"||m.kind==="arg"){svg+=poly([[0,0],[a[0],0],a,[0,a[1]]],"guide")+line([0,0],a,"a");if(m.kind==="arg")svg+=arc(0,Math.atan2(a[1],a[0]),27);}
   if(m.kind==="add"||m.kind==="sub"){const bb=m.kind==="sub"?scale(b,-1):b;svg+=poly([a,r,bb],"guide")+line([0,0],a,"a")+line([0,0],b,"b")+line([0,0],r,"r");if(m.kind==="sub")svg+=line([0,0],bb,"guide");}
   if(m.kind==="rotate"){svg+=C([0,0],Math.hypot(...a)*unit,"circle")+C([0,0],Math.hypot(...r)*unit,"circle")+line([0,0],a,"a")+line([0,0],b,"b")+line([0,0],r,"r")+arc(Math.atan2(a[1],a[0]),m.delta,30);}
   if(m.kind==="roots"){svg+=C([0,0],m.radius*unit,"circle")+poly([...m.points.map(p=>p.v),a],"guide");for(const p of m.points)svg+=line([0,0],p.v,p.color);}
@@ -47,8 +50,9 @@ const AstraVisual = (function visualEngine(){
   if(m.kind==="vector")svg+=arrow(a,b,"a");
   if(m.kind==="mid"||m.kind==="segment")svg+=line(a,b,"guide");
   if(m.kind==="rootPair")for(const p of m.points)svg+=line([0,0],p.v,p.color);
-  const placed=[];
-  for(const p of m.points){const [x,y]=P(p.v);let dx=x>268?-13:8,dy=y<22?13:-8;while(placed.some(q=>Math.abs(q[0]-x-dx)<22&&Math.abs(q[1]-y-dy)<12))dy+=13;placed.push([x+dx,y+dy]);svg+=C(p.v,4.4,"point-"+p.color)+'<text x="'+(x+dx)+'" y="'+(y+dy)+'" class="av-label av-text-'+p.color+'">'+p.name+'</text>';}
+  svg+='<text x="12" y="229" class="av-axis-label">Pas : '+String(gridStep).replace(".",",")+'</text>';
+  const placed=[[147,133],[168,17],[293,112]];
+  for(const p of m.points){const [x,y]=P(p.v);let dx=x>268?-13:8,dy=y<22?13:-8;while(placed.some(q=>Math.abs(q[0]-x-dx)<22&&Math.abs(q[1]-y-dy)<12))dy+=13;placed.push([x+dx,y+dy]);svg+=C(p.v,4.4,"point-"+p.color)+'<text x="'+(x+dx)+'" y="'+(y+dy)+'" class="av-label av-text-'+p.color+'">'+String(p.name).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/-/g,"−")+'</text>';}
   return svg+"</svg>";
  }
  function attach(container,p){

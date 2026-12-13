@@ -84,6 +84,12 @@ const state = {
   stats: emptyOperationStats()
 };
 
+function simplifiedLength(n) {
+  if (!n) return "0";
+  let factor=1;
+  for(let k=2;k*k<=n;k++) if(n%(k*k)===0) factor=k;
+  return factor*factor===n?String(factor):(factor===1?"":factor)+"√"+n/(factor*factor);
+}
 const complex = (re, im) => ({ re, im });
 const add = (a, b) => complex(a.re + b.re, a.im + b.im);
 const sub = (a, b) => complex(a.re - b.re, a.im - b.im);
@@ -384,12 +390,12 @@ function renderLab() {
   $("#labAffix").innerHTML = AstraTypography.expression(`z = ${formatComplex(labState.z)}`);
   $("#labCoordinates").innerHTML = AstraTypography.expression(`Re(z) = ${rawNumber(labState.z.re)}`) + AstraTypography.expression(`Im(z) = ${rawNumber(labState.z.im)}`);
   const n = labState.z.re ** 2 + labState.z.im ** 2;
-  const angle = n ? Math.atan2(labState.z.im,labState.z.re) : null;
-  $("#labPolar").innerHTML = AstraTypography.expression(`|z| = ${Number.isInteger(Math.sqrt(n)) ? Math.sqrt(n) : `√${n}`}`) + (angle === null ? "<span>Argument non défini</span>" : AstraTypography.expression(`arg(z) ≈ ${(angle*180/Math.PI).toFixed(1).replace(".",",")}°`));
+  const angle = n ? Math.atan2(labState.z.im||0,labState.z.re) : null;
+  const exact = !labState.z.im || !labState.z.re || Math.abs(labState.z.im) === Math.abs(labState.z.re);
+  $("#labPolar").innerHTML = AstraTypography.expression(`|z| = ${simplifiedLength(n)}`) + (angle === null ? "<span>Argument non défini</span>" : AstraTypography.expression(`arg(z) ${exact?"=":"≈"} ${(angle*180/Math.PI).toFixed(exact?0:1).replace(".",",")}°`));
   $("#labRuleTitle").textContent = meta.title;
-  $("#labRuleText").textContent = showTransformation
-    ? `${meta.rule}  →  ${meta.label} = ${formatComplex(meta.transformed)}`
-    : meta.rule;
+  $("#labRuleText").innerHTML = AstraTypography.expression(meta.rule) +
+    (showTransformation ? "<br>" + AstraTypography.expression(meta.label+" = "+formatComplex(meta.transformed)) : "");
   $("#planeDescription").textContent = `Le point z a pour affixe ${formatComplex(labState.z)}.`;
 }
 

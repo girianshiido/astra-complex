@@ -55,3 +55,48 @@ math.astra-math{overflow:visible;max-width:none;box-sizing:content-box;font-fami
 
 /* Compact mathematical pictograms: fixed geometry across WebKit and Chromium. */
 .skill-glyph:has(.skill-math-icon){width:42px;height:34px;padding:3px 6px;min-width:42px;min-height:34px;box-sizing:border-box}.skill-glyph .skill-math-icon{display:block;width:28px;height:28px;flex:none;overflow:visible;color:inherit}@media(max-width:620px){.skill-glyph:has(.skill-math-icon){width:38px;min-width:38px;height:32px;min-height:32px}.skill-glyph .skill-math-icon{width:26px;height:26px}}
+
+/* Training cards keep balanced rows on a six-skill planet. */
+@media(min-width:621px){
+ .training-world .mission-grid:has(> :nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.skill-tile strong{hyphens:auto}
+.mission-fields input{min-width:0}
+.mission-fields label{grid-template-columns:minmax(0,1fr)}
+.mission-fields label math{color:var(--text);font-size:17px}
+.mission-top>div,.mission-feedback,.feedback-method,.mission-shell,.mission-question{min-width:0}
+.mission-top small,.mission-top strong{overflow-wrap:anywhere}
+.mission-options button,.mission-options button:has(mfrac){overflow:visible}
+.mission-options.roomy{grid-template-columns:minmax(0,1fr)}
+.mission-options.paired{grid-template-columns:repeat(2,minmax(0,1fr))}
+.feedback-heading strong{flex:1 1 100%;max-width:100%}
+.mission-feedback .feedback-heading button{width:auto;min-width:115px}
+.mission-feedback li{line-height:1.75;color:var(--text)}
+.feedback-method summary{font-weight:600;min-height:32px}
+.mission-question .trig-operand{flex:none}
+.mission-question math,.skill-guide math{font-synthesis:none;text-transform:none;letter-spacing:normal}
+.mission-question h2 math,.mission-options button math{math-style:normal}
+.mission-question .trig-prompt{font-size:clamp(14px,2.1vw,17px);color:var(--text)}
+.mission-question .trig-prompt math{white-space:nowrap}
+.mission-question .mission-instruction{line-height:1.4}
+@media(max-width:620px){
+ .mission-feedback{padding:10px}
+ .mission-feedback ol{font-size:14px;padding-left:17px}
+ .mission-question .feedback-heading{flex-wrap:wrap}
+ .mission-question .trig-separator{display:none}
+}
+.mission-question .trig-operand math{flex:none}
+@media(max-width:420px){
+ .mission-question h2.trig-question{margin-inline:-6px;max-width:calc(100% + 12px)}
+ .mission-feedback ol{list-style-position:inside;padding-inline-start:0}
+ .mission-feedback li::marker{font-weight:700;color:var(--blue)}
+}
+.math-fit{display:inline-block;position:relative;vertical-align:middle;overflow:clip;max-width:100%;flex:none}
+.math-fit>span{display:flex;position:absolute;top:4px;left:4px;width:max-content;transform-origin:top left;margin:0;padding:0}
+/* A global reduced-motion rule sets a nonzero transition duration on every
+   element. Geometry measurements must see the final MathML sizes immediately. */
+math.astra-math,math.astra-math *,.math-fit,.math-fit>span{transition-property:none!important}
+@media(max-width:420px){
+ .mission-question:has(.trig-options:not(.trig-compact)) .mission-feedback{padding-inline:6px;margin-inline:-6px}
+ .mission-question .trig-options:not(.trig-compact) button{padding-inline:18px 5px}
+}

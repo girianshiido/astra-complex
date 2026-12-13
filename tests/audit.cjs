@@ -12,12 +12,77 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const q=engine.make(type,l),d=q.data||{},v=q.answer;
   assert(q.options.length===4&&new Set(q.options.map(key)).size===4&&q.options.some(x=>key(x)===key(v)),"options "+type);
   assert(new Set(q.options.map(x=>Y.mixed(T.formatNotation(engine.display(q,x))))).size===4,"rendered choices "+type);
-  if(["real","imag"].includes(type)){assert(close(rat(q.answer),type==="real"?d.a:d.b),"real/imag exact");assert(M.parse(q,[q.answer])===q.answer,"real/imag manual");assert(M.parse(q,["i"])===null,"imaginary part is real");if(type==="imag"&&q.answer!=="0"){const term=M.z("0",q.answer);assert(q.options.includes(term),"imaginary term distractor");assert(term!==q.answer,"distractor not correct");assert(M.parse(q,[term])===null,"imaginary term rejected in numeric parser");}}
+  if(["real","imag"].includes(type)){
+   const number=s=>s.includes("√")?A.rv(T.parseRoot(s)):rat(s);
+   assert(!/[×÷]|\)\s*\//.test(q.question),"no premature complex operations");
+   assert(close(number(d.A),d.a)&&close(number(d.B),d.b));
+   if(Array.isArray(v)){
+    assert.deepEqual(v,[d.A,d.B]);
+    assert.deepEqual(M.parse(q,q.mode==="pair"?v:[M.z(...v)]),v,"inverse input");
+   }else{
+    assert(close(number(v),type==="real"?d.a:d.b),"real/imag exact");
+    assert.equal(M.parse(q,[v]),v,"real/imag manual");
+    assert.equal(M.parse(q,["i"]),null,"imaginary part is real");
+    if(type==="imag"&&v!=="0"){
+     const term=M.z("0",v);
+     assert(q.options.includes(term),"imaginary term distractor");
+     assert.equal(M.parse(q,[term]),null);
+    }
+   }
+  }
   if(engine===A)assert(key(A.parse(q,A.manualValues(q,v)))===key(v),"manual input "+type);
   if(["add","sub","mul","quot"].includes(type)){const {a,b,c,d:e}=d,den=c*c+e*e,expected=type==="add"?[a+c,b+e]:type==="sub"?[a-c,b-e]:type==="mul"?[a*c-b*e,a*e+b*c]:[(a*c+b*e)/den,(b*c-a*e)/den];assert(v.every((x,i)=>close(rat(x),expected[i])),"arithmetic "+type);}
   if(type==="linear"){const [x,y]=v.map(A.rv);assert(close(d.a*x-d.b*y,d.c)&&close(d.b*x+d.a*y,d.d),"linear");}
   if(type==="square"||type==="quadratic"){for(let i=0;i<4;i+=2){const [x,y]=v.slice(i,i+2).map(A.rv);assert(type==="square"?close(x*x-y*y,d.a)&&close(2*x*y,0):close(d.a*(x*x-y*y)+d.b*x+d.c,0)&&close(2*d.a*x*y+d.b*y,0),"roots");}}
   if(type==="trigMul"||type==="trigDiv"){const [a,b]=polar(d.r,d.t),[c,e]=polar(d.r2,d.t2),den=c*c+e*e,expected=type==="trigMul"?[a*c-b*e,a*e+b*c]:[(a*c+b*e)/den,(b*c-a*e)/den];assert(polar(...v).every((x,i)=>close(x,expected[i])),"trig");}
+  if(type==="conj")assert.deepEqual(v,[String(d.a),String(-d.b)]);
+  if(type==="mod"){
+   if(l<3)assert.equal(+v,d.a*d.a+d.b*d.b);
+   else{assert.equal(q.mode,"missingCoordinate");assert.equal(+v,d.b*d.b);assert(d.b>=0);assert(q.question.includes(M.rad(d.a*d.a+d.b*d.b)));}
+  }
+  if(type==="arg"){
+   assert(close(rat(v),Math.atan2(d.b,d.a)/Math.PI));
+   assert(rat(v)>-1&&rat(v)<=1);
+  }
+  if(type==="pow"){
+   const [x,y]=v.map(Number);
+   assert(close(x,Math.cos(Math.PI*d.n/2))&&close(y,Math.sin(Math.PI*d.n/2)));
+  }
+  if(type==="affix"){
+   assert.equal(l===1,d.kind==="point");assert.equal(l===3,d.kind==="distance");
+   const u=d.A.map((a,i)=>d.B[i]-a);
+   const target=d.kind==="point"?d.A:d.kind==="vector"?u:d.kind==="mid"?d.A.map((a,i)=>(a+d.B[i])/2):[Math.hypot(...u)];
+   assert(v.every((x,i)=>close(A.rv(x),target[i])));
+  }
+  if(type==="triangle"){
+   const squared=(a,b)=>a.reduce((s,x,i)=>s+(x-b[i])**2,0);
+   const ab=squared(d.A,d.B),ac=squared(d.A,d.C),bc=squared(d.B,d.C);
+   assert.equal(+v[0],(ab+ac===bc?2:0)+(ab===ac?1:0));
+  }
+  if(["toTrig","toAlg","exp"].includes(type)){
+   const rect=d.v.map(A.rv),coords=polar(d.r,d.t);
+   assert(rect.every((x,i)=>close(x,coords[i])));
+   assert.deepEqual(v,type==="toAlg"||q.mode==="complex"?d.v:[d.r,d.t]);
+  }
+  if(engine===T){
+   const inputs=v.map((s,i)=>i===1&&type!=="toAlg"?s:T.root(s));
+   assert.deepEqual(T.parse(q,inputs),v);
+  }
+  if(type==="unity"){
+   assert(close(rat(v[0])-2*d.j/d.n,2*Math.round((rat(v[0])-2*d.j/d.n)/2)));
+   assert(rat(v[0])>-1&&rat(v[0])<=1);
+  }
+  if(type==="nth"||type==="moivre"){
+   const [radius,theta]=type==="nth"?v:[d.r,d.t],target=type==="nth"?[d.w,d.t]:v;
+   const difference=d.n*rat(theta)-rat(target[1]);
+   assert(close(rat(radius)**d.n,rat(target[0]))&&close(difference,2*Math.round(difference/2)));
+   const principal=type==="nth"?d.n*rat(theta):rat(target[1]);
+   assert(principal>-1&&principal<=1);
+  }
+  for(const s of [q.question,...q.steps,q.prompt||""]){
+   const html=Y.mixed(T.formatNotation(s));
+   assert(!/(?:<mo>[/^]|undefined|NaN|§)/.test(html),type+" : "+s);
+  }
   const model=V.model(q);if(model){const svg=V.draw(model);assert(svg&&!/NaN|Infinity|undefined/.test(svg),"diagram "+type);figures++;}
   count++;
  }});
@@ -41,8 +106,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  storage.delete("astra-reset-4.4");storage.set("astra-player:p2:astra-flight-v1","{}");storage.set("unrelated-game","keep");new Function("document","window","localStorage","location","confirm",p)({querySelector:s=>get(s.slice(1)),getElementById:get,createElement:()=>({})},{},localStorage,{reload(){}},()=>true);assert(storage.get("astra-reset-4.4")==="done"&&!storage.has("astra-player:p2:astra-flight-v1")&&storage.get("unrelated-game")==="keep","one-time scoped reset");
  const patched=m.replace('screens.mission=root;window.AstraCampaign=', 'window.audit={start,answer,finish,run:()=>run,profile:()=>profile};screens.mission=root;window.AstraCampaign='),store=new Map();
  function boot(track="expert"){
-  const nodes=new Map();function elem(s){if(!nodes.has(s))nodes.set(s,{innerHTML:"",textContent:"",hidden:false,style:{},classList:{contains:()=>true,add(){},remove(){}},querySelector:k=>elem(s+" "+k),querySelectorAll:()=>[],addEventListener(){},scrollIntoView(){},focus(){}});return nodes.get(s);}
-  const document={querySelector:elem,addEventListener(){},hidden:false},window={scrollTo(){}};const timers=[];
+  const nodes=new Map();function elem(s){if(!nodes.has(s))nodes.set(s,{innerHTML:"",textContent:"",hidden:false,style:{},classList:{contains:()=>true,add(){},remove(){}},querySelector:k=>elem(s+" "+k),querySelectorAll:()=>[],addEventListener(){},setAttribute(){},append(){},insertBefore(){},scrollIntoView(){},focus(){}});return nodes.get(s);}
+  const document={createElement:elem,querySelector:elem,addEventListener(){},hidden:false},window={scrollTo(){}};const timers=[];
   const AstraPlayers={track:()=>track,current:()=>({name:"Test",avatar:1}),avatarUrl:()=>"avatar",store:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))}};
   new Function("document","window","AstraPlayers","AstraSound","AstraVisual","screens","showScreen","goHome","matchMedia","setInterval","confirm","setTimeout",progress+t+a+y+patched)(document,window,AstraPlayers,{play(){}},{attach(){}},{},()=>{},()=>{},()=>({matches:false}),()=>{},()=>true,(fn,ms)=>{timers.push({fn,ms});});
   return {api:window.audit,elem,timers};
@@ -51,6 +116,28 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  b=boot();b.api.start("campaign",1,0);run=b.api.run();assert(run.index===1&&run.score===1&&key(run.questions)===first&&b.api.profile().xp===xp,"campaign resume");
  while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}
  assert(b.api.profile().campaign.aurora.cleared===1&&!Object.keys(b.api.profile().pendingCampaign.expert).length,"campaign completion");b.elem("#missionContinue").onclick();assert(b.api.run().level===2,"next");
+ for(const t of ["real","imag"]){
+  b.api.profile().stars[t]=2;
+  b.api.start(t,3);run=b.api.run();
+  assert.deepEqual(run.questions.map(q=>q.data.slot).sort(),[0,1,2,3,4,5,6,7]);
+  for(let i=0;i<8;i++){
+   assert(b.elem("#missionScreen").innerHTML.includes('id="missionForm"'));
+   assert(!b.elem("#missionScreen").innerHTML.includes("data-choice="));
+   b.api.answer(run.questions[i].answer,false);b.elem("#missionNext").onclick();
+  }
+ }
+ b.api.profile().campaign.aurora.cleared=3;
+ b.api.profile().campaign.nebula={cleared:2,best:{}};
+ for(const t of P.route("expert")[1].skills)b.api.profile().stars[t]=3;
+ b.api.start("campaign",3,1);run=b.api.run();
+ const synthesis=run.questions.filter(q=>q.mode==="projection");
+ assert.equal(synthesis.length,2);
+ for(const q of synthesis){
+  assert.equal(q.answer,q.data.result[q.data.index]);
+  assert.equal(new Set(q.options).size,4);
+  assert.equal(M.parse(q,[q.answer]),q.answer);
+  assert(V.draw(V.model(q)));
+ }
  b.api.start("survival",1);run=b.api.run();for(let i=0;i<3;i++){b.api.answer(null,true);b.elem("#missionNext").onclick();}assert(run.finished&&run.lives===0&&run.index===2,"survival loss");
  b.api.start("survival",1);run=b.api.run();while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}assert(b.api.profile().arcade.expert.best===30,"survival victory");
  b.api.start("daily",2);run=b.api.run();const qs=key(run.questions);b.api.answer(run.questions[0].answer,false);b=boot();b.api.start("daily",2);run=b.api.run();assert(run.index===1&&key(run.questions)===qs,"daily resume");while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}assert(Object.values(b.api.profile().daily.records).some(r=>r.score===10)&&!b.api.profile().daily.pending,"daily completion");
@@ -60,3 +147,45 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 
 // Orbital engine and portable saves.
 {const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');const source=read('flight.js');const E=new Function(source.slice(0,source.indexOf('const AstraFlight ='))+'return AstraFlightEngine')();for(const track of ['first','terminal','expert'])for(let level=1;level<=3;level++)for(let j=0;j<100;j++){const q=E.make(track,level),ops=E.available(track,level),route=E.shortest(q.start,q.target,ops);assert.equal(route.length,q.optimal);assert.equal(q.fuel,q.optimal+1);let x=q.start;for(const id of route)x=ops.find(o=>o.id===id).fn(x);assert(E.eq(x,q.target));const d=E.dock(track,level);assert(E.eq(E.actions.find(o=>o.id===d.op).fn(d.start),d.target));const a=E.reasoning(level);assert.equal(a.rows.filter(r=>r.false).length,1);assert(a.rows[a.answer].false);}const B=new Function(read('backup.js')+'return AstraBackup')(),payload={format:'astra-complex-player',version:1,player:{name:'Test',track:'first',avatar:2},data:{'astra-global-best':'10'}};assert.deepEqual(B.validate(payload),{player:payload.player,data:payload.data});assert.throws(()=>B.validate({...payload,data:{'unknown':'x'}}));assert.throws(()=>B.validate({...payload,data:{'astra-missions-v3':'{"stars":{"add":99}}'}}));console.log('Orbital engine and backup validation: OK');}
+
+// Navigation headings use the shortest turn, even across the ±180° seam.
+{
+ const source=fs.readFileSync(path.join(__dirname,'..','flight.js'),'utf8');
+ const E=new Function(source.split('const AstraFlight =')[0]+'return AstraFlightEngine')();
+ for(const x of [-4,0,4])for(const y of [-3,0,3])for(const op of E.actions){
+  const from=[x,y],to=op.fn(from);
+  for(const initial of [-180,-20,0,90,170,270]){
+   const h=E.course(from,to,initial);
+   assert(Math.abs(h-initial)<=180.00001);
+   if(E.eq(from,to)){assert.equal(h,initial);continue}
+   const [dx,dy]=[to[0]-x,to[1]-y],length=Math.hypot(dx,dy);
+   assert(Math.abs(Math.sin(h*Math.PI/180)-dx/length)<1e-8);
+   assert(Math.abs(Math.cos(h*Math.PI/180)-dy/length)<1e-8);
+  }
+ }
+}
+
+// Independent reachability in at most d steps, without using the generator's search.
+{
+ const source=fs.readFileSync(path.join(__dirname,'..','flight.js'),'utf8');
+ const E=new Function(source.split('const AstraFlight =')[0]+'return AstraFlightEngine')();
+ for(const track of ['first','terminal','expert'])for(const level of [1,2,3]){
+  for(const [wins,d] of [2,3,5,6,7].entries()){
+   assert.equal(E.minimum(wins),d);
+   for(const random of [()=>0,()=>.5,()=>.999999]){
+    const q=E.make(track,level,random,d);
+    let reachable=new Set([q.start.join()]);
+    for(let step=0;step<d;step++){
+     assert(!reachable.has(q.target.join()));
+     for(const key of [...reachable])for(const op of E.available(track,level)){
+      const w=op.fn(key.split(',').map(Number));
+      if(E.inside(w))reachable.add(w.join());
+     }
+    }
+    assert(reachable.has(q.target.join()));
+    assert.equal(q.path.length,d);
+    assert.equal(q.optimal,d);assert.equal(q.fuel,d+1);
+   }
+  }
+ }
+}
