@@ -256,7 +256,6 @@ const AstraMath = (function mathEngine(){
   $("#menuDaily").querySelector("small").textContent=record?record.score+"/"+record.total+" · terminé":pending?"Reprendre":"10 questions";
   $("#menuReview").querySelector("small").textContent=due.length+" à réviser · "+all.length+" en cours";
   $("#menuProgress").textContent=rank.current.name+" · "+cleared+"/"+total+" missions · "+profile.xp+" XP";
-  $("#headerBest").textContent=String(profile.bestStreak||0);
   $("#menuRank").innerHTML='<img class="rank-insignia" alt="" src="assets/ranks/rank-'+(["Cadet","Pilote","Navigateur","Capitaine","Commandant","Amiral","Maître orbital"].indexOf(rank.current.name))+'.svg" width="44" height="44"><span>'+escape(rank.current.name)+'</span><div class="rank-bar"><i style="width:'+Math.round(rank.progress*100)+'%"></i></div><small>'+(rank.next?rank.next.xp-profile.xp+' XP avant '+escape(rank.next.name):'Grade maximal')+'</small>';
   $("#menuArcade").querySelector("small").textContent="Record : "+arcade.best+" / 30";
   $("#menuAwards").querySelector("small").textContent=gold+" missions parfaites";
@@ -264,7 +263,7 @@ const AstraMath = (function mathEngine(){
    ["Première orbite","Valider une mission",cleared>=1,"✦"],["Explorateur","Conquérir un monde",doneWorlds>=1,"◎"],["Cartographe","Terminer la campagne",cleared===total,"✧"],["Sans faute","Obtenir 100 % à une mission de campagne",gold>=1,"★"],["Constellation","Obtenir 100 % à toutes les missions",gold===total,"✵"],["Endurance","Atteindre 10 bonnes réponses en survie",arcade.best>=10,"◇"],["As des étoiles","Terminer les 30 questions de survie sans erreur",arcade.best>=30,"✷"],["Régularité","Sept défis quotidiens consécutifs",P.streak(profile,day)>=7||distinctions.daily7,"◷"],["Mémoire","Consolider cinq erreurs",mastered>=5,"✓"]
   ];
   if(P.streak(profile,day)>=7&&!distinctions.daily7){distinctions.daily7=true;save();}
-  $("#awardsContent").innerHTML='<div class="award-header"><img class="palmares-insignia" alt="" src="assets/ranks/rank-'+(["Cadet","Pilote","Navigateur","Capitaine","Commandant","Amiral","Maître orbital"].indexOf(rank.current.name))+'.svg" width="90" height="90"><h2>Palmarès</h2><strong>'+escape(rank.current.name)+'</strong><p>'+profile.xp+' XP · '+awards.filter(x=>x[2]).length+'/'+awards.length+' distinctions</p></div><div class="award-grid">'+awards.map(([name,desc,won,icon])=>'<article class="award-card '+(won?"won":"")+'"><span class="award-medal" aria-hidden="true">'+icon+'</span><div><strong>'+escape(name)+'</strong><small>'+escape(desc)+'</small></div><small class="award-state">'+(won?"Acquis":"À débloquer")+'</small></article>').join("")+'</div>';
+  $("#awardsContent").innerHTML='<div class="award-header"><img class="palmares-insignia" alt="" src="assets/ranks/rank-'+(["Cadet","Pilote","Navigateur","Capitaine","Commandant","Amiral","Maître orbital"].indexOf(rank.current.name))+'.svg" width="90" height="90"><h2>Palmarès</h2><strong>'+escape(rank.current.name)+'</strong><p>'+profile.xp+' XP · '+awards.filter(x=>x[2]).length+'/'+awards.length+' distinctions</p><p class="perfect-mission-count"><span aria-hidden="true">★</span> <strong>'+gold+' / '+total+'</strong> missions parfaites (100 %)</p></div><div class="award-grid">'+awards.map(([name,desc,won,icon])=>'<article class="award-card '+(won?"won":"")+'"><span class="award-medal" aria-hidden="true">'+icon+'</span><div><strong>'+escape(name)+'</strong><small>'+escape(desc)+'</small></div><small class="award-state">'+(won?"Acquis":"À débloquer")+'</small></article>').join("")+'</div>';
  
  
  }
@@ -339,7 +338,7 @@ const AstraMath = (function mathEngine(){
   const imaginaryTerm=p.type==="imag"&&!skipped&&!ok&&typeof v==="string"&&v.endsWith("i");
   profile.seen[p.type]=(profile.seen[p.type]||0)+1;
   const result=run.results[p.type]||(run.results[p.type]={seen:0,correct:0});result.seen++;
-  if(ok){run.score++;run.streak++;run.best=Math.max(run.best,run.streak);profile.bestStreak=Math.max(profile.bestStreak||0,run.streak);$("#headerBest").textContent=String(profile.bestStreak);result.correct++;profile.correct[p.type]=(profile.correct[p.type]||0)+1;const xp=10*p.level+Math.min(5,run.streak-1)*2;profile.xp+=xp;run.xp+=xp}
+  if(ok){run.score++;run.streak++;run.best=Math.max(run.best,run.streak);result.correct++;profile.correct[p.type]=(profile.correct[p.type]||0)+1;const xp=10*p.level+Math.min(5,run.streak-1)*2;profile.xp+=xp;run.xp+=xp}
   else {run.streak=0;if(run.type==="survival")run.lives--;}
   if(run.type==="survival"){arcade.best=Math.max(arcade.best,run.score);const status=root.querySelector(".survival-status span");if(status)status.textContent="Bouclier : "+"◆ ".repeat(run.lives)+"◇ ".repeat(3-run.lives);}
   const last=run.index+1===run.questions.length||run.type==="survival"&&run.lives===0;

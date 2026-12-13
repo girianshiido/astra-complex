@@ -769,13 +769,7 @@ function finishGame() {
   $("#resultTitle").textContent = "Résultats";
   $("#resultMessage").textContent = state.score > oldBest ? "Nouveau record !" : "Série terminée.";
   renderOperationBreakdown();
-  updateBestScore();
   showScreen("result");
-}
-
-function updateBestScore() {
-  let best=0;try{const p=JSON.parse(AstraPlayers.store.getItem("astra-missions-v3")||"{}");best=Math.max(0,Number(p.bestStreak)||0);}catch{}
-  $("#headerBest").textContent=String(best);
 }
 
 function goHome() {
@@ -852,7 +846,6 @@ document.addEventListener("keydown", (event) => {
 let savedTheme;try{savedTheme=localStorage.getItem("astra-theme");}catch{}
 const preferredTheme = savedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 setTheme(preferredTheme);
-updateBestScore();
 buildPlaneTicks();
 updateLabBest();
 renderLab();

@@ -1,3 +1,7 @@
+## Version 5.1.6
+
+Suppression du record général de série dans l’en-tête et de son actualisation. Les records de Survie et des épreuves spéciales, les séries de chaque mission, les étoiles, XP, grades et sauvegardes sont conservés. Le palmarès affiche explicitement le nombre de missions de campagne parfaites.
+
 ## Version 5.1.5
 
 Corrections Edge/Chromium : séparation des styles du bilan, record de série de bonnes réponses sauvegardé par joueur, opérateurs Re/Im lisibles, barres de module appariées, suppression des scrollbars internes à MathML, lecture du laboratoire et bouton de révision harmonisés. Les anciens records de série non enregistrés ne sont pas reconstruits.
