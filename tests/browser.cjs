@@ -97,10 +97,82 @@ async function session(browser,name,viewport,url){
   console.log(name+' browser journey OK');
  }finally{await context.close();}
 }
+// Expose the renderer only in this isolated HTTP fixture. Never change real saves.
+async function matrix(browser,name,url,viewports){
+ const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce'});
+ try{
+  const page=await context.newPage();
+  const errors=[];
+  page.on('pageerror',err=>errors.push(String(err)));
+  const source=await fs.readFile(path.join(root,'mission.js'),'utf8');
+  const patched=source.replace('screens.mission=root;',`
+   window.exercise=(q,style,manual=false)=>{
+    notation=style;showScreen('mission');
+    run={type:q.type,level:q.level,questions:[q],index:0,manual,results:{},score:0,streak:0,xp:0,best:0};render();
+   };
+   window.guideFor=t=>{trainingSkill=t;renderHome();};
+   screens.mission=root;`);
+  await page.route('**/*',route=>{
+   const target=route.request().url();
+   if(!target.startsWith(url))return route.abort();
+   return target.endsWith('/mission.js')?route.fulfill({contentType:'text/javascript; charset=utf-8',body:patched}):route.continue();
+  });
+  await page.addInitScript(()=>{
+   localStorage.setItem('astra-reset-4.4','done');
+   localStorage.setItem('astra-player-registry-v1',JSON.stringify({active:'math',players:[{id:'math',name:'Test',avatar:1,track:'expert'}]}));
+  });
+  await page.goto(url);
+  for(const [orientation,viewport] of viewports){
+   await page.setViewportSize(viewport);
+   const report=await page.evaluate(()=>{
+    let count=0,guides=0;
+    const issues=[];
+    const inspect=(id,selector)=>{
+     const elements=[...document.querySelectorAll(selector)];
+     for(const el of elements){
+      if(!el.getBoundingClientRect().width)continue;
+      if(el.scrollWidth>el.clientWidth+3)issues.push([id,el.className,el.scrollWidth-el.clientWidth]);
+      if(/[§^]|undefined|NaN/.test(el.textContent))issues.push([id,'raw expression',el.textContent]);
+     }
+    };
+    goHome();AstraMenu.panel('training');
+    for(const engine of [AstraMath,AstraTrig,AstraAdvanced])for(const t of engine.types){
+     guideFor(t);inspect(t,'.skill-rule,.skill-example p,.skill-level');guides++;
+    }
+    AstraProgress.seeded('layout-v52',()=>{
+     for(const engine of [AstraMath,AstraTrig,AstraAdvanced])for(const t of engine.types)for(let l=1;l<=3;l++){
+      const q=engine.make(t,l);
+      for(const style of ['compact','expanded']){
+       exercise(q,style);
+       inspect(t+l+style,'.mission-question,.mission-question h2,.trig-operand,.mission-options button,.trig-prompt,#missionForm');
+       document.querySelector('#missionSkip').click();
+       inspect(t+l+style,'.feedback-heading strong,.feedback-method li');
+       count++;
+      }
+     }
+    });
+    for(const t of ['real','imag'])for(let i=0;i<8;i++){
+     const q=AstraMath.make(t,3,i);exercise(q,'compact');
+     const inputs=[...document.querySelectorAll('#missionForm input')];
+     const values=q.mode==='pair'?q.answer:q.mode==='build'?[AstraMath.z(...q.answer)]:[q.answer];
+     if(inputs.length!==values.length||document.querySelector('[data-choice]'))throw Error(t+i+' free answer');
+     inputs.forEach((el,j)=>el.value=values[j]);
+     document.querySelector('#missionForm').requestSubmit();
+     if(!document.querySelector('.mission-feedback.success'))throw Error(t+i+' validation');
+    }
+    return {count,guides,issues};
+   });
+   console.log(name,orientation,'math matrix',JSON.stringify(report));
+   assert.equal(report.count,138);assert.equal(report.guides,23);
+   assert.deepEqual(report.issues,[]);
+  }
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+}
 (async()=>{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url='http://127.0.0.1:'+server.address().port+'/astra-complex/';
  const edge=process.argv.includes('--edge');
  const engines=edge?[['Edge',chromium]]:[['Chromium',chromium],['WebKit',webkit]];
  const viewports=[['desktop',{width:1366,height:768}],['portrait',{width:375,height:667}],['landscape',{width:667,height:375}]];
- try{for(const [name,engine] of engines){const browser=await engine.launch({headless:true,...(edge?{channel:'msedge'}:{})});try{for(const [orientation,viewport] of viewports)await session(browser,name+' '+orientation,viewport,url);}finally{await browser.close();}}}
+ try{for(const [name,engine] of engines){const browser=await engine.launch({headless:true,...(edge?{channel:'msedge'}:{})});try{for(const [orientation,viewport] of viewports)await session(browser,name+' '+orientation,viewport,url);await matrix(browser,name,url,viewports);}finally{await browser.close();}}}
  finally{server.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

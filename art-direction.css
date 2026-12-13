@@ -55,3 +55,33 @@ math.astra-math{overflow:visible;max-width:none;box-sizing:content-box;font-fami
 
 /* Compact mathematical pictograms: fixed geometry across WebKit and Chromium. */
 .skill-glyph:has(.skill-math-icon){width:42px;height:34px;padding:3px 6px;min-width:42px;min-height:34px;box-sizing:border-box}.skill-glyph .skill-math-icon{display:block;width:28px;height:28px;flex:none;overflow:visible;color:inherit}@media(max-width:620px){.skill-glyph:has(.skill-math-icon){width:38px;min-width:38px;height:32px;min-height:32px}.skill-glyph .skill-math-icon{width:26px;height:26px}}
+
+/* Training cards keep balanced rows on a six-skill planet. */
+@media(min-width:621px){
+ .training-world .mission-grid:has(> :nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.skill-tile strong{hyphens:auto}
+.mission-fields input{min-width:0}
+.mission-fields label{grid-template-columns:minmax(0,1fr)}
+.mission-fields label math{color:var(--text);font-size:17px}
+.mission-top>div,.mission-feedback,.feedback-method,.mission-shell,.mission-question{min-width:0}
+.mission-top small,.mission-top strong{overflow-wrap:anywhere}
+.mission-options button,.mission-options button:has(mfrac){overflow:visible}
+.mission-options.roomy{grid-template-columns:minmax(0,1fr)}
+.mission-options.paired{grid-template-columns:repeat(2,minmax(0,1fr))}
+.feedback-heading strong{flex:1 1 100%;max-width:100%}
+.mission-feedback .feedback-heading button{width:auto;min-width:115px}
+.mission-feedback li{line-height:1.75;color:var(--text)}
+.feedback-method summary{font-weight:600;min-height:32px}
+.mission-question .trig-operand{flex:none}
+.mission-question math,.skill-guide math{font-synthesis:none;text-transform:none;letter-spacing:normal}
+.mission-question h2 math,.mission-options button math{math-style:normal}
+.mission-question .trig-prompt{font-size:clamp(14px,2.1vw,17px);color:var(--text)}
+.mission-question .trig-prompt math{white-space:nowrap}
+.mission-question .mission-instruction{line-height:1.4}
+@media(max-width:620px){
+ .mission-feedback{padding:10px}
+ .mission-feedback ol{font-size:14px;padding-left:17px}
+ .mission-question .feedback-heading{flex-wrap:wrap}
+ .mission-question .trig-separator{display:none}
+}
