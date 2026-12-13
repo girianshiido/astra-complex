@@ -435,12 +435,26 @@ async function matrix(browser,name,url,viewports){
      }
      inspect(t,'.skill-rule,.skill-example p,.skill-level');guides++;
     }
+    // Measure the actual gap between the last letter and the formula,
+    // even if the source text already contains a trailing space.
+    const conjugate=AstraMath.make('conj',1);
+    conjugate.question='Conjugué de 2 − 3i';
+    exercise(conjugate,'compact');
+    const heading=document.querySelector('.mission-question h2');
+    const formula=heading.querySelector('math'),prefix=heading.firstChild;
+    const range=document.createRange();
+    range.setStart(prefix,0);range.setEnd(prefix,prefix.textContent.trimEnd().length);
+    const textBox=range.getBoundingClientRect(),mathBox=formula.getBoundingClientRect();
+    const gap=(mathBox.left-textBox.right)/parseFloat(getComputedStyle(heading).fontSize);
+    if(prefix.textContent.trimEnd()!=='Conjugué de'||formula.textContent!=='2−3i'||
+       textBox.bottom<=mathBox.top||mathBox.bottom<=textBox.top||gap<.22||gap>.45)
+     issues.push(['conj','text and formula spacing',gap]);
     AstraProgress.seeded('layout-v52',()=>{
      for(const engine of [AstraMath,AstraTrig,AstraAdvanced])for(const t of engine.types)for(let l=1;l<=3;l++){
       const q=engine.make(t,l);
       for(const style of ['compact','expanded']){
        exercise(q,style);
-       inlineAudit(t+l+style,'.trig-prompt,.mission-instruction');
+       inlineAudit(t+l+style,'.mission-question h2:not(.trig-question),.trig-prompt,.mission-instruction');
        inspect(t+l+style,'.mission-question,.mission-question h2,.trig-operand,.mission-options button,.trig-prompt,#missionForm');
        document.querySelector('#missionSkip').click();
        inlineAudit(t+l+style,'.feedback-heading strong,.feedback-method li');
@@ -467,7 +481,7 @@ async function matrix(browser,name,url,viewports){
      document.querySelector('#missionForm').requestSubmit();
      if(!document.querySelector('.mission-feedback.success'))throw Error(t+i+' validation');
     }
-    return {count,guides,issues,baselines,maxOffset};
+    return {count,guides,issues,baselines,maxOffset,conjugateGapEm:gap};
    });
    console.log(name,orientation,'math matrix',JSON.stringify(report));
    assert(report.baselines>200);assert.equal(report.count,138);assert.equal(report.guides,23);

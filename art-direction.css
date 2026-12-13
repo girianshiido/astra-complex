@@ -103,7 +103,10 @@ math.astra-math,math.astra-math *,.math-fit,.math-fit>span{transition-property:n
 
 .mission-question h2:not(.trig-question),.mission-question .trig-operand,
 .mission-feedback li{overflow:visible}
-.mission-question h2:not(.trig-question){display:flex;align-items:center;justify-content:center}
+/* A flex row discards spaces at the edges of anonymous text items.
+   Keep the prose and MathML on a shared baseline in a normal line box. */
+.mission-question h2:not(.trig-question){display:block;text-align:center;word-spacing:.1em}
+.mission-question h2:not(.trig-question) math{word-spacing:normal}
 
 /* Only the page scrolls. Leave room for exponent ink without native scroll indicators. */
 .mission-question :is(.trig-operand,.mission-options button,math.astra-math),

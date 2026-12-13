@@ -1,3 +1,7 @@
+## Version 5.4.2
+
+Les titres qui mêlent texte et formule conservent leur espacement et une ligne de base commune. Le test de « Conjugué de 2 − 3i » mesure la distance entre la fin du mot « de » et le début du nombre.
+
 ## Version 5.4.1
 
 Le bouton « Reprendre la mission » affiche désormais « Aurore · niveau 1 » avec une espace insécable renforcée entre le mot et le numéro. Cette séparation s’applique aussi aux autres libellés de niveau.
