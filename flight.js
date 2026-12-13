@@ -113,12 +113,21 @@ const AstraFlight = (function flightUI(E){
   svg+='<text x="306" y="136" class="flight-legend">Re</text><text x="185" y="1" class="flight-legend">Im</text>';
   if(mode==="flight"||done){const [x,y]=puzzle.target;svg+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="15" fill="url(#flightGlow)"/><circle cx="'+X(x)+'" cy="'+Y(y)+'" r="9" class="flight-target"/><path d="M'+(X(x)-12)+' '+Y(y)+'h24 M'+X(x)+' '+(Y(y)-12)+'v24" class="flight-target"/>';}
   if(history.length>1)svg+='<polyline class="flight-trail" points="'+history.map(([x,y])=>X(x)+","+Y(y)).join(" ")+'"/>';
+  // The given affix stays fixed when the student tries different destinations.
+  if(mode==="dock"&&chosen){
+   if(!E.eq(pos,chosen)){
+    svg+='<line class="flight-trail" x1="'+X(pos[0])+'" y1="'+Y(pos[1])+'" x2="'+X(chosen[0])+'" y2="'+Y(chosen[1])+'"/>';
+    svg+='<circle class="flight-start" cx="'+X(pos[0])+'" cy="'+Y(pos[1])+'" r="4"/>';
+   }
+   if(!done||!E.eq(chosen,puzzle.target))svg+='<circle cx="'+X(chosen[0])+'" cy="'+Y(chosen[1])+'" r="13" class="flight-chosen"/>';
+  }
   if(pos){
-   const dest=X(pos[0])+" "+Y(pos[1]);
+   const [x,y]=mode==="dock"&&chosen?chosen:pos;
+   const dest=X(x)+" "+Y(y);
    const anim=transition&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
    const turn=anim?Math.abs(heading-transition.heading):0;
    const delay=turn>0.1?Math.round(65+turn*.75):0;
-   const slide=anim?Math.round(145+Math.min(150,Math.hypot(X(pos[0])-transition.x,Y(pos[1])-transition.y))):0;
+   const slide=anim?Math.round(145+Math.min(mode==="dock"?330:150,Math.hypot(X(x)-transition.x,Y(y)-transition.y))):0;
    // Separate translation and rotation to keep the pivot on the ship, not the origin.
    svg+='<g class="flight-ship" transform="translate('+dest+')">';
    if(anim){
@@ -132,26 +141,50 @@ const AstraFlight = (function flightUI(E){
    svg+='<image href="assets/ship.svg" x="-14" y="-14" width="28" height="28"/></g></g>';
   }
   if(mode==="dock"&&!done){for(let x=-5;x<=5;x++)for(let y=-5;y<=5;y++)svg+='<circle data-cell="'+x+','+y+'" cx="'+X(x)+'" cy="'+Y(y)+'" r="11.5" class="flight-hit" tabindex="-1"/>';}
-  if(chosen)svg+='<circle cx="'+X(chosen[0])+'" cy="'+Y(chosen[1])+'" r="7" class="flight-chosen"/>';
   transition=null;return svg+"</svg>";
  }
  function result(ok,txt){done=true;feedback=txt;if(ok)score++;AstraSound.play(ok?"good":"bad");render();}
- function move(id){if(done||finished||!fuel)return;const op=ops().find(x=>x.id===id);if(!op)return;const next=op.fn(pos);if(!E.inside(next)){feedback="Cette commande sort du plan ou ne donne pas un point du réseau.";render();return;}if(E.eq(next,pos)){feedback="Cette commande ne déplace pas le vaisseau.";render();return;}// On a fast second input, continue from the visible pose.
+ function aimAt(next){
+  // On a fast second input, continue from the visible pose.
   const pose=cls=>root.querySelector(cls)?.transform?.animVal?.getItem(0)?.matrix;
   const movePose=pose(".flight-ship"),rotation=pose(".flight-heading");
   transition={x:movePose?.e??X(pos[0]),y:movePose?.f??Y(pos[1]),heading:rotation?Math.atan2(rotation.b,rotation.a)*180/Math.PI:heading};
+  if(Math.hypot(transition.x-X(next[0]),transition.y-Y(next[1]))<.01){transition=null;return;}
   heading=E.course([transition.x,-transition.y],[X(next[0]),-Y(next[1])],transition.heading);
+ }
+ function previewDock(next){
+  if(done||chosen&&E.eq(chosen,next))return;
+  aimAt(next);
+  chosen=next;
+  $("#dockX").value=String(next[0]);
+  $("#dockY").value=String(next[1]);
+  root.querySelector(".flight-board").innerHTML=diagram();
+ }
+ function move(id){if(done||finished||!fuel)return;const op=ops().find(x=>x.id===id);if(!op)return;const next=op.fn(pos);if(!E.inside(next)){feedback="Cette commande sort du plan ou ne donne pas un point du réseau.";render();return;}if(E.eq(next,pos)){feedback="Cette commande ne déplace pas le vaisseau.";render();return;}
+  aimAt(next);
   pos=next;history.push(pos);fuel--;if(E.eq(pos,puzzle.target))result(true,"Balise atteinte ! "+(history.length-1===puzzle.optimal?"Trajet optimal en "+puzzle.optimal+" coups.":"Trajet en "+(history.length-1)+" coups pour un minimum de "+puzzle.optimal+"."));else if(!fuel)result(false,"Carburant épuisé.");else{feedback="";AstraSound.play("step");render();}}
  function finish(){if(finished)return;finished=true;const rec=record();rec[mode]=Math.max(rec[mode]||0,score);rec.worlds=rec.worlds||{};let bonus=0;if(world&&score>=4&&!rec.worlds[world]){rec.worlds[world]=true;bonus=60;}store.setItem(k,JSON.stringify(stats));if(bonus)window.AstraCampaign?.awardFlight(bonus);AstraSound.play("complete");render();}
  function render(){
   const title=mode==="flight"?"Pilotage orbital":mode==="dock"?"Amarrage":"Égalité intruse";
   if(finished){root.innerHTML='<div class="flight-shell flight-result"><button class="back-button" id="flightBack">← Menu</button><h1>'+title+'</h1><div class="flight-result-score">'+score+' / '+total+'</div><p>'+(world?(score>=4?"Épreuve spéciale validée.":"Il faut quatre réussites pour valider l’épreuve."):"Record : "+record()[mode]+" / "+total)+'</p><button class="primary-button compact" id="flightAgain">Rejouer</button></div>';$("#flightBack").onclick=()=>{goHome();if(world)window.AstraMenu.panel("campaign");};$("#flightAgain").onclick=()=>open(mode,world,level);return;}
   const op=mode==="dock"?E.actions.find(o=>o.id===puzzle.op):null;
-  root.innerHTML='<div class="flight-shell"><div class="flight-top"><button class="back-button" id="flightBack">← Menu</button><strong>'+title+'</strong><span>'+round+'/'+total+' · '+score+' ✓</span></div><div class="flight-layout">'+(mode==="reason"?'<div class="flight-reason"><h2>Quelle égalité est fausse ?</h2>'+puzzle.rows.map((r,i)=>'<button type="button" class="flight-equality '+(done?(r.false?"wrong-equality":chosen===i?"picked-equality":""):"")+'" data-equality="'+i+'" '+(done?"disabled":"")+'><span>'+String(i+1)+'</span>'+ (AstraTypography.mixed(r.left))+' = '+math(r.right)+'</button>').join("")+'</div>':'<div class="flight-board">'+diagram()+'</div><div class="flight-control"><div class="flight-readout"><span>Position '+math("z = "+E.fmt(pos))+'</span>'+(mode==="flight"?'<span>Balise '+math(E.fmt(puzzle.target))+'</span><span class="flight-minimum">Minimum au départ · '+puzzle.optimal+' coups</span><span class="flight-fuel">Carburant : '+fuel+' / '+puzzle.fuel+'<span class="fuel-gauge" aria-hidden="true">'+Array.from({length:puzzle.fuel},(_,i)=>'<i class="'+(i<fuel?"charged":"")+'"></i>').join("")+'</span></span>':'<span>Commande : '+command(op)+'</span>')+'</div><p>'+(mode==="flight"?"Atteignez la balise en économisant le carburant.":"Touchez le point d’arrivée, puis validez.")+'</p>'+(mode==="flight"?'<div class="flight-commands">'+ops().map(o=>'<button type="button" data-command="'+o.id+'" '+(done?"disabled":"")+'>'+command(o)+'</button>').join("")+'</div>':'<div class="dock-inputs"><label>Re <select id="dockX" '+(done?"disabled":"")+'>'+Array.from({length:11},(_,i)=>'<option '+((chosen?.[0]??0)===i-5?"selected":"")+'>'+ (i-5)+'</option>').join("")+'</select></label><label>Im <select id="dockY" '+(done?"disabled":"")+'>'+Array.from({length:11},(_,i)=>'<option '+((chosen?.[1]??0)===i-5?"selected":"")+'>'+ (i-5)+'</option>').join("")+'</select></label><button id="dockValidate" class="primary-button compact" '+(done?"disabled":"")+'>Valider</button></div>')+'</div>')+'</div><div class="flight-feedback" role="status">'+feedbackMarkup()+(done?'<button id="flightNext" class="primary-button compact">'+(round===total?"Bilan":"Suivant")+" →</button>":"")+'</div></div>';
+  root.innerHTML='<div class="flight-shell"><div class="flight-top"><button class="back-button" id="flightBack">← Menu</button><strong>'+title+'</strong><span>'+round+'/'+total+' · '+score+' ✓</span></div><div class="flight-layout">'+(mode==="reason"?'<div class="flight-reason"><h2>Quelle égalité est fausse ?</h2>'+puzzle.rows.map((r,i)=>'<button type="button" class="flight-equality '+(done?(r.false?"wrong-equality":chosen===i?"picked-equality":""):"")+'" data-equality="'+i+'" '+(done?"disabled":"")+'><span>'+String(i+1)+'</span>'+ (AstraTypography.mixed(r.left))+' = '+math(r.right)+'</button>').join("")+'</div>':'<div class="flight-board">'+diagram()+'</div><div class="flight-control"><div class="flight-readout"><span>'+(mode==="dock"?"Départ ":"Position ")+math("z = "+E.fmt(pos))+'</span>'+(mode==="flight"?'<span>Balise '+math(E.fmt(puzzle.target))+'</span><span class="flight-minimum">Minimum au départ · '+puzzle.optimal+' coups</span><span class="flight-fuel">Carburant : '+fuel+' / '+puzzle.fuel+'<span class="fuel-gauge" aria-hidden="true">'+Array.from({length:puzzle.fuel},(_,i)=>'<i class="'+(i<fuel?"charged":"")+'"></i>').join("")+'</span></span>':'<span>Commande : '+command(op)+'</span>')+'</div><p>'+(mode==="flight"?"Atteignez la balise en économisant le carburant.":"Touchez le point d’arrivée, puis validez.")+'</p>'+(mode==="flight"?'<div class="flight-commands">'+ops().map(o=>'<button type="button" data-command="'+o.id+'" '+(done?"disabled":"")+'>'+command(o)+'</button>').join("")+'</div>':'<div class="dock-inputs"><label>Re <select id="dockX" '+(done?"disabled":"")+'>'+Array.from({length:11},(_,i)=>'<option '+((chosen?.[0]??0)===i-5?"selected":"")+'>'+ (i-5)+'</option>').join("")+'</select></label><label>Im <select id="dockY" '+(done?"disabled":"")+'>'+Array.from({length:11},(_,i)=>'<option '+((chosen?.[1]??0)===i-5?"selected":"")+'>'+ (i-5)+'</option>').join("")+'</select></label><button id="dockValidate" class="primary-button compact" '+(done?"disabled":"")+'>Valider</button></div>')+'</div>')+'</div><div class="flight-feedback" role="status">'+feedbackMarkup()+(done?'<button id="flightNext" class="primary-button compact">'+(round===total?"Bilan":"Suivant")+" →</button>":"")+'</div></div>';
   $("#flightBack").onclick=()=>{if(!done&&round>1&&!confirm("Quitter cette épreuve ?"))return;goHome();if(world)window.AstraMenu.panel("campaign");};
   root.querySelectorAll("[data-command]").forEach(b=>b.onclick=()=>move(b.dataset.command));
   root.querySelectorAll("[data-equality]").forEach(b=>b.onclick=()=>{if(done)return;chosen=Number(b.dataset.equality);result(chosen===puzzle.answer,(chosen===puzzle.answer?"Bien vu ! ":"L’égalité "+(puzzle.answer+1)+" est fausse. ")+puzzle.rows[puzzle.answer].why);});
-  if(mode==="dock"&&!done){root.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>{chosen=b.dataset.cell.split(",").map(Number);render();});for(const id of ["dockX","dockY"])$("#"+id).onchange=()=>{chosen=[Number($("#dockX").value),Number($("#dockY").value)];render();};$("#dockValidate").onclick=()=>{chosen=chosen||[0,0];result(E.eq(chosen,puzzle.target),"Point attendu : §"+E.fmt(puzzle.target)+"§.");};}
+  if(mode==="dock"&&!done){
+   root.querySelector(".flight-board").onclick=event=>{
+    const cell=event.target.closest("[data-cell]");
+    if(cell)previewDock(cell.dataset.cell.split(",").map(Number));
+   };
+   const coordinates=()=>[Number($("#dockX").value),Number($("#dockY").value)];
+   for(const id of ["dockX","dockY"])$("#"+id).onchange=()=>previewDock(coordinates());
+   $("#dockValidate").onclick=()=>{
+    chosen=chosen||coordinates();
+    aimAt(chosen);
+    result(E.eq(chosen,puzzle.target),"Point attendu : §"+E.fmt(puzzle.target)+"§.");
+   };
+  }
   if(done)$("#flightNext").onclick=()=>round===total?finish():fresh();
  }
  return {open,worldDone:id=>!!record().worlds?.[id],record};

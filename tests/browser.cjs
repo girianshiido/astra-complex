@@ -76,6 +76,37 @@ async function session(browser,name,viewport,url){
    try{AstraFlight.open('dock');}finally{E.dock=dock;}
   });
   await checkConjugate(page,'.flight-readout');
+  const readout=await page.locator('.flight-readout').textContent();
+  const cell=(x,y)=>page.locator('[data-cell="'+x+','+y+'"]');
+  await cell(-2,1).click();
+  assert.equal(await page.locator('.flight-ship animateTransform').count(),0);
+  assert.equal(await page.locator('.flight-ship').getAttribute('transform'),'translate(110 120)');
+  assert.equal(await page.locator('#dockX').inputValue(),'-2');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await cell(2,-1).click();
+  assert.equal(await page.locator('.flight-heading animateTransform').count(),1);
+  assert.equal(await page.locator('.flight-ship > animateTransform').count(),1);
+  await page.waitForFunction(()=>{
+   const ship=document.querySelector('.flight-ship').transform.animVal.getItem(0).matrix;
+   const nose=document.querySelector('.flight-heading').transform.animVal.getItem(0).matrix;
+   return Math.abs(ship.e-210)<.05&&Math.abs(ship.f-170)<.05&&Math.abs(nose.b-2/Math.sqrt(5))<.01&&nose.a<0;
+  },null,{timeout:4000});
+  assert.equal(await page.locator('.flight-target').count(),0);
+  // Redirect twice without waiting for either landing.
+  await page.evaluate(()=>{
+   for(const dest of ['-5,5','4,0'])document.querySelector('[data-cell="'+dest+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  });
+  assert.equal(await page.locator('#dockY').inputValue(),'0');
+  await page.locator('#dockX').selectOption('2');
+  await page.locator('#dockY').selectOption('-1');
+  assert.equal(await page.locator('.flight-readout').textContent(),readout);
+  assert.equal(await page.locator('.flight-start').getAttribute('cy'),'120');
+  assert.equal(await page.locator('.flight-target').count(),0);
+  await page.locator('#dockValidate').click();
+  await visible(page,'circle.flight-target');
+  assert.equal(await page.locator('.flight-ship').getAttribute('transform'),'translate(210 170)');
+  assert.match(await page.locator('.flight-top').textContent(),/1 ✓/);
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.evaluate(()=>{
    const E=AstraFlightEngine,make=E.make;
    E.make=()=>({start:[2,1],target:[2,-1],fuel:2,optimal:1,ops:['east','conj'],path:['conj']});

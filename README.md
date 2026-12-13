@@ -1,3 +1,7 @@
+## Version 5.2.2
+
+Dans Amarrage, le vaisseau s’oriente et vole jusqu’au point choisi sur le repère ou avec les sélecteurs de coordonnées. Le point de départ reste indiqué et la solution n’apparaît qu’après validation.
+
 ## Version 5.2.1
 
 Le pilotage orbital, le trajet proposé en correction et l’amarrage utilisent désormais un même symbole vectoriel pour le conjugué de z. La barre reste centrée sur la lettre, y compris dans Safari.
