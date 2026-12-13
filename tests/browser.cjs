@@ -20,7 +20,7 @@ async function layout(page,label){
  console.log(label,metrics);
 }
 async function checkConjugate(page,container){
- const glyph=page.locator(container+' .flight-conjugate');
+ const glyph=page.locator(container+' .astra-conjugate');
  assert.equal(await glyph.count(),1,container);
  assert.equal(await glyph.getAttribute('aria-label'),'Conjugué de z');
  const geometry=await glyph.evaluate(svg=>{
@@ -255,7 +255,16 @@ async function matrix(browser,name,url,viewports){
     };
     goHome();AstraMenu.panel('training');
     for(const engine of [AstraMath,AstraTrig,AstraAdvanced])for(const t of engine.types){
-     guideFor(t);inspect(t,'.skill-rule,.skill-example p,.skill-level');guides++;
+     guideFor(t);
+     if(t==='conj'){
+      const glyphs=document.querySelectorAll('.skill-guide math .astra-conjugate');
+      if(glyphs.length!==2)issues.push(['conj','missing glyphs',glyphs.length]);
+      for(const svg of glyphs){
+       const bar=svg.querySelector('rect').getBoundingClientRect(),z=svg.querySelector('path').getBoundingClientRect();
+       if(bar.width<5||bar.height<=0||bar.bottom>=z.top||Math.abs(bar.left+bar.right-z.left-z.right)>1)issues.push(['conj','bad overline']);
+      }
+     }
+     inspect(t,'.skill-rule,.skill-example p,.skill-level');guides++;
     }
     AstraProgress.seeded('layout-v52',()=>{
      for(const engine of [AstraMath,AstraTrig,AstraAdvanced])for(const t of engine.types)for(let l=1;l<=3;l++){

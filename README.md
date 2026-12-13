@@ -1,3 +1,7 @@
+## Version 5.2.6
+
+La règle et l’exemple de la fiche Conjugué utilisent le même symbole vectoriel que le pilotage orbital. Les énoncés et les corrections en bénéficient également.
+
 ## Version 5.2.5
 
 Le corrigé du second degré recalcule le discriminant à partir des trois coefficients enregistrés lors de la reprise.

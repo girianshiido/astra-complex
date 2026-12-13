@@ -127,7 +127,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  }
  const review=P.init({errors:[]},0),q=M.make("mod",1);P.review(review,q,false,0);assert(P.pendingReviews(review,599999).length===0,"review not due");let entry=review.reviews[q.id];for(let i=0;i<=5;i++)P.review(review,q,true,entry.due);assert(entry.mastered,"review mastery");
  assert(Y.expression("i^n").includes("<msup>"),"symbolic exponent");
- assert(Y.expression("z̄").includes("&#x0305;"),"conjugate accent");
+ for(const formula of ["z̄","z̄ = a − bi","z̄ = 3 − 2i","Donc z̄ = 3 − 2i."]){
+  const html=Y.mixed(formula);
+  assert(html.includes(Y.conjugate)&&!html.includes("<mover"),"stable conjugate "+formula);
+ }
  const vectors=[["Déterminez l’affixe du vecteur AB.",1],["Les affixes des vecteurs AB et AC sont §1+i§ et §2−i§.",2],["L’affixe du vecteur AB vaut §z_(B) − z_(A)§.",1],["Calculez la distance AB.",0],["Déterminez l’affixe du milieu du segment AB.",0],["Les carrés des longueurs sont §AB² = 5§ et §AC² = 2§.",0]];
  for(const [s,n] of vectors){const out=Y.mixed(s);assert((out.match(/<mover/g)||[]).length===n,"vector typography");assert((out.match(/class="astra-math astra-vector"/g)||[]).length===n,"inline vector class");}
  for(const kind of ["vector","distance"])assert(V.draw(V.model({type:"affix",data:{A:[1,2],B:[3,-1],kind}})).includes("av-arrow")===(kind==="vector"),"vector drawing");

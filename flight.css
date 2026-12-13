@@ -4,8 +4,8 @@
 .flight-legend,.flight-tick{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;text-anchor:middle;paint-order:stroke;stroke:#0b1830;stroke-width:1.9;stroke-linejoin:round;pointer-events:none}
 .flight-legend{fill:#e2f1ff;font-size:10px;font-weight:650}
 .flight-tick.flight-y{text-anchor:end}
-.flight-conjugate{display:inline-block;width:.72em;height:.84em;vertical-align:-.09em}
-.flight-commands button math,.flight-commands .flight-conjugate{font-size:1.22em}
+.astra-conjugate{display:inline-block;width:.72em;height:.84em;vertical-align:-.09em}
+.flight-commands button math,.flight-commands .astra-conjugate{font-size:1.22em}
 .flight-commands button:has(mfrac){padding-block:3px}
 .flight-grid .flight-heading{pointer-events:none}
 .flight-overline{display:inline-flex;position:relative;flex:none}

@@ -84,11 +84,7 @@ const AstraFlight = (function flightUI(E){
  const record=()=>stats[track]||(stats[track]={flight:0,dock:0,reason:0,worlds:{}});
  let mode="flight",world=null,level=1,round=0,score=0,puzzle=null,pos=null,fuel=0,history=[],done=false,chosen=null,feedback="",finished=false,transition=null,heading=0;
  const math=s=>AstraTypography.expression(s);
- // Keep the bar and italic z in one coordinate system, independent of WebKit's MathML accent placement.
- const conjugate='<svg class="flight-conjugate" viewBox="0 0 24 28" role="img" aria-label="Conjugué de z" focusable="false" fill="currentColor">'+
-  '<rect x="2.5" y="3" width="19" height="1.7"/>'+
-  '<path d="M6 9H21L20.7 10.4 6.7 23.3H13.6Q17 23.3 18.6 19H20L18.3 25H3L3.3 23.6 17.3 10.7H11Q7.8 10.7 6.1 14.5H4.6Z"/></svg>';
- const command=op=>op.id==="conj"?conjugate:math(op.label);
+ const command=op=>op.id==="conj"?AstraTypography.conjugate:math(op.label);
  function equalityLeft(row){
   const value=math(row.left);
   if(!row.conjugated)return value;

@@ -1,6 +1,10 @@
 const AstraTypography = (function typography(){
  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
  const tag=(n,s)=>"<"+n+">"+s+"</"+n+">", row=s=>tag("mrow",s), num=s=>tag("mn",esc(s)),op=s=>tag("mo",esc(s)),id=s=>tag("mi",esc(s)),frac=(a,b)=>tag("mfrac",row(a)+row(b));
+ // Keep the bar and italic z in one coordinate system, independent of WebKit's MathML accent placement.
+ const conjugate='<svg class="astra-conjugate" viewBox="0 0 24 28" role="img" aria-label="Conjugué de z" focusable="false" fill="currentColor">'+
+  '<rect x="2.5" y="3" width="19" height="1.7"/>'+
+  '<path d="M6 9H21L20.7 10.4 6.7 23.3H13.6Q17 23.3 18.6 19H20L18.3 25H3L3.3 23.6 17.3 10.7H11Q7.8 10.7 6.1 14.5H4.6Z"/></svg>';
  function nodes(input){
   let s=String(input).trim(),out=[],m;
   function balanced(str,start){let depth=0;for(let j=start;j<str.length;j++){if(str[j]==="(")depth++;else if(str[j]===")"&&--depth===0)return j;}return -1;}
@@ -55,6 +59,8 @@ const AstraTypography = (function typography(){
     if(prev===op(")")||prev===op("]")){let group=[prev],depth=1;const close=prev,open=prev===op(")")?op("("):op("[");while(out.length&&depth){const t=out.pop();group.unshift(t);if(t===close)depth++;else if(t===open)depth--;}prev=row(group.join(""));}
     out.push(tag("msup",prev+row(nodes(exp))));s=s.slice(m[0].length);continue;
    }
+   // mtext is an HTML integration point, so the SVG keeps its own coordinate system.
+   if(s.startsWith("z̄")){out.push(tag("mtext",conjugate));s=s.slice(2);continue;}
    if((m=s.match(/^[a-zA-Z]̄/))){out.push('<mover accent="true">'+id(m[0][0])+'<mo stretchy="true" accent="true">&#x0305;</mo>'+"</mover>");s=s.slice(m[0].length);continue;}
    if((m=s.match(/^\d+(?:[.,]\d+)?/))){out.push(num(m[0]));s=s.slice(m[0].length);continue;}
    if((m=s.match(/^(?:arg|Re|Im|cos|sin|tan)(?=\(|$)/))){out.push('<mi mathvariant="normal">'+m[0]+"</mi>");s=s.slice(m[0].length);continue;}
@@ -77,5 +83,5 @@ const AstraTypography = (function typography(){
   if(/^[0-9abizπ√|(\[+\-−]/u.test(s)&&!/[^0-9abizπ√|()[\]+\-−×÷=≈;:.,\s²³⁴^/̄°]/u.test(s.replace(/arg|Re|Im/g,"")))return s.endsWith(".")?expression(s.slice(0,-1))+".":expression(s);
   return prose(s);
  }
- return {expression,mixed,nodes,frac,wrap};
+ return {expression,mixed,nodes,frac,wrap,conjugate};
 })();
