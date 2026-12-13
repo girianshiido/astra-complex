@@ -152,8 +152,8 @@ async function matrix(browser,name,url,viewports){
     const inspect=(id,selector)=>{
      const elements=[...document.querySelectorAll(selector)];
      for(const frame of document.querySelectorAll('#missionScreen.active .math-fit,#homeScreen.active .math-fit')){
-      const outer=frame.getBoundingClientRect(),inner=frame.firstElementChild.getBoundingClientRect();
-      if(inner.width&&(inner.right>outer.right+1||inner.left<outer.left-1||inner.bottom>outer.bottom+1||inner.top<outer.top-1))issues.push([id,'formula outside frame']);
+      const outer=frame.getBoundingClientRect(),inner=frame.querySelector('math').getBoundingClientRect();
+      if(inner.width&&(inner.right>outer.right+1||inner.left<outer.left-1||inner.bottom>outer.bottom+1||inner.top<outer.top-1))issues.push([id,'formula outside frame',outer.toJSON(),inner.toJSON()]);
      }
      for(const el of elements){
       if(!el.getBoundingClientRect().width)continue;

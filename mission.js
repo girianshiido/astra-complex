@@ -373,8 +373,7 @@ const AstraMath = (function mathEngine(){
  function fitMath(container){
   if(!container?.querySelectorAll||!container.clientWidth)return;
   for(const frame of container.querySelectorAll(".math-fit")){
-   const original=frame.firstElementChild;
-   original.style.removeProperty("transform");
+   const original=frame.querySelector("math");
    frame.replaceWith(original);
   }
   const grid=container.querySelector(".mission-options");
@@ -391,7 +390,7 @@ const AstraMath = (function mathEngine(){
    if(crowded()){grid.classList.remove("paired");grid.classList.add("roomy");}
   }
   for(const el of maths){
-   const parent=el.parentElement;
+   const parent=el.parentElement.classList.contains("trig-operand")?el.parentElement.parentElement:el.parentElement;
    const width=el.getBoundingClientRect().width;
    if(!width||!parent.clientWidth)continue;
    const css=getComputedStyle(parent);
@@ -405,14 +404,15 @@ const AstraMath = (function mathEngine(){
    if(measured>available){
     // CSS zoom is unreliable on the MathML root in WebKit. Reserve the actual
     // fitted box in HTML, keeping the native formula and its accessibility tree.
-    const box=document.createElement("span");
-    const scale=(available-3)/measured;
+    const box=document.createElement("span"),inner=document.createElement("span");
     box.className="math-fit";
     box.style.width=available+"px";
-    box.style.height=Math.ceil(el.getBoundingClientRect().height*scale+6)+"px";
     el.replaceWith(box);
-    box.append(el);
-    el.style.transform="translateY(-50%) scale("+scale+")";
+    box.append(inner);inner.append(el);
+    const rect=el.getBoundingClientRect();
+    const scale=Math.min(1,(available-8)/rect.width);
+    box.style.height=Math.ceil(rect.height*scale+8)+"px";
+    inner.style.transform="scale("+scale+")";
    }
   }
  }

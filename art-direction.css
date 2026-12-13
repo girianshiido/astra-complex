@@ -92,4 +92,4 @@ math.astra-math{overflow:visible;max-width:none;box-sizing:content-box;font-fami
  .mission-feedback li::marker{font-weight:700;color:var(--blue)}
 }
 .math-fit{display:inline-block;position:relative;vertical-align:middle;overflow:clip;max-width:100%;flex:none}
-.math-fit>math.astra-math{position:absolute;top:50%;left:1px;width:max-content;transform-origin:left center;margin:0}
+.math-fit>span{display:flex;position:absolute;top:4px;left:4px;width:max-content;transform-origin:top left;margin:0;padding:0}
