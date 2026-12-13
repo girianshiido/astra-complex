@@ -20,7 +20,7 @@ async function layout(page,label){
  console.log(label,metrics);
 }
 async function session(browser,name,viewport,url){
- const context=await browser.newContext({viewport,deviceScaleFactor:2,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+ const context=await browser.newContext({viewport,deviceScaleFactor:viewport.width>900?1:2,isMobile:viewport.width<900,hasTouch:viewport.width<900,reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];
  page.on('pageerror',err=>errors.push(String(err)));
  page.on('dialog',d=>d.accept());
@@ -44,11 +44,11 @@ async function session(browser,name,viewport,url){
   await page.locator('#titlePlay').click();await visible(page,'#gameMenu');await layout(page,name+' menu');
   await page.locator('#startCampaign').click();await visible(page,'[data-train-level="1"]');assert(await page.locator('[data-train-level="2"]').isDisabled());await page.locator('#skillCampaign').click();await visible(page,'#continueCampaign');await layout(page,name+' campaign');assert(await page.locator('[data-prepare]').count()>0);await page.evaluate(()=>{const registry=JSON.parse(localStorage.getItem('astra-player-registry-v1'));const k='astra-player:'+registry.active+':astra-missions-v3';const p=JSON.parse(localStorage.getItem(k));for(const t of ['real','imag','conj','mod','arg','affix'])p.stars[t]=1;localStorage.setItem(k,JSON.stringify(p));});await page.reload();await visible(page,'#titlePlay');await page.locator('#titlePlay').click();await page.locator('#mapAccess').click();
   await page.locator('#continueCampaign').click();await visible(page,'#missionScreen .mission-tag');
-  assert.match(await page.locator('#missionScreen .mission-tag').innerText(),/Partie réelle/);
+  assert.match(await page.locator('#missionScreen .mission-tag').textContent(),/Partie réelle/);
   const correct=await page.evaluate(()=>{const registry=JSON.parse(localStorage.getItem('astra-player-registry-v1'));const profile=JSON.parse(localStorage.getItem('astra-player:'+registry.active+':astra-missions-v3'));const q=profile.pendingCampaign.first['aurora:1'].questions[0];return q.options.findIndex(x=>JSON.stringify(x)===JSON.stringify(q.answer));});
   await page.locator('[data-choice="'+correct+'"]').click();await visible(page,'.auto-next');await page.waitForFunction(()=>document.querySelector('.mission-tag')?.textContent.includes('Partie imaginaire'));await layout(page,name+' auto advance');
   await page.reload();await visible(page,'#titlePlay');await page.locator('#titlePlay').click();await page.locator('#mapAccess').click();await page.locator('#continueCampaign').click();
-  assert.match(await page.locator('#missionScreen .mission-tag').innerText(),/Partie imaginaire/);
+  assert.match(await page.locator('#missionScreen .mission-tag').textContent(),/Partie imaginaire/);
   await page.locator('#missionQuit').click();await visible(page,'#campaignPanel');await page.locator('#campaignPanel [data-menu-back]').click();await page.locator('#discoverButton').click();
   await page.locator('#missionManual').check();await page.locator('[data-mission="real"]').click();await page.locator('[data-train-level="1"]').click();await visible(page,'#missionForm');
   assert.equal(await page.locator('#missionForm input').count(),1);
@@ -63,6 +63,9 @@ async function session(browser,name,viewport,url){
  }finally{await context.close();}
 }
 (async()=>{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const url='http://127.0.0.1:'+server.address().port+'/astra-complex/';
- try{for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){const browser=await engine.launch({headless:true});try{for(const [orientation,viewport] of [['portrait',{width:375,height:667}],['landscape',{width:667,height:375}]])await session(browser,name+' '+orientation,viewport,url);}finally{await browser.close();}}}
+ const edge=process.argv.includes('--edge');
+ const engines=edge?[['Edge',chromium]]:[['Chromium',chromium],['WebKit',webkit]];
+ const viewports=[['desktop',{width:1366,height:768}],['portrait',{width:375,height:667}],['landscape',{width:667,height:375}]];
+ try{for(const [name,engine] of engines){const browser=await engine.launch({headless:true,...(edge?{channel:'msedge'}:{})});try{for(const [orientation,viewport] of viewports)await session(browser,name+' '+orientation,viewport,url);}finally{await browser.close();}}}
  finally{server.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
