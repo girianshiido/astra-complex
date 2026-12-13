@@ -122,6 +122,28 @@ async function matrix(browser,name,url,viewports){
    localStorage.setItem('astra-player-registry-v1',JSON.stringify({active:'math',players:[{id:'math',name:'Test',avatar:1,track:'expert'}]}));
   });
   await page.goto(url);
+  // Drive five real rounds, with all nine operations available by round three.
+  const distances=await page.evaluate(()=>{
+   const make=AstraFlightEngine.make;
+   let current;
+   AstraFlightEngine.make=(...args)=>current=make(...args);
+   try{
+    AstraFlight.open('flight');
+    const result=[];
+    for(let i=0;i<5;i++){
+     const {path,optimal}=current;
+     const caption=document.querySelector('.flight-minimum').textContent;
+     if(!caption.includes(optimal+' coups'))throw Error('Displayed minimum');
+     result.push(optimal);
+     for(const id of path)document.querySelector('[data-command="'+id+'"]').click();
+     if(!document.querySelector('.flight-feedback').textContent.includes('Trajet optimal'))throw Error('Optimal route refused');
+     document.querySelector('#flightNext').click();
+    }
+    if(!document.querySelector('.flight-result-score').textContent.includes('5 / 5'))throw Error('Flight score');
+    return result;
+   }finally{AstraFlightEngine.make=make;}
+  });
+  assert.deepEqual(distances,[2,3,5,6,7]);
   for(const [orientation,viewport] of viewports){
    await page.setViewportSize(viewport);
    const report=await page.evaluate(()=>{

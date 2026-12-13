@@ -85,3 +85,9 @@ math.astra-math{overflow:visible;max-width:none;box-sizing:content-box;font-fami
  .mission-question .feedback-heading{flex-wrap:wrap}
  .mission-question .trig-separator{display:none}
 }
+.mission-question .trig-operand math{flex:none}
+@media(max-width:420px){
+ .mission-question h2.trig-question{margin-inline:-6px;max-width:calc(100% + 12px)}
+ .mission-feedback ol{list-style-position:inside;padding-inline-start:0}
+ .mission-feedback li::marker{font-weight:700;color:var(--blue)}
+}

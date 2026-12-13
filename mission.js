@@ -49,15 +49,13 @@ const AstraMath = (function mathEngine(){
   if(Math.abs(+A)===Math.abs(+B))B=String(-Math.sign(+B)*(Math.abs(+B)%7+2));
   let mode="read",expression,prompt="Déterminez la partie "+name+" de §z§.",steps=[];
   const reverse=()=>z(0,B)+(A.startsWith("-")?" − ":" + ")+A.replace("-","");
-  if(l===1){
-   if(slot===6)A="0";
-   if(slot===7)B="0";
-  }else if(l===2){
+  // Both coefficients are visible at level one.
+  if(l===2){
    if(slot<4)expression=reverse();
    else if(slot===4)A="0";
    else if(slot===5)B="0";
    else {A=f(2*Number(A)+1,2);B=f(3*Number(B)+1,3);if(slot===7)expression=reverse();}
-  }else{
+  }else if(l===3){
    if(slot===0){B="1";expression=reverse();}
    if(slot===1)B="-1";
    if(slot===2){A="0";B=pick(["-1","1"]);}
@@ -376,7 +374,11 @@ const AstraMath = (function mathEngine(){
   if(!container?.querySelectorAll||!container.clientWidth)return;
   const grid=container.querySelector(".mission-options");
   const maths=[...container.querySelectorAll("math.astra-math")];
-  for(const el of maths)el.style.removeProperty("font-size");
+  for(const el of maths){
+   el.style.removeProperty("font-size");
+   el.style.removeProperty("math-style");
+   el.style.removeProperty("zoom");
+  }
   if(grid){
    grid.classList.remove("roomy","paired");
    const crowded=()=>[...grid.children].some(b=>b.scrollWidth>b.clientWidth+1||
@@ -390,7 +392,13 @@ const AstraMath = (function mathEngine(){
    if(!width||!parent.clientWidth)continue;
    const css=getComputedStyle(parent);
    const available=parent.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-4;
-   if(width>available&&available>0)el.style.fontSize=Math.max(13,Math.floor(parseFloat(getComputedStyle(el).fontSize)*available/width))+"px";
+   if(width<=available||available<=0)continue;
+   // WebKit can round fractions independently of the size of the surrounding row.
+   const size=parseFloat(getComputedStyle(el).fontSize);
+   el.style.fontSize=Math.max(14,Math.floor(size*available/width))+"px";
+   if(el.getBoundingClientRect().width>available)el.style.setProperty("math-style","compact");
+   const measured=el.getBoundingClientRect().width;
+   if(measured>available)el.style.zoom=String(available/measured*.98);
   }
  }
  if(typeof window.addEventListener==="function"){
