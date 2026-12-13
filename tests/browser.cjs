@@ -151,6 +151,10 @@ async function matrix(browser,name,url,viewports){
     const issues=[];
     const inspect=(id,selector)=>{
      const elements=[...document.querySelectorAll(selector)];
+     for(const frame of document.querySelectorAll('#missionScreen.active .math-fit,#homeScreen.active .math-fit')){
+      const outer=frame.getBoundingClientRect(),inner=frame.firstElementChild.getBoundingClientRect();
+      if(inner.width&&(inner.right>outer.right+1||inner.left<outer.left-1||inner.bottom>outer.bottom+1||inner.top<outer.top-1))issues.push([id,'formula outside frame']);
+     }
      for(const el of elements){
       if(!el.getBoundingClientRect().width)continue;
       if(el.scrollWidth>el.clientWidth+3)issues.push([id,el.className,el.scrollWidth-el.clientWidth]);
@@ -195,6 +199,6 @@ async function matrix(browser,name,url,viewports){
  const edge=process.argv.includes('--edge');
  const engines=edge?[['Edge',chromium]]:[['Chromium',chromium],['WebKit',webkit]];
  const viewports=[['desktop',{width:1366,height:768}],['portrait',{width:375,height:667}],['landscape',{width:667,height:375}]];
- try{for(const [name,engine] of engines){const browser=await engine.launch({headless:true,...(edge?{channel:'msedge'}:{})});try{for(const [orientation,viewport] of viewports)await session(browser,name+' '+orientation,viewport,url);await matrix(browser,name,url,viewports);}finally{await browser.close();}}}
+ try{for(const [name,engine] of engines){const browser=await engine.launch({headless:true,...(edge?{channel:'msedge'}:{})});try{await matrix(browser,name,url,viewports);for(const [orientation,viewport] of viewports)await session(browser,name+' '+orientation,viewport,url);}finally{await browser.close();}}}
  finally{server.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
