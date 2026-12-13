@@ -70,6 +70,11 @@ async function session(browser,name,viewport,url){
   const tap=key=>page.locator('.math-keyboard [data-token="'+key+'"]').click({timeout:3000});
   const field=page.locator('#missionForm input');
   assert.equal(await field.getAttribute('inputmode'),'none');
+  assert(await field.evaluate(input=>input.readOnly));
+  await field.press('7');
+  assert.equal(await field.inputValue(),'');
+  await tap('↵');
+  assert.equal(await page.locator('#missionInvalid').textContent(),'Saisissez une réponse.');
   await tap('1');await tap('3');await tap('←');await tap('2');
   assert.equal(await field.inputValue(),'123');
   await tap('⌫');await tap('→');await tap('⌫');
@@ -338,7 +343,16 @@ async function matrix(browser,name,url,viewports){
      const inputs=[...document.querySelectorAll('#missionForm input')];
      const values=q.mode==='pair'?q.answer:q.mode==='build'?[AstraMath.z(...q.answer)]:[q.answer];
      if(inputs.length!==values.length||document.querySelector('[data-choice]'))throw Error(t+i+' free answer');
-     inputs.forEach((el,j)=>el.value=values[j]);
+     if(inputs.some(el=>!el.readOnly))throw Error('Native keyboard enabled');
+     const enter=key=>{
+      const btn=document.querySelector('.math-keyboard [data-token="'+key+'"]');
+      if(!btn||btn.disabled)throw Error(t+i+' missing key '+key);
+      btn.click();
+     };
+     values.forEach((value,j)=>{
+      if(j)enter('⇥');
+      for(const token of value.replace(/ /g,'').replace(/-/g,'−'))enter(token);
+     });
      document.querySelector('#missionForm').requestSubmit();
      if(!document.querySelector('.mission-feedback.success'))throw Error(t+i+' validation');
     }

@@ -1,3 +1,7 @@
+## Version 5.3.1
+
+Les réponses libres se saisissent exclusivement avec le pavé du jeu. Les champs restent sélectionnables et les boutons restent accessibles par Tabulation et Entrée. Les pseudonymes ne sont pas concernés.
+
 ## Version 5.3.0
 
 Un clavier intégré aux réponses libres permet de saisir les nombres, les fractions et les radicaux ou d’écrire un complexe. Les flèches déplacent le curseur, ⇥ change de champ et C efface le champ actif. Le clavier physique reste utilisable.

@@ -540,11 +540,15 @@ const AstraMath = (function mathEngine(){
    button.onclick=()=>press(key);pad.append(button);
   }
   fields.forEach((input,i)=>{
+   // inputmode alone is only a hint to mobile browsers. Keep the field focusable
+   // for selection and let the game keypad be the sole editor.
+   input.readOnly=true;
+   input.required=false;
    input.inputMode="none";
    input.addEventListener("focus",()=>select(i));
    input.addEventListener("input",()=>{$("#missionInvalid").textContent="";});
    input.addEventListener("keydown",e=>{
-    if(e.key==="Enter"&&i<fields.length-1){e.preventDefault();focus(i+1);}
+    if(e.key==="Enter")e.preventDefault();
    });
   });
   form.insertBefore(pad,form.querySelector('button[type="submit"]'));
@@ -574,7 +578,17 @@ const AstraMath = (function mathEngine(){
   $("#missionSkip").onclick=()=>answer(null,true);
   const form=free?$("#missionForm"):null;
   if(form)installKeypad(form,p);
-  if(form)form.onsubmit=e=>{e.preventDefault();const v=M.parse(p,[...form.querySelectorAll("input")].map(x=>x.value.replace(/×/g,"*")));if(v===null){$("#missionInvalid").textContent=build?"Écrivez le terme réel puis le terme en i.":p.type==="imag"&&/i/i.test(form.querySelector("input").value)?"La partie imaginaire est un réel. Saisissez seulement le coefficient de i.":"Format non reconnu. Vérifiez la notation.";return}answer(v,false)};
+  if(form)form.onsubmit=e=>{
+   e.preventDefault();
+   const fields=Array.from(form.querySelectorAll("input"));
+   const empty=fields.find(input=>!input.value.trim());
+   if(empty){
+    $("#missionInvalid").textContent=fields.length===1?"Saisissez une réponse.":"Complétez chaque champ.";
+    empty.focus();
+    return;
+   }
+   const v=M.parse(p,fields.map(x=>x.value.replace(/×/g,"*")));
+   if(v===null){$("#missionInvalid").textContent=build?"Écrivez le terme réel puis le terme en i.":p.type==="imag"&&/i/i.test(form.querySelector("input").value)?"La partie imaginaire est un réel. Saisissez seulement le coefficient de i.":"Format non reconnu. Vérifiez la notation.";return}answer(v,false)};
  }
  function answer(v,skipped){
   if(!run||run.answered)return;run.answered=true;
