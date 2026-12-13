@@ -19,6 +19,21 @@ async function layout(page,label){
  assert(metrics.scroll<=metrics.viewport+2,label+' horizontal overflow '+JSON.stringify(metrics));
  console.log(label,metrics);
 }
+async function checkConjugate(page,container){
+ const glyph=page.locator(container+' .flight-conjugate');
+ assert.equal(await glyph.count(),1,container);
+ assert.equal(await glyph.getAttribute('aria-label'),'Conjugué de z');
+ const geometry=await glyph.evaluate(svg=>{
+  const bounds=svg.getBoundingClientRect();
+  const bar=svg.querySelector('rect').getBoundingClientRect();
+  const z=svg.querySelector('path').getBoundingClientRect();
+  return {centerOffset:Math.abs(bar.left+bar.right-z.left-z.right)/2,gap:z.top-bar.bottom,
+   inside:bar.top>=bounds.top&&bar.left>=bounds.left&&bar.right<=bounds.right&&z.bottom<=bounds.bottom,
+   width:bar.width,height:bar.height};
+ });
+ assert(geometry.inside&&geometry.centerOffset<0.6&&geometry.gap>1&&geometry.width>6&&geometry.height>0,
+  container+' misplaced conjugate '+JSON.stringify(geometry));
+}
 async function session(browser,name,viewport,url){
  const context=await browser.newContext({viewport,deviceScaleFactor:viewport.width>900?1:2,isMobile:viewport.width<900,hasTouch:viewport.width<900,reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];
@@ -54,6 +69,21 @@ async function session(browser,name,viewport,url){
   assert.equal(await page.locator('#missionForm input').count(),1);
   await page.locator('#missionForm input').fill('0');await page.locator('#missionForm button[type=submit]').click();await visible(page,'#missionFeedback .mission-feedback');await layout(page,name+' manual');
   await page.locator('#missionQuit').click();await visible(page,'#trainingPanel');await page.locator('#trainingPanel [data-menu-back]').click();await page.locator('#menuSpecial').click();await page.locator('#specialFlight').click();await visible(page,'.flight-grid');await layout(page,name+' flight');
+  // Force conjugation in both prompts and a failed route, independently of the random draw.
+  await page.evaluate(()=>{
+   const E=AstraFlightEngine,dock=E.dock;
+   E.dock=()=>({start:[2,1],target:[2,-1],op:'conj'});
+   try{AstraFlight.open('dock');}finally{E.dock=dock;}
+  });
+  await checkConjugate(page,'.flight-readout');
+  await page.evaluate(()=>{
+   const E=AstraFlightEngine,make=E.make;
+   E.make=()=>({start:[2,1],target:[2,-1],fuel:2,optimal:1,ops:['east','conj'],path:['conj']});
+   try{AstraFlight.open('flight');}finally{E.make=make;}
+  });
+  await checkConjugate(page,'[data-command="conj"]');
+  for(let i=0;i<2;i++)await page.locator('[data-command="east"]').click();
+  await checkConjugate(page,'.flight-feedback');
   // Reproduce the top-of-axis collision at 5i, even on a large desktop.
   await page.evaluate(()=>{
    AstraFlightEngine.make=()=>({start:[0,4],target:[3,2],fuel:5,optimal:5,ops:['east','west','north','south','conj']});

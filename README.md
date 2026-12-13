@@ -1,3 +1,7 @@
+## Version 5.2.1
+
+Le pilotage orbital, le trajet proposé en correction et l’amarrage utilisent désormais un même symbole vectoriel pour le conjugué de z. La barre reste centrée sur la lettre, y compris dans Safari.
+
 ## Version 5.2.0
 
 [Audit des 23 compétences et des 69 niveaux](AUDIT.md) · [Jouer à Astra Complex](https://girianshiido.github.io/astra-complex/)
