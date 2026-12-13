@@ -133,17 +133,18 @@ const AstraGeometry = (function geometryEngine(){
   svg.innerHTML=drawing;
   $("#geoScale").textContent="Repère : ±"+state.range+" · graduation "+step;
   $("#geoValues").innerHTML=valueCard(A,"z₁","geo-a")+valueCard(B,"z₂","geo-b")+valueCard(R,"w","geo-r");
-  $("#geoFormula").innerHTML=math("w = "+(state.op==="div"?"z₁ ÷ z₂":"z₁ "+m.symbol+" z₂"))+(R?" = "+math(G.algebra(R)):" : non défini");
+  $("#geoFormula").innerHTML=math("w = "+(state.op==="div"?"(z₁)/(z₂)":"z₁ "+m.symbol+" z₂"))+(R?" = "+math(G.algebra(R)):" : non défini");
   let rule="";
   if(state.op==="add")rule="Les côtés issus de l’origine représentent les deux complexes. Le sommet opposé du parallélogramme donne leur somme.";
   if(state.op==="sub")rule="On additionne z₁ et l’opposé de z₂. Le vecteur de z₂ vers z₁ possède la même affixe que la différence.";
-  if(state.op==="mul")rule="Le produit multiplie les modules et additionne les arguments : "+math("|w| = |z₁| × |z₂|")+".";
-  if(state.op==="div")rule="Le quotient divise les modules et soustrait les arguments, lorsque z₂ ≠ 0 : "+math("|w| = |z₁| ÷ |z₂|")+".";
+  if(state.op==="mul")rule="Les modules se multiplient. Pour deux facteurs non nuls, les arguments s’additionnent modulo "+math("2π")+". "+math("|w| = |z₁| × |z₂|")+".";
+  if(state.op==="div")rule="Les modules se divisent. Pour deux complexes non nuls, les arguments se soustraient modulo "+math("2π")+". "+math("|w| = (|z₁|)/(|z₂|)")+".";
   if((state.op==="mul"||state.op==="div")&&R&&!G.isZero(A)&&!G.isZero(B)){
    const d=state.op==="mul"?G.arg(B):-G.arg(B),normalized=G.normAngle(G.arg(A)+d);
-   const v=state.unit==="deg"?(d*180/Math.PI).toFixed(1)+"°":d.toFixed(3);
-   rule+="<br>Rotation de "+math(v.replace("-","−").replace(".",","))+" autour de O ; facteur d’échelle "+math(G.radical(state.op==="mul"?G.norm(B):G.operation(G.fromTicks([2,0]),B,"div")&&G.norm(G.operation(G.fromTicks([2,0]),B,"div"))))+".";
-   if(Math.abs(G.arg(A)+d-normalized)>1e-9)rule+=" L’argument principal est réduit modulo 2π.";
+   const rotation=G.angleDisplay(state.op==="mul"?B:[B[0],G.Q(-B[1][0],B[1][1])],state.unit);
+   const [num,den]=G.norm(B);
+   rule+="<br>Rotation autour de "+math("O")+" d’angle "+math("θ "+rotation.sign+" "+rotation.value)+". Facteur d’échelle "+math(G.radical(state.op==="mul"?[num,den]:[den,num]))+".";
+   if(Math.abs(G.arg(A)+d-normalized)>1e-9)rule+=" L’argument principal est réduit modulo "+math(state.unit==="deg"?"360°":"2π")+".";
   }else if(state.op==="div"&&!R)rule="Le quotient par zéro n’est pas défini. Déplacez z₂ hors de l’origine.";
   else if((state.op==="mul"||state.op==="div")&&R&&G.isZero(R))rule+=" Le résultat est nul : son argument n’est pas défini.";
   $("#geoRuleTitle").textContent=m.rule;$("#geoRule").innerHTML=rule;

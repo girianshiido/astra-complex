@@ -45,12 +45,12 @@ const AstraAdvanced = (function advancedEngine(){
   }else if(type==="moivre"){
    const n=l===1?rnd(2,4):l===2?rnd(3,6):pick([-1,1])*rnd(2,6),out=power(r,t,n);
    p.question=fmt("z = "+trig(r,t))+"\n"+fmt("z^"+n+" = ?");p.prompt="Donnez la puissance sous forme exponentielle, avec un argument dans §]−π ; π]§.";p.answer=out;
-   p.steps=["La formule de Moivre donne "+fmt("z^"+n+" = ("+radical(r)+")^"+n+" e^(i("+angle(mul(t,String(n)))+"))")+".","Le module est "+fmt(radical(out[0]))+".","On réduit l’argument modulo 2π : "+fmt(angle(out[1]))+". Donc "+fmt("z^"+n+" = "+exp(...out))+"."];
+   p.steps=["La formule de Moivre donne "+fmt("z^"+n+" = ("+radical(r)+")^"+n+" e^(i("+angle(mul(t,String(n)))+"))")+".","Le module est "+fmt(radical(out[0]))+".","On réduit l’argument modulo §2π§ : "+fmt(angle(out[1]))+". Donc "+fmt("z^"+n+" = "+exp(...out))+"."];
    wrong=[[r,out[1]],[out[0],t],[out[0],normalized(neg(out[1]))],[out[0],normalized(f(k*n+6,12))]];data={r,t,n};
   }else if(type==="unity"){
    const n=pick(l===1?[3,4,6]:l===2?[5,6,8,10,12]:[7,9,12,15,16,20]),j=rnd(0,n-1),a=normalized(f(2*j,n));
-   p.mode="unity";p.fields=["Coefficient de π"];p.question=fmt("z^"+n+" = 1")+"\n"+fmt("k = "+j);p.prompt="Les racines sont numérotées par "+fmt("e^(i(2π/nk))")+", avec "+fmt("k = 0, …, n − 1")+". Donnez celle d’indice k sous forme exponentielle, avec un argument dans §]−π ; π]§.";p.answer=[a];
-   p.steps=["Les "+n+" racines ont pour forme "+fmt("e^(i(2π/"+n+"k))")+" avec "+fmt("k = 0, …, "+(n-1))+".","Pour l’indice demandé, l’angle est "+fmt(angle(f(2*j,n)))+".","Après réduction modulo 2π, on obtient "+fmt(exp("1",a))+"."];
+   p.mode="unity";p.fields=["Coefficient de π"];p.question=fmt("z^"+n+" = 1")+"\n"+fmt("k = "+j);p.prompt="Les racines sont numérotées par "+fmt("e^(i(2π/nk))")+", avec "+fmt("k = 0, …, n − 1")+". Donnez celle d’indice §k§ sous forme exponentielle, avec un argument dans §]−π ; π]§.";p.answer=[a];
+   p.steps=["Les "+n+" racines ont pour forme "+fmt("e^(i(2π/"+n+"k))")+" avec "+fmt("k = 0, …, "+(n-1))+".","Pour l’indice demandé, l’angle est "+fmt(angle(f(2*j,n)))+".","Après réduction modulo §2π§, on obtient "+fmt(exp("1",a))+"."];
    wrong=[[normalized(f(2*(j+1),n))],[normalized(f(2*(j-1),n))],[normalized(neg(a))],[normalized(f(2*(j+2),n))]];data={n,j};
   }else if(type==="nth"){
    const n=pick(l===1?[2,3]:l===2?[3,4,5]:[4,5,6]),rho=pick(l===1?["1","4","9"]:l===2?["1","2","4","9"]:["1","2","3","1/4","1/2","4"]),[rn,rd=1]=pair(rho),w=f(rn**n,rd**n),initial=mul(t,f(1,n));
@@ -59,7 +59,7 @@ const AstraAdvanced = (function advancedEngine(){
    wrong=[[mul(rho,"4"),initial],[rho,mul(initial,"-1")],[rho,f(1,3*n)],[mul(rho,"9"),initial]];data={n,w,t,rho};
   }else if(type==="linear"){
    const a=pick([-3,-2,-1,1,2,3]),b=l===1?0:l===2?pick([-1,1])*Math.abs(a):pick([-3,-2,-1,1,2,3]),c=rnd(-6,6),d=rnd(-6,6),den=a*a+b*b;
-   p.mode="complex";p.fields=complexFields;p.question=fmt("("+z([sq(String(a)),sq(String(b))])+")z = "+z([sq(String(c)),sq(String(d))]));p.prompt="Résolvez dans ℂ.";
+   p.mode="complex";p.fields=complexFields;p.question=fmt("("+z([sq(String(a)),sq(String(b))])+")z = "+z([sq(String(c)),sq(String(d))]));p.prompt="Résolvez dans §ℂ§.";
    p.answer=[sq(f(a*c+b*d,den)),sq(f(a*d-b*c,den))];
    p.steps=["On divise par le coefficient non nul : "+fmt("z = ("+z([sq(String(c)),sq(String(d))])+") / ("+z([sq(String(a)),sq(String(b))])+")")+".","Si nécessaire, on multiplie par le conjugué du dénominateur.","Donc "+fmt("z = "+z(p.answer))+"."];
    wrong=[[neg(p.answer[0]),p.answer[1]],[p.answer[0],neg(p.answer[1])],[p.answer[1],p.answer[0]]];data={a,b,c,d};
@@ -80,7 +80,7 @@ const AstraAdvanced = (function advancedEngine(){
    }
    p.mode="roots";p.fields=["Re(z₁)","Im(z₁)","Re(z₂)","Im(z₂)"];p.question=fmt(poly(a,b,c)+" = 0");p.prompt="Résolvez dans §ℂ§.";p.answer=canonical(roots);
    const v1=p.answer.slice(0,2),v2=p.answer.slice(2,4);
-   p.steps=["Le discriminant vaut "+fmt("Δ = ("+b+")² − 4 × "+a+" × ("+c+") = "+delta)+".",delta<0?"Comme Δ est négatif, les racines sont conjuguées : "+fmt("z = ("+(-b)+" ± i√"+(-delta)+") / ("+(2*a)+")")+".":delta===0?"Le discriminant est nul : la racine est double.":"Le discriminant est positif : les deux racines sont réelles.", "L’ensemble des solutions est "+fmt(setText(p.answer))+"."];
+   p.steps=["Le discriminant vaut "+fmt("Δ = ("+b+")² − 4 × "+a+" × ("+c+") = "+delta)+".",delta<0?"Comme §Δ§ est négatif, les racines sont conjuguées : "+fmt("z = ("+(-b)+" ± i√"+(-delta)+") / ("+(2*a)+")")+".":delta===0?"Le discriminant est nul : la racine est double.":"Le discriminant est positif : les deux racines sont réelles.", "L’ensemble des solutions est "+fmt(setText(p.answer))+"."];
    wrong=[canonical([neg(v1[0]),v1[1],neg(v2[0]),v2[1]]),canonical([...v1,...v1]),canonical([v1[0],neg(v1[1]),v2[0],v2[1]]),canonical([v1[0],mul(v1[1],"4"),v2[0],mul(v2[1],"4")])];data={a,b,c};
   }else if(type==="affix"){
    const A=[rnd(-4,4),rnd(-4,4)],B=[rnd(-4,4),rnd(-4,4)];

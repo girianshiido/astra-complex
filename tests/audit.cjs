@@ -35,6 +35,54 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   if(type==="linear"){const [x,y]=v.map(A.rv);assert(close(d.a*x-d.b*y,d.c)&&close(d.b*x+d.a*y,d.d),"linear");}
   if(type==="square"||type==="quadratic"){for(let i=0;i<4;i+=2){const [x,y]=v.slice(i,i+2).map(A.rv);assert(type==="square"?close(x*x-y*y,d.a)&&close(2*x*y,0):close(d.a*(x*x-y*y)+d.b*x+d.c,0)&&close(2*d.a*x*y+d.b*y,0),"roots");}}
   if(type==="trigMul"||type==="trigDiv"){const [a,b]=polar(d.r,d.t),[c,e]=polar(d.r2,d.t2),den=c*c+e*e,expected=type==="trigMul"?[a*c-b*e,a*e+b*c]:[(a*c+b*e)/den,(b*c-a*e)/den];assert(polar(...v).every((x,i)=>close(x,expected[i])),"trig");}
+  if(type==="conj")assert.deepEqual(v,[String(d.a),String(-d.b)]);
+  if(type==="mod"){
+   if(l<3)assert.equal(+v,d.a*d.a+d.b*d.b);
+   else{assert.equal(q.mode,"missingCoordinate");assert.equal(+v,d.b*d.b);assert(d.b>=0);assert(q.question.includes(M.rad(d.a*d.a+d.b*d.b)));}
+  }
+  if(type==="arg"){
+   assert(close(rat(v),Math.atan2(d.b,d.a)/Math.PI));
+   assert(rat(v)>-1&&rat(v)<=1);
+  }
+  if(type==="pow"){
+   const [x,y]=v.map(Number);
+   assert(close(x,Math.cos(Math.PI*d.n/2))&&close(y,Math.sin(Math.PI*d.n/2)));
+  }
+  if(type==="affix"){
+   assert.equal(l===1,d.kind==="point");assert.equal(l===3,d.kind==="distance");
+   const u=d.A.map((a,i)=>d.B[i]-a);
+   const target=d.kind==="point"?d.A:d.kind==="vector"?u:d.kind==="mid"?d.A.map((a,i)=>(a+d.B[i])/2):[Math.hypot(...u)];
+   assert(v.every((x,i)=>close(A.rv(x),target[i])));
+  }
+  if(type==="triangle"){
+   const squared=(a,b)=>a.reduce((s,x,i)=>s+(x-b[i])**2,0);
+   const ab=squared(d.A,d.B),ac=squared(d.A,d.C),bc=squared(d.B,d.C);
+   assert.equal(+v[0],(ab+ac===bc?2:0)+(ab===ac?1:0));
+  }
+  if(["toTrig","toAlg","exp"].includes(type)){
+   const rect=d.v.map(A.rv),coords=polar(d.r,d.t);
+   assert(rect.every((x,i)=>close(x,coords[i])));
+   assert.deepEqual(v,type==="toAlg"||q.mode==="complex"?d.v:[d.r,d.t]);
+  }
+  if(engine===T){
+   const inputs=v.map((s,i)=>i===1&&type!=="toAlg"?s:T.root(s));
+   assert.deepEqual(T.parse(q,inputs),v);
+  }
+  if(type==="unity"){
+   assert(close(rat(v[0])-2*d.j/d.n,2*Math.round((rat(v[0])-2*d.j/d.n)/2)));
+   assert(rat(v[0])>-1&&rat(v[0])<=1);
+  }
+  if(type==="nth"||type==="moivre"){
+   const [radius,theta]=type==="nth"?v:[d.r,d.t],target=type==="nth"?[d.w,d.t]:v;
+   const difference=d.n*rat(theta)-rat(target[1]);
+   assert(close(rat(radius)**d.n,rat(target[0]))&&close(difference,2*Math.round(difference/2)));
+   const principal=type==="nth"?d.n*rat(theta):rat(target[1]);
+   assert(principal>-1&&principal<=1);
+  }
+  for(const s of [q.question,...q.steps,q.prompt||""]){
+   const html=Y.mixed(T.formatNotation(s));
+   assert(!/(?:<mo>[/^]|undefined|NaN|§)/.test(html),type+" : "+s);
+  }
   const model=V.model(q);if(model){const svg=V.draw(model);assert(svg&&!/NaN|Infinity|undefined/.test(svg),"diagram "+type);figures++;}
   count++;
  }});
@@ -68,6 +116,28 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  b=boot();b.api.start("campaign",1,0);run=b.api.run();assert(run.index===1&&run.score===1&&key(run.questions)===first&&b.api.profile().xp===xp,"campaign resume");
  while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}
  assert(b.api.profile().campaign.aurora.cleared===1&&!Object.keys(b.api.profile().pendingCampaign.expert).length,"campaign completion");b.elem("#missionContinue").onclick();assert(b.api.run().level===2,"next");
+ for(const t of ["real","imag"]){
+  b.api.profile().stars[t]=2;
+  b.api.start(t,3);run=b.api.run();
+  assert.deepEqual(run.questions.map(q=>q.data.slot).sort(),[0,1,2,3,4,5,6,7]);
+  for(let i=0;i<8;i++){
+   assert(b.elem("#missionScreen").innerHTML.includes('id="missionForm"'));
+   assert(!b.elem("#missionScreen").innerHTML.includes("data-choice="));
+   b.api.answer(run.questions[i].answer,false);b.elem("#missionNext").onclick();
+  }
+ }
+ b.api.profile().campaign.aurora.cleared=3;
+ b.api.profile().campaign.nebula={cleared:2,best:{}};
+ for(const t of P.route("expert")[1].skills)b.api.profile().stars[t]=3;
+ b.api.start("campaign",3,1);run=b.api.run();
+ const synthesis=run.questions.filter(q=>q.mode==="projection");
+ assert.equal(synthesis.length,2);
+ for(const q of synthesis){
+  assert.equal(q.answer,q.data.result[q.data.index]);
+  assert.equal(new Set(q.options).size,4);
+  assert.equal(M.parse(q,[q.answer]),q.answer);
+  assert(V.draw(V.model(q)));
+ }
  b.api.start("survival",1);run=b.api.run();for(let i=0;i<3;i++){b.api.answer(null,true);b.elem("#missionNext").onclick();}assert(run.finished&&run.lives===0&&run.index===2,"survival loss");
  b.api.start("survival",1);run=b.api.run();while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}assert(b.api.profile().arcade.expert.best===30,"survival victory");
  b.api.start("daily",2);run=b.api.run();const qs=key(run.questions);b.api.answer(run.questions[0].answer,false);b=boot();b.api.start("daily",2);run=b.api.run();assert(run.index===1&&key(run.questions)===qs,"daily resume");while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}assert(Object.values(b.api.profile().daily.records).some(r=>r.score===10)&&!b.api.profile().daily.pending,"daily completion");

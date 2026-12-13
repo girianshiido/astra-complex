@@ -18,7 +18,7 @@ const AstraProgress = (function progressEngine(){
   {...worlds[0],skills:["real","imag","conj","mod","arg","affix"]},worlds[1],worlds[2],
   worlds[3],{...worlds[4],skills:["exp"]},
   {...worlds[6],subtitle:"Les équations complexes",skills:["linear","square","quadratic"]},
-  {...worlds[5],skills:["unity","nth","moivre"]},{...worlds[7],skills:["triangle"]}
+  {...worlds[5],skills:["moivre","unity","nth"]},{...worlds[7],skills:["triangle"]}
  ].map(w=>({...w,skills:w.skills.filter(t=>allows(track,t))})).filter(w=>w.skills.length);
  const day=86400000,intervals=[1,3,7,14,30],keyDate=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
  function shiftDate(key,n){const d=new Date(key+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}

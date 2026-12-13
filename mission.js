@@ -18,9 +18,23 @@ const AstraMath = (function mathEngine(){
   const u=type==="add"?a+c:type==="sub"?a-c:type==="mul"?a*c-b*d:a*c+b*d;
   const v=type==="add"?b+d:type==="sub"?b-d:type==="mul"?a*d+b*c:b*c-a*d;
   const den=type==="quot"?c*c+d*d:1,answer=[f(u,den),f(v,den)],s={add:"+",sub:"−",mul:"×",quot:"/"}[type];
-  const reverse=(x,y)=>y?z(0,y)+(x<0?" − ":" + ")+Math.abs(x):String(x);
-  const q=l===3&&type!=="quot"&&AstraProgress.random()<.55?"("+reverse(a,b)+") "+s+" ("+reverse(c,d)+")":"("+z(a,b)+") "+s+" ("+z(c,d)+")",marked=t=>"§"+t+"§";
-  const steps=type==="add"||type==="sub"?["On regroupe les parties réelles et imaginaires : "+marked("("+a+" "+s+" ("+c+")) + ("+b+" "+s+" ("+d+"))i")+".","On obtient "+marked(z(...answer))+"."]:type==="mul"?["On développe : "+marked("("+a+") × ("+c+") + ("+a+") × ("+d+")i + ("+b+") × ("+c+")i + ("+b+") × ("+d+")i²")+".","On utilise "+marked("i² = −1")+" puis on regroupe : "+marked(z(...answer))+"."]:["On multiplie en haut et en bas par le conjugué "+marked(z(c,-d))+".","On obtient "+marked("("+z(u,v)+") / ("+den+")")+", soit "+marked(z(...answer))+"."];
+  const reverse=(x,y)=>x&&y?z(0,y)+(x<0?" − ":" + ")+Math.abs(x):z(x,y);
+  const q=l===3&&type!=="quot"?"("+reverse(a,b)+") "+s+" ("+reverse(c,d)+")":"("+z(a,b)+") "+s+" ("+z(c,d)+")",marked=t=>"§"+t+"§";
+  const factor=x=>x<0?"("+x+")":String(x);
+  const product=(x,y)=>factor(x)+" × "+factor(y);
+  const steps=type==="add"||type==="sub"?[
+   "Partie réelle : "+marked(a+" "+s+" "+factor(c)+" = "+u)+".",
+   "Partie imaginaire : "+marked(b+" "+s+" "+factor(d)+" = "+v)+".",
+   "On obtient "+marked(z(...answer))+"."
+  ]:type==="mul"?[
+   "On développe en utilisant "+marked("i² = −1")+".",
+   "Partie réelle : "+marked(product(a,c)+" − "+product(b,d)+" = "+u)+".",
+   "Coefficient de "+marked("i")+" : "+marked(product(a,d)+" + "+product(b,c)+" = "+v)+".",
+   "Le produit vaut "+marked(z(...answer))+"."
+  ]:[
+   "On multiplie en haut et en bas par le conjugué "+marked(z(c,-d))+".",
+   "On obtient "+marked("("+z(u,v)+") / ("+den+")")+", soit "+marked(z(...answer))+"."
+  ];
   const wrong=[[f(u,den),f(-v,den)],[f(v,den),f(u,den)],[f(a-c,den),f(b-d,den)],[f(a*c+b*d,den),f(a*d-b*c,den)]],options=[answer],used=new Set([JSON.stringify(answer)]);
   for(const w of wrong){if(!used.has(JSON.stringify(w))){used.add(JSON.stringify(w));options.push(w);}if(options.length===4)break;}
   let j=1;while(options.length<4){const w=[String(j++),answer[1]],k=JSON.stringify(w);if(!used.has(k)){used.add(k);options.push(w);}}
@@ -70,14 +84,14 @@ const AstraMath = (function mathEngine(){
   const question="§"+(mode==="read"?"z = ":"")+(expression||z(A,B))+"§";
   if(mode==="read"&&expression)steps.push("En plaçant le terme réel en premier, on obtient §z = "+z(A,B)+"§.");
   if(mode!=="unknown"){
-   if(A==="0")steps.push("Aucun terme réel non nul n’apparaît. La partie réelle vaut §0§.");
+   if(A==="0")steps.push("Le terme réel est absent ou nul. La partie réelle vaut §0§.");
    if(B==="0")steps.push("Le coefficient de §i§ est nul.");
    if(B==="1"||B==="-1")steps.push("On lit §"+z(0,B)+" = "+pretty(B)+" × i§.");
   }
   if(mode==="pair")steps.push("L’identification donne §a = "+pretty(A)+"§ et §b = "+pretty(B)+"§.");
   else if(mode==="build")steps.push("On reporte les deux réels dans §z = a + bi§. Ainsi §z = "+z(A,B)+"§.");
   else steps.push(mode==="unknown"?"On a donc §x = "+pretty(answer)+"§.":"Dans §a + bi§, la partie "+name+" est §"+(real?"a":"b§, le coefficient réel de §i")+"§. Ici, §"+op+"(z) = "+pretty(answer)+"§.");
-  const scalar=s=>s.includes("√")?(s.startsWith("-")?-1:1)*Math.sqrt(+s.slice(-1)):Number(s.split("/")[0])/Number(s.split("/")[1]||1);
+  const scalar=s=>{const [n,d=1]=s.split("/");return n.includes("√")?(n.startsWith("-")?-1:1)*Math.sqrt(Number(n.split("√")[1])):Number(n)/Number(d);};
   const wrong=both?[[B,A],[neg(A),neg(B)],[A,neg(B)],["1",B],["-1",B]]:
    [...(!real&&B!=="0"?[z("0",B)]:[]),real?B:A,neg(answer),neg(real?B:A),"0","1","-1","2"];
   const options=[answer];
@@ -95,7 +109,11 @@ const AstraMath = (function mathEngine(){
   if(type==="real"||type==="imag")return component(type,l,slot);
   let a=rnd(-2*l-1,2*l+1), b=rnd(-2*l-1,2*l+1);
   if(!a&&!b)a=1;
-  if(["add","sub","mul"].includes(type)){let c=rnd(-2*l-1,2*l+1),d=rnd(-2*l-1,2*l+1);if(!c&&!d)c=1;return arithmetic(type,l,a,b,c,d);}
+  if(["add","sub","mul"].includes(type)){let c=rnd(-2*l-1,2*l+1),d=rnd(-2*l-1,2*l+1);
+   if(l===1&&type==="mul"){a=0;b=pick([1,-1]);}
+   if(l===2&&type==="mul"){a=a||1;b=b||1;c=c||1;d=d||1;}
+   if(l===2&&type==="sub")d=-Math.abs(d||1);
+   if(!c&&!d)c=1;return arithmetic(type,l,a,b,c,d);}
   let p={type,level:l,answer:null,wrong:[],question:"",steps:[]};
   if(type==="conj"){
    if(!b&&l===1)b=pick([-1,1]);
@@ -133,16 +151,16 @@ const AstraMath = (function mathEngine(){
    if(l===3)p.steps.push("Le module vaut §"+2*d+"§. En divisant les coordonnées par le module, on obtient §cos(θ) = "+AstraTrig.root(AstraTrig.coordinates("1",k)[0])+"§ et §sin(θ) = "+AstraTrig.root(AstraTrig.coordinates("1",k)[1])+"§.");
    p.steps.push("L’argument demandé est §"+ang(p.answer)+"§.");
   }else if(type==="pow"){
-   const n=l===1?rnd(2,15):l===2?rnd(16,100):pick([-1,1])*rnd(101,2026);
+   const n=l===1?rnd(2,15):l===2?rnd(16,100):-rnd(2,2026);
    const k=((n%4)+4)%4,values=[["1","0"],["0","1"],["-1","0"],["0","-1"]];
    p.data={n};p.question="i^"+pretty(n);p.answer=values[k];p.wrong=values.filter((_,i)=>i!==k);
    p.steps=["i⁴ = 1 : le cycle est de période 4.",n+" = 4 × ("+Math.floor(n/4)+") + "+k+".","Ainsi i^"+pretty(n)+" = i^"+k+" = "+z(...p.answer)+"."];
   }else if(type==="quot"){
    let c,d,den,u,v;
-   do{a=rnd(-3*l,3*l);b=rnd(-3*l,3*l);c=rnd(-l-1,l+1);d=rnd(-l-1,l+1);den=c*c+d*d;u=a*c+b*d;v=b*c-a*d;}while(!den||!c||!d||(!a&&!b)||(u%den===0&&v%den===0));
+   do{a=rnd(-3*l,3*l);b=rnd(-3*l,3*l);c=rnd(-l-1,l+1);d=rnd(-l-1,l+1);den=c*c+d*d;u=a*c+b*d;v=b*c-a*d;}while(!den||!c||!d||(!a&&!b)|| (l===1?(Math.abs(c)!==1||Math.abs(d)!==1||u%den||v%den):(u%den===0&&v%den===0)));
    p.data={a,b,c,d};p.question="("+z(a,b)+") / ("+z(c,d)+")";p.answer=[f(u,den),f(v,den)];
    p.wrong=[[f(u,den),f(-v,den)],[f(a*c-b*d,den),f(b*c+a*d,den)],[String(u),String(v)],[f(v,den),f(u,den)]];
-   p.steps=["On multiplie numérateur et dénominateur par "+z(c,-d)+".","Le numérateur devient "+z(u,v)+" et le dénominateur vaut "+"("+c+")² + ("+d+")² = "+den+".","On simplifie : "+z(...p.answer)+"."];
+   p.steps=["On multiplie le numérateur et le dénominateur par le conjugué §"+z(c,-d)+"§.","Au numérateur, on obtient §"+z(u,v)+"§.","Au dénominateur, §("+c+")² + ("+d+")² = "+den+"§.","On simplifie §("+z(u,v)+")/("+den+")§ et on obtient §"+z(...p.answer)+"§."];
   }
   if(["conj","mod","arg"].includes(type))p.data={a,b};
   const key=x=>JSON.stringify(x);const used=new Set([key(p.answer)]);const opts=[p.answer];
@@ -154,7 +172,7 @@ const AstraMath = (function mathEngine(){
  function parse(p,values){
   if(p.mode==="build")return parseBuild(values[0]);
   if(p.mode==="pair"){const v=values.map(frac);return v.length===2&&!v.includes(null)?v:null;}
-  if(p.data?.slot===4&&p.level===3&&["real","imag"].includes(p.type)&&p.answer.includes("√")){
+  if(["real","imag"].includes(p.type)&&typeof p.answer==="string"&&p.answer.includes("√")){
    const x=AstraTrig.parseRoot(values[0]);
    return x===null?null:AstraTrig.root(x).replace("−","-");
   }
@@ -253,12 +271,12 @@ const AstraMath = (function mathEngine(){
     "§(2 + i)(3 − i) = 7 + i§."
   ],
   "pow": [
-    "Les puissances de §i§ sont périodiques de période 4 : §i⁴ = 1§.",
-    "§i^5 = i§."
+    "Le cycle §1§, §i§, §−1§, §−i§ se répète tous les quatre exposants, même pour les exposants négatifs.",
+    "§i^5 = i§ et §i^(−1) = i³ = −i§."
   ],
   "quot": [
-    "On multiplie le numérateur et le dénominateur par le conjugué du dénominateur non nul.",
-    "§(1 + i)/(1 − i)§ est égal à §i§."
+    "Pour diviser par un complexe non nul, on multiplie le numérateur et le dénominateur par son conjugué.",
+    "§(1 + i)/(1 − i)§ vaut §i§ car §(1 + i)² = 2i§ et §(1 − i)(1 + i) = 2§."
   ],
   "toTrig": [
     "Pour écrire un complexe non nul sous forme trigonométrique, on calcule son module §ρ§ et un argument §θ§. On note §[ρ ; θ]§ la forme §ρ(cos(θ) + i sin(θ))§.",
