@@ -44,12 +44,12 @@ const AstraTypography = (function typography(){
     }
    }
    if(s.startsWith("^(")||s.startsWith("_(")){const end=balanced(s,1);if(end>0){const base=out.pop()||row("");out.push(tag(s[0]==="^"?"msup":"msub",base+row(nodes(s.slice(2,end)))));s=s.slice(end+1);continue;}}
-   if((m=s.match(/^\^([−-]?\d+)|^[²³⁴]/))){
+   if((m=s.match(/^\^([−-]?\d+|[a-zA-Z])|^[²³⁴]/))){
     const exp=m[1]||({"²":"2","³":"3","⁴":"4"}[m[0]]);let prev=out.pop()||row("");
     if(prev===op(")")||prev===op("]")){let group=[prev],depth=1;const close=prev,open=prev===op(")")?op("("):op("[");while(out.length&&depth){const t=out.pop();group.unshift(t);if(t===close)depth++;else if(t===open)depth--;}prev=row(group.join(""));}
     out.push(tag("msup",prev+row(nodes(exp))));s=s.slice(m[0].length);continue;
    }
-   if((m=s.match(/^[a-zA-Z]̄/))){out.push('<mover accent="true">'+id(m[0][0])+op("¯")+"</mover>");s=s.slice(m[0].length);continue;}
+   if((m=s.match(/^[a-zA-Z]̄/))){out.push('<mover accent="true">'+id(m[0][0])+'<mo stretchy="true" accent="true">&#x0305;</mo>'+"</mover>");s=s.slice(m[0].length);continue;}
    if((m=s.match(/^\d+(?:[.,]\d+)?/))){out.push(num(m[0]));s=s.slice(m[0].length);continue;}
    if((m=s.match(/^(?:arg|Re|Im|cos|sin|tan)(?=\(|$)/))){out.push('<mi mathvariant="normal">'+m[0]+"</mi>");s=s.slice(m[0].length);continue;}
    if((m=s.match(/^[a-zA-Z]([₁₂₃₄])/))){out.push(tag("msub",id(m[0][0])+num({"₁":"1","₂":"2","₃":"3","₄":"4"}[m[1]])));s=s.slice(m[0].length);continue;}

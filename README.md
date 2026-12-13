@@ -1,3 +1,7 @@
+## Version 5.1.7
+
+Pictogrammes vectoriels du conjugué, du module et des puissances (dont exponentielle), indépendants des particularités de rendu MathML de Safari. Ajustement des accents et des exposants littéraux du moteur MathML.
+
 ## Version 5.1.6
 
 Suppression du record général de série dans l’en-tête et de son actualisation. Les records de Survie et des épreuves spéciales, les séries de chaque mission, les étoiles, XP, grades et sauvegardes sont conservés. Le palmarès affiche explicitement le nombre de missions de campagne parfaites.
