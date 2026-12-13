@@ -1,3 +1,7 @@
+## Version 5.3.2
+
+La fiche Module sépare la définition géométrique de la formule. La formule et son exemple sont centrés et les carrés des variables partagent la même hauteur minimale de base.
+
 ## Version 5.3.1
 
 Les réponses libres se saisissent exclusivement avec le pavé du jeu. Les champs restent sélectionnables et les boutons restent accessibles par Tabulation et Entrée. Les pseudonymes ne sont pas concernés.

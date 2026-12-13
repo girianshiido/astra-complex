@@ -149,3 +149,8 @@ math.astra-math,math.astra-math *,.math-fit,.math-fit>span{transition-property:n
  #missionForm .mission-fields input{min-height:35px;padding:5px}
  #missionForm>button{justify-self:center}
 }
+
+.skill-formula,.skill-formula + .skill-example p{
+ display:flex;justify-content:center;align-items:center;padding-block:.3em;line-height:normal
+}
+.skill-guide .skill-formula math.astra-math{font-size:1.28em}

@@ -63,6 +63,8 @@ const AstraTypography = (function typography(){
    if((m=s.match(/^\^([−-]?\d+|[a-zA-Z])|^[²³⁴]/))){
     const exp=m[1]||({"²":"2","³":"3","⁴":"4"}[m[0]]);let prev=out.pop()||row("");
     if(prev===op(")")||prev===op("]")){let group=[prev],depth=1;const close=prev,open=prev===op(")")?op("("):op("[");while(out.length&&depth){const t=out.pop();group.unshift(t);if(t===close)depth++;else if(t===open)depth--;}prev=row(group.join(""));}
+    // Give short and tall letters the same minimum ascent in a² + b².
+    if(exp==="2"&&/^<mi>[a-zA-Z]<\/mi>$/.test(prev))prev=row(prev+'<mspace width="0" height="0.74em"></mspace>');
     out.push(tag("msup",prev+row(nodes(exp))));s=s.slice(m[0].length);continue;
    }
    // mtext is an HTML integration point, so the SVG keeps its own coordinate system.

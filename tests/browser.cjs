@@ -316,6 +316,13 @@ async function matrix(browser,name,url,viewports){
      for(const formula of document.querySelectorAll('.skill-guide math')){
       if(getComputedStyle(formula).verticalAlign!=='baseline')issues.push([t,'inline baseline']);
      }
+     if(t==='mod'){
+      const rule=document.querySelector('.skill-rule').getBoundingClientRect();
+      const eq=document.querySelector('.skill-formula math').getBoundingClientRect();
+      const powers=[...document.querySelectorAll('.skill-formula msqrt msup mn')].map(n=>n.getBoundingClientRect().top);
+      if(eq.top<rule.bottom||!eq.width||powers.length!==2||Math.abs(powers[0]-powers[1])>1)
+       issues.push(['module alignment',rule.bottom,eq.top,powers]);
+     }
      if(t==='conj'){
       const glyphs=document.querySelectorAll('.skill-guide math .astra-conjugate');
       if(glyphs.length!==2)issues.push(['conj','missing glyphs',glyphs.length]);
