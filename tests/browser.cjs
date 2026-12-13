@@ -61,22 +61,20 @@ async function session(browser,name,viewport,url){
   });
   const control=id=>page.locator('[data-command="'+id+'"]');
   await control('north').click();
-  if(name==="Edge desktop"){
-
-   for(let j=0;j<1;j++){
-    const src=(await page.locator('.flight-shell').screenshot({type:'jpeg',quality:73,scale:'css'})).toString('base64');
-    for(let i=0;i<src.length;i+=2000)console.log('FLIGHT'+j+':'+src.slice(i,i+2000));
-   }
-  }
-  const valid=await page.evaluate(()=>{
+  const collisions=await page.evaluate(()=>{
    const box=s=>document.querySelector(s).getBoundingClientRect();
    const labels=[...document.querySelectorAll('.flight-legend,.flight-tick')].map(e=>e.getBoundingClientRect());
    const overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
    const board=box('.flight-grid');
-   return labels.every((a,i)=>a.top>=board.top&&a.bottom<=board.bottom&&a.left>=board.left&&a.right<=board.right&&
-    !labels.slice(i+1).some(b=>overlap(a,b)))&&!overlap(box('.flight-ship'),box('.flight-legend:last-of-type'));
+   const problems=[];
+   labels.forEach((a,i)=>{
+    if(a.top<board.top||a.bottom>board.bottom||a.left<board.left||a.right>board.right)problems.push('outside '+i);
+    labels.forEach((b,j)=>{if(j>i&&overlap(a,b))problems.push([i,j]);});
+   });
+   if(overlap(box('.flight-ship'),box('.flight-legend:last-of-type')))problems.push('ship and Im');
+   return problems;
   });
-  assert(valid,name+' overlapping marks at 5i');
+  assert.deepEqual(collisions,[],name+' overlapping marks at 5i '+JSON.stringify(collisions));
   assert.equal(await page.locator('.flight-ship animateTransform').count(),0);
   await page.emulateMedia({reducedMotion:'no-preference'});
   await control('east').click();

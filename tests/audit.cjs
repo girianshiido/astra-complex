@@ -94,3 +94,28 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   }
  }
 }
+
+// Independent reachability in at most d steps, without using the generator's search.
+{
+ const source=fs.readFileSync(path.join(__dirname,'..','flight.js'),'utf8');
+ const E=new Function(source.split('const AstraFlight =')[0]+'return AstraFlightEngine')();
+ for(const track of ['first','terminal','expert'])for(const level of [1,2,3]){
+  for(const [wins,d] of [2,3,5,6,7].entries()){
+   assert.equal(E.minimum(wins),d);
+   for(const random of [()=>0,()=>.5,()=>.999999]){
+    const q=E.make(track,level,random,d);
+    let reachable=new Set([q.start.join()]);
+    for(let step=0;step<d;step++){
+     assert(!reachable.has(q.target.join()));
+     for(const key of [...reachable])for(const op of E.available(track,level)){
+      const w=op.fn(key.split(',').map(Number));
+      if(E.inside(w))reachable.add(w.join());
+     }
+    }
+    assert(reachable.has(q.target.join()));
+    assert.equal(q.path.length,d);
+    assert.equal(q.optimal,d);assert.equal(q.fuel,d+1);
+   }
+  }
+ }
+}
