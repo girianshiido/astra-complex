@@ -1,3 +1,7 @@
+## Version 5.3.3
+
+Une règle commune aligne les formules sur le texte. Les tests de navigateur mesurent les écarts de ligne de base et vérifient le centrage des formules isolées. La méthode et ses limites figurent dans [l’audit](AUDIT.md).
+
 ## Version 5.3.2
 
 La fiche Module sépare la définition géométrique de la formule. La formule et son exemple sont centrés et les carrés des variables partagent la même hauteur minimale de base.

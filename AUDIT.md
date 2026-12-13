@@ -99,6 +99,14 @@ Le vaisseau pivote du plus petit angle vers sa destination puis se déplace. Une
 - `node tests/browser.cjs` utilise Chromium et WebKit. `node tests/browser.cjs --edge` utilise Microsoft Edge installé sur Windows. Le fichier `.github/workflows/test.yml` décrit les dépendances.
 - Chaque moteur parcourt les formats 1 366 × 768, 375 × 667 et 667 × 375. Pour chaque format, le test inspecte les 23 fiches, 69 questions avec leurs corrections dans les deux notations, puis valide les 16 cas de saisie des parties réelle et imaginaire.
 
+## Alignement vertical depuis la version 5.3.3
+
+Les formules MathML dans une phrase héritent de la ligne de base du texte. Une formule trop large qui doit être réduite est placée à part. La fiche Module sépare la définition, la formule générale et l’exemple.
+
+Dans chaque configuration, un témoin volontairement décalé de 6 pixels doit déclencher une alerte. Le test ajoute ensuite des repères temporaires de hauteur 1 pixel dans le texte et dans la ligne MathML. Un écart supérieur à 1,5 pixel CSS fait échouer le contrôle. Les repères sont retirés après chaque mesure. Le test vérifie séparément le centrage des formules isolées et la hauteur des deux exposants du module.
+
+Le contrôle s’applique aux fiches, consignes, réponses expliquées, étapes de correction, lectures des deux laboratoires et indications de pilotage et d’amarrage. Il couvre un échantillon de questions reproductible et ne mesure pas tous les tracés internes des polices ni les libellés dessinés dans les figures.
+
 ## Limites de l’audit
 
 Les tests échantillonnent les exercices. Les mesures de débordement ne garantissent pas la lisibilité de chaque glyphe sur chaque appareil. Les formats mobiles sont émulés. Les niveaux de quelques entraînements, notamment l’addition et les triangles, diffèrent encore surtout par les données numériques. Leur difficulté réelle reste à mesurer en classe.

@@ -101,13 +101,9 @@ math.astra-math,math.astra-math *,.math-fit,.math-fit>span{transition-property:n
  .mission-question .trig-options:not(.trig-compact) button{padding-inline:18px 5px}
 }
 
-/* Inline expressions must share the prose baseline, even with superscripts and arrows. */
-.mission-question :is(.trig-prompt,.mission-instruction,.feedback-method li,.feedback-heading) math.astra-math,
-.skill-guide math.astra-math{vertical-align:baseline}
 .mission-question h2:not(.trig-question),.mission-question .trig-operand,
 .mission-feedback li{overflow:visible}
 .mission-question h2:not(.trig-question){display:flex;align-items:center;justify-content:center}
-.mission-question :is(.mission-options button,.trig-operand) math.astra-math{vertical-align:baseline}
 
 /* Only the page scrolls. Leave room for exponent ink without native scroll indicators. */
 .mission-question :is(.trig-operand,.mission-options button,math.astra-math),
@@ -151,6 +147,11 @@ math.astra-math,math.astra-math *,.math-fit,.math-fit>span{transition-property:n
 }
 
 .skill-formula,.skill-formula + .skill-example p{
- display:flex;justify-content:center;align-items:center;padding-block:.3em;line-height:normal
+ display:block;text-align:center;padding-block:.3em;line-height:normal
 }
 .skill-guide .skill-formula math.astra-math{font-size:1.28em}
+
+/* A scaled equation takes a separate line instead of centering its bounding box on prose. */
+:is(.skill-guide p,.feedback-method li,.feedback-heading strong,.trig-prompt) .math-fit{
+ display:block;margin-block:.25em
+}

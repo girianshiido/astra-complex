@@ -298,6 +298,40 @@ async function matrix(browser,name,url,viewports){
    const report=await page.evaluate(()=>{
     let count=0,guides=0;
     const issues=[];
+    // Measure both baselines in the same line box. Empty inline blocks and
+    // depth-zero MathML spaces have their baseline at the bottom edge.
+    let baselines=0,maxOffset=0;
+    function inlineAudit(id,selector){
+     const probes=[];
+     for(const parent of document.querySelectorAll(selector)){
+      // An isolated formula is checked for centering, not alignment with absent prose.
+      if(parent.childNodes.length===1&&parent.firstElementChild?.matches('math')){
+       const box=parent.getBoundingClientRect(),eq=parent.firstElementChild.getBoundingClientRect();
+       if(getComputedStyle(parent).textAlign==='center'&&Math.abs(eq.left+eq.right-box.left-box.right)>2)
+        issues.push([id,'off-center',eq.left,box.left]);
+       continue;
+      }
+      for(const math of parent.querySelectorAll(':scope > math.astra-math')){
+       const row=math.firstElementChild;
+       if(!row||!math.getBoundingClientRect().width)continue;
+       const probe=document.createElementNS(math.namespaceURI,'mspace');
+       probe.setAttribute('width','0px');probe.setAttribute('height','1px');probe.setAttribute('depth','0px');
+       const marker=document.createElement('span');
+       marker.style.cssText='display:inline-block;width:0;height:1px;vertical-align:baseline;padding:0;margin:0;border:0';
+       const end=marker.cloneNode();
+       math.before(marker);math.after(end);row.append(probe);
+       probes.push({math,probe,marker,end});
+      }
+     }
+     for(const {math,probe,marker,end} of probes){
+      const y=probe.getBoundingClientRect().bottom;
+      // Either marker may wrap independently at a line break.
+      const offset=Math.min(...[marker,end].map(el=>Math.abs(el.getBoundingClientRect().bottom-y)));
+      maxOffset=Math.max(maxOffset,offset);baselines++;
+      if(offset>1.5&&issues.length<12)issues.push([id,'baseline',math.textContent,offset]);
+     }
+     for(const {probe,marker,end} of probes){probe.remove();marker.remove();end.remove();}
+    }
     const inspect=(id,selector)=>{
      const elements=[...document.querySelectorAll(selector)];
      for(const frame of document.querySelectorAll('#missionScreen.active .math-fit,#homeScreen.active .math-fit')){
@@ -310,9 +344,29 @@ async function matrix(browser,name,url,viewports){
       if(/[§^]|undefined|NaN/.test(el.textContent))issues.push([id,'raw expression',el.textContent]);
      }
     };
+    // Negative control: reject a deliberately lowered radical before inspecting real content.
+    const control=document.createElement('p');
+    control.id='baseline-control';
+    control.innerHTML='Ainsi '+AstraTypography.expression('|z| = √(a² + b²)')+'.';
+    document.body.append(control);
+    control.querySelector('math').style.verticalAlign='-6px';
+    inlineAudit('control','#baseline-control');
+    control.remove();
+    if(issues.length!==1||issues[0][1]!=='baseline')throw Error('Baseline probe missed a displaced formula');
+    issues.length=0;baselines=0;maxOffset=0;
+    openLab();
+    inlineAudit('lab','#labRuleText');
+    document.querySelector('#openAdvancedLab').click();
+    for(const op of ['add','sub','mul','div']){
+     document.querySelector('[data-geo-op="'+op+'"]').click();
+     inlineAudit('geometry '+op,'#geoRule,#geoFormula');
+    }
+    AstraFlight.open('dock');inlineAudit('dock','.flight-readout span');
+    AstraFlight.open('flight');inlineAudit('flight','.flight-readout span');
     goHome();AstraMenu.panel('training');
     for(const engine of [AstraMath,AstraTrig,AstraAdvanced])for(const t of engine.types){
      guideFor(t);
+     inlineAudit(t,".skill-rule,.skill-example p,.skill-formula");
      for(const formula of document.querySelectorAll('.skill-guide math')){
       if(getComputedStyle(formula).verticalAlign!=='baseline')issues.push([t,'inline baseline']);
      }
@@ -338,8 +392,10 @@ async function matrix(browser,name,url,viewports){
       const q=engine.make(t,l);
       for(const style of ['compact','expanded']){
        exercise(q,style);
+       inlineAudit(t+l+style,'.trig-prompt,.mission-instruction');
        inspect(t+l+style,'.mission-question,.mission-question h2,.trig-operand,.mission-options button,.trig-prompt,#missionForm');
        document.querySelector('#missionSkip').click();
+       inlineAudit(t+l+style,'.feedback-heading strong,.feedback-method li');
        inspect(t+l+style,'.feedback-heading strong,.feedback-method li');
        count++;
       }
@@ -363,10 +419,10 @@ async function matrix(browser,name,url,viewports){
      document.querySelector('#missionForm').requestSubmit();
      if(!document.querySelector('.mission-feedback.success'))throw Error(t+i+' validation');
     }
-    return {count,guides,issues};
+    return {count,guides,issues,baselines,maxOffset};
    });
    console.log(name,orientation,'math matrix',JSON.stringify(report));
-   assert.equal(report.count,138);assert.equal(report.guides,23);
+   assert(report.baselines>200);assert.equal(report.count,138);assert.equal(report.guides,23);
    assert.deepEqual(report.issues,[]);
   }
   assert.deepEqual(errors,[]);
