@@ -158,3 +158,8 @@ math.astra-math,math.astra-math *,.math-fit,.math-fit>span{transition-property:n
 /* A glyph's hit area can extend outside its MathML box in Edge.
    Only the enclosing controls handle clicks on formula labels. */
 button math.astra-math,button math.astra-math *,button .astra-conjugate{pointer-events:none}
+
+/* Keep the level number legible even at the 10–12px compact sizes. */
+#startCampaign small{word-spacing:.22em}
+.prereq h4,.skill-tile .mission-mastery,.level-copy strong,
+.mission-tag,.result-message,#trainNext{word-spacing:.14em}

@@ -78,7 +78,17 @@ async function session(browser,name,viewport,url){
   assert.match(await page.locator('#missionScreen .mission-tag').textContent(),/Partie réelle/);
   const correct=await page.evaluate(()=>{const registry=JSON.parse(localStorage.getItem('astra-player-registry-v1'));const profile=JSON.parse(localStorage.getItem('astra-player:'+registry.active+':astra-missions-v3'));const q=profile.pendingCampaign.first['aurora:1'].questions[0];return q.options.findIndex(x=>JSON.stringify(x)===JSON.stringify(q.answer));});
   await page.locator('[data-choice="'+correct+'"]').click();await visible(page,'.auto-next');await page.waitForFunction(()=>document.querySelector('.mission-tag')?.textContent.includes('Partie imaginaire'));await layout(page,name+' auto advance');
-  await page.reload();await visible(page,'#titlePlay');await page.locator('#titlePlay').click();await page.locator('#mapAccess').click();await page.locator('#continueCampaign').click();
+  await page.reload();await visible(page,'#titlePlay');await page.locator('#titlePlay').click();await visible(page,'#startCampaign');
+  assert.equal(await page.locator('#startCampaign strong').textContent(),'Reprendre la mission');
+  const subtitle=page.locator('#startCampaign small');
+  assert.equal(await subtitle.textContent(),'Aurore · niveau\u00a01');
+  const gap=await subtitle.evaluate(el=>{
+   const range=document.createRange(),node=el.firstChild,end=node.length;
+   range.setStart(node,end-2);range.setEnd(node,end-1);
+   return range.getBoundingClientRect().width;
+  });
+  assert(gap>=3.5,name+' resume level gap '+gap+'px');
+  await page.locator('#mapAccess').click();await page.locator('#continueCampaign').click();
   assert.match(await page.locator('#missionScreen .mission-tag').textContent(),/Partie imaginaire/);
   await page.locator('#missionQuit').click();await visible(page,'#campaignPanel');await page.locator('#campaignPanel [data-menu-back]').click();await page.locator('#discoverButton').click();
   await page.locator('#missionManual').check();await page.locator('[data-mission="real"]').click();await page.locator('[data-train-level="1"]').click();await visible(page,'#missionForm');
@@ -398,6 +408,11 @@ async function matrix(browser,name,url,viewports){
     goHome();AstraMenu.panel('training');
     for(const engine of [AstraMath,AstraTrig,AstraAdvanced])for(const t of engine.types){
      guideFor(t);
+     for(const button of document.querySelectorAll('[data-train-level]')){
+      const label=button.querySelector('.level-copy strong');
+      if(!label.textContent.startsWith('Niveau\u00a0'+button.dataset.trainLevel+' ·')||parseFloat(getComputedStyle(label).wordSpacing)<1)
+       issues.push([t,'level spacing',label.textContent]);
+     }
      inlineAudit(t,".skill-rule,.skill-example p,.skill-formula");
      for(const formula of document.querySelectorAll('.skill-guide math')){
       if(!/^["']?Astra Math/.test(getComputedStyle(formula).fontFamily))issues.push([t,'wrong math family']);

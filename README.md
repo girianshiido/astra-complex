@@ -1,3 +1,7 @@
+## Version 5.4.1
+
+Le bouton « Reprendre la mission » affiche désormais « Aurore · niveau 1 » avec une espace insécable renforcée entre le mot et le numéro. Cette séparation s’applique aussi aux autres libellés de niveau.
+
 ## Version 5.4.0
 
 Astra Complex embarque ses polices et les conserve dans le cache hors ligne. À la première visite, le jeu télécharge environ 966 Kio de polices depuis son propre domaine. Les profils et les résultats sont conservés.
