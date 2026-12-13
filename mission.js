@@ -19,7 +19,11 @@ const AstraMath = (function mathEngine(){
   const v=type==="add"?b+d:type==="sub"?b-d:type==="mul"?a*d+b*c:b*c-a*d;
   const den=type==="quot"?c*c+d*d:1,answer=[f(u,den),f(v,den)],s={add:"+",sub:"−",mul:"×",quot:"/"}[type];
   const reverse=(x,y)=>x&&y?z(0,y)+(x<0?" − ":" + ")+Math.abs(x):z(x,y);
-  const q=l===3&&type!=="quot"?"("+reverse(a,b)+") "+s+" ("+reverse(c,d)+")":"("+z(a,b)+") "+s+" ("+z(c,d)+")",marked=t=>"§"+t+"§";
+  const format=l===3&&type!=="quot"?reverse:z;
+  const left=format(a,b),right=format(c,d),marked=t=>"§"+t+"§";
+  const q=AstraTypography.operation(left,s,right);
+  // Keep the historical grouping in the review key only.
+  const id=type+"|("+left+") "+s+" ("+right+")";
   const factor=x=>x<0?"("+x+")":String(x);
   const product=(x,y)=>factor(x)+" × "+factor(y);
   const steps=type==="add"||type==="sub"?[
@@ -38,7 +42,7 @@ const AstraMath = (function mathEngine(){
   const wrong=[[f(u,den),f(-v,den)],[f(v,den),f(u,den)],[f(a-c,den),f(b-d,den)],[f(a*c+b*d,den),f(a*d-b*c,den)]],options=[answer],used=new Set([JSON.stringify(answer)]);
   for(const w of wrong){if(!used.has(JSON.stringify(w))){used.add(JSON.stringify(w));options.push(w);}if(options.length===4)break;}
   let j=1;while(options.length<4){const w=[String(j++),answer[1]],k=JSON.stringify(w);if(!used.has(k)){used.add(k);options.push(w);}}
-  return {type,level:l,question:q,answer,options:shuffle(options),steps,id:type+"|"+q,data:{a,b,c,d}};
+  return {type,level:l,question:q,answer,options:shuffle(options),steps,id,data:{a,b,c,d}};
  }
 
  // A shuffled cycle, so even short sessions cover each obstacle once.
@@ -158,7 +162,7 @@ const AstraMath = (function mathEngine(){
    do{a=rnd(-3*l,3*l);b=rnd(-3*l,3*l);c=rnd(-l-1,l+1);d=rnd(-l-1,l+1);den=c*c+d*d;u=a*c+b*d;v=b*c-a*d;}while(!den||!c||!d||(!a&&!b)|| (l===1?(Math.abs(c)!==1||Math.abs(d)!==1||u%den||v%den):(u%den===0&&v%den===0)));
    p.data={a,b,c,d};p.question="("+z(a,b)+") / ("+z(c,d)+")";p.answer=[f(u,den),f(v,den)];
    p.wrong=[[f(u,den),f(-v,den)],[f(a*c-b*d,den),f(b*c+a*d,den)],[String(u),String(v)],[f(v,den),f(u,den)]];
-   p.steps=["On multiplie le numérateur et le dénominateur par le conjugué §"+z(c,-d)+"§.","Au numérateur, on obtient §"+z(u,v)+"§.","Au dénominateur, §("+c+")² + ("+d+")² = "+den+"§.","On simplifie §("+z(u,v)+")/("+den+")§ et on obtient §"+z(...p.answer)+"§."];
+   p.steps=["On multiplie le numérateur et le dénominateur par le conjugué §"+z(c,-d)+"§.","Au numérateur, on obtient §"+z(u,v)+"§.","Au dénominateur, §"+(c<0?"("+c+")":c)+"² + "+(d<0?"("+d+")":d)+"² = "+den+"§.","On simplifie §("+z(u,v)+")/("+den+")§ et on obtient §"+z(...p.answer)+"§."];
   }
   if(["conj","mod","arg"].includes(type))p.data={a,b};
   const key=x=>JSON.stringify(x);const used=new Set([key(p.answer)]);const opts=[p.answer];
@@ -488,6 +492,10 @@ const AstraMath = (function mathEngine(){
  function freeResponse(q){return q.mode!=="classification"&&(run.manual||q.level===3&&["real","imag"].includes(q.type));}
  function render(){
   const p=run.questions[run.index];run.answered=false;
+  // Old saved questions already encode the order of terms. Retain it when resuming.
+  if(["add","sub","mul"].includes(p.type)){
+   p.question=p.question.replace(/\(([^()]+)\) ([+−×]) \(([^()]+)\)/,(_,x,op,y)=>AstraTypography.operation(x,op,y));
+  }
   if(p.type==="linear"||p.type==="quadratic")AstraAdvanced.refreshEquation(p);
   const trig=trigTypes.includes(p.type),advanced=advancedTypes.includes(p.type),polar=trig&&p.type!=="toAlg";
   const free=freeResponse(p);

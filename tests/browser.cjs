@@ -214,6 +214,12 @@ async function matrix(browser,name,url,viewports){
   assert.equal(await page.locator('.mission-question h2 math').textContent(),'2z=1+i');
   await page.locator('#missionSkip').click();
   assert.equal(await page.locator('.feedback-method li mfrac').first().textContent(),'1+i2');
+  await page.evaluate(()=>{
+   const q=AstraMath.arithmetic('add',1,1,2,2,0);
+   q.question='(1 + 2i) + (2)';
+   exercise(q,'compact');
+  });
+  assert.equal(await page.locator('.mission-question h2 math').textContent(),'(1+2i)+2');
   // Drive five real rounds, with all nine operations available by round three.
   const distances=await page.evaluate(()=>{
    const make=AstraFlightEngine.make;
@@ -256,6 +262,9 @@ async function matrix(browser,name,url,viewports){
     goHome();AstraMenu.panel('training');
     for(const engine of [AstraMath,AstraTrig,AstraAdvanced])for(const t of engine.types){
      guideFor(t);
+     for(const formula of document.querySelectorAll('.skill-guide math')){
+      if(getComputedStyle(formula).verticalAlign!=='baseline')issues.push([t,'inline baseline']);
+     }
      if(t==='conj'){
       const glyphs=document.querySelectorAll('.skill-guide math .astra-conjugate');
       if(glyphs.length!==2)issues.push(['conj','missing glyphs',glyphs.length]);

@@ -5,6 +5,12 @@ const AstraTypography = (function typography(){
  const conjugate='<svg class="astra-conjugate" viewBox="0 0 24 28" role="img" aria-label="Conjugué de z" focusable="false" fill="currentColor">'+
   '<rect x="2.5" y="3" width="19" height="1.7"/>'+
   '<path d="M6 9H21L20.7 10.4 6.7 23.3H13.6Q17 23.3 18.6 19H20L18.3 25H3L3.3 23.6 17.3 10.7H11Q7.8 10.7 6.1 14.5H4.6Z"/></svg>';
+ // Operands are formatted algebraic numbers, including reversed forms such as 2i + 1.
+ function operation(left,sign,right){
+  if(sign==="÷"||sign==="/")return "("+left+") / ("+right+")";
+  const group=(term,second)=>/ [−+-] /.test(term)||(second&&/^[−-]/.test(term))?"("+term+")":term;
+  return group(left,false)+" "+sign+" "+group(right,true);
+ }
  function nodes(input){
   let s=String(input).trim(),out=[],m;
   function balanced(str,start){let depth=0;for(let j=start;j<str.length;j++){if(str[j]==="(")depth++;else if(str[j]===")"&&--depth===0)return j;}return -1;}
@@ -83,5 +89,5 @@ const AstraTypography = (function typography(){
   if(/^[0-9abizπ√|(\[+\-−]/u.test(s)&&!/[^0-9abizπ√|()[\]+\-−×÷=≈;:.,\s²³⁴^/̄°]/u.test(s.replace(/arg|Re|Im/g,"")))return s.endsWith(".")?expression(s.slice(0,-1))+".":expression(s);
   return prose(s);
  }
- return {expression,mixed,nodes,frac,wrap,conjugate};
+ return {expression,mixed,nodes,frac,wrap,conjugate,operation};
 })();

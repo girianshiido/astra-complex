@@ -1,3 +1,7 @@
+## Version 5.2.7
+
+Les opérations groupent les sommes et les différences, ainsi que les termes négatifs après un opérateur. Les réels et les imaginaires purs positifs s’écrivent sans parenthèses. Les formules des fiches s’alignent sur le texte et les énoncés ajustés à la largeur du téléphone ne créent plus de zone de défilement interne.
+
 ## Version 5.2.6
 
 La règle et l’exemple de la fiche Conjugué utilisent le même symbole vectoriel que le pilotage orbital. Les énoncés et les corrections en bénéficient également.

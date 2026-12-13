@@ -107,6 +107,22 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   count++;
  }});
  // The review key is stable across the change to conventional real multipliers.
+ for(const [op,level,args,expected] of [
+  ["add",1,[1,2,2,0],"(1 + 2i) + 2"],
+  ["sub",1,[0,-1,2,0],"−i − 2"],
+  ["add",2,[0,3,0,1],"3i + i"],
+  ["sub",2,[3,0,0,-2],"3 − (−2i)"],
+  ["mul",1,[0,1,1,2],"i × (1 + 2i)"],
+  ["mul",2,[-2,0,0,-1],"−2 × (−i)"],
+  ["sub",3,[1,-2,0,3],"(−2i + 1) − 3i"],
+  ["add",3,[0,0,1,-1],"0 + (−i + 1)"]
+ ]){
+  const q=M.arithmetic(op,level,...args);
+  assert.equal(q.question,expected);
+  assert.equal(Y.mixed(q.question),Y.expression(expected));
+ }
+ assert.equal(M.arithmetic("add",1,1,2,2,0).id,"add|(1 + 2i) + (2)");
+ assert(Y.expression(Y.operation("2","÷","i")).includes("<mfrac>"));
  const random=P.random;
  try{
   for(const [index,lhs] of ["−3z","−2z","−z","z","2z","3z"].entries()){

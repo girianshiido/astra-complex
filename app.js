@@ -111,18 +111,8 @@ function formatComplex(z, html = false) {
   return `${rawNumber(z.re)} ${z.im < 0 ? "−" : "+"} ${coefficient}${i}`;
 }
 
-function parenthesize(z, html = false) {
-  const value = formatComplex(z, html);
-  return z.re !== 0 && z.im !== 0 || z.re < 0 || z.im < 0 ? `(${value})` : value;
-}
-
-function formatExpression(problem) {
-  const a = parenthesize(problem.a, true);
-  const b = parenthesize(problem.b, true);
-  if (problem.op === "÷") {
-    return AstraTypography.expression(`(${formatComplex(problem.a)}) / (${formatComplex(problem.b)})`);
-  }
-  return AstraTypography.expression(`${parenthesize(problem.a)} ${problem.op} ${parenthesize(problem.b)}`);
+function formatExpression({a, op, b}) {
+  return AstraTypography.expression(AstraTypography.operation(formatComplex(a), op, formatComplex(b)));
 }
 
 function nonZeroComplex(limit, allowPure = true) {
