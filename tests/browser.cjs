@@ -54,6 +54,14 @@ async function session(browser,name,viewport,url){
   assert.equal(await page.locator('#missionForm input').count(),1);
   await page.locator('#missionForm input').fill('0');await page.locator('#missionForm button[type=submit]').click();await visible(page,'#missionFeedback .mission-feedback');await layout(page,name+' manual');
   await page.locator('#missionQuit').click();await visible(page,'#trainingPanel');await page.locator('#trainingPanel [data-menu-back]').click();await page.locator('#menuSpecial').click();await page.locator('#specialFlight').click();await visible(page,'.flight-grid');await layout(page,name+' flight');
+  if(name==="Edge desktop"){
+   await page.evaluate(()=>AstraFlight.open('flight'));
+   for(let j=0;j<2;j++){
+    const src=(await page.locator('.flight-shell').screenshot({type:'jpeg',quality:73,scale:'css'})).toString('base64');
+    for(let i=0;i<src.length;i+=2000)console.log('FLIGHT'+j+':'+src.slice(i,i+2000));
+    await page.locator('[data-command="east"]').click();
+   }
+  }
   assert.equal(errors.length,0,errors.join('\n'));
   if(name.startsWith('Chromium')){
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:20000});

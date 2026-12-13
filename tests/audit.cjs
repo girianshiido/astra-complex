@@ -12,7 +12,24 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const q=engine.make(type,l),d=q.data||{},v=q.answer;
   assert(q.options.length===4&&new Set(q.options.map(key)).size===4&&q.options.some(x=>key(x)===key(v)),"options "+type);
   assert(new Set(q.options.map(x=>Y.mixed(T.formatNotation(engine.display(q,x))))).size===4,"rendered choices "+type);
-  if(["real","imag"].includes(type)){assert(close(rat(q.answer),type==="real"?d.a:d.b),"real/imag exact");assert(M.parse(q,[q.answer])===q.answer,"real/imag manual");assert(M.parse(q,["i"])===null,"imaginary part is real");if(type==="imag"&&q.answer!=="0"){const term=M.z("0",q.answer);assert(q.options.includes(term),"imaginary term distractor");assert(term!==q.answer,"distractor not correct");assert(M.parse(q,[term])===null,"imaginary term rejected in numeric parser");}}
+  if(["real","imag"].includes(type)){
+   const number=s=>s.includes("√")?A.rv(T.parseRoot(s)):rat(s);
+   assert(!/[×÷]|\)\s*\//.test(q.question),"no premature complex operations");
+   assert(close(number(d.A),d.a)&&close(number(d.B),d.b));
+   if(Array.isArray(v)){
+    assert.deepEqual(v,[d.A,d.B]);
+    assert.deepEqual(M.parse(q,q.mode==="pair"?v:[M.z(...v)]),v,"inverse input");
+   }else{
+    assert(close(number(v),type==="real"?d.a:d.b),"real/imag exact");
+    assert.equal(M.parse(q,[v]),v,"real/imag manual");
+    assert.equal(M.parse(q,["i"]),null,"imaginary part is real");
+    if(type==="imag"&&v!=="0"){
+     const term=M.z("0",v);
+     assert(q.options.includes(term),"imaginary term distractor");
+     assert.equal(M.parse(q,[term]),null);
+    }
+   }
+  }
   if(engine===A)assert(key(A.parse(q,A.manualValues(q,v)))===key(v),"manual input "+type);
   if(["add","sub","mul","quot"].includes(type)){const {a,b,c,d:e}=d,den=c*c+e*e,expected=type==="add"?[a+c,b+e]:type==="sub"?[a-c,b-e]:type==="mul"?[a*c-b*e,a*e+b*c]:[(a*c+b*e)/den,(b*c-a*e)/den];assert(v.every((x,i)=>close(rat(x),expected[i])),"arithmetic "+type);}
   if(type==="linear"){const [x,y]=v.map(A.rv);assert(close(d.a*x-d.b*y,d.c)&&close(d.b*x+d.a*y,d.d),"linear");}
@@ -41,8 +58,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  storage.delete("astra-reset-4.4");storage.set("astra-player:p2:astra-flight-v1","{}");storage.set("unrelated-game","keep");new Function("document","window","localStorage","location","confirm",p)({querySelector:s=>get(s.slice(1)),getElementById:get,createElement:()=>({})},{},localStorage,{reload(){}},()=>true);assert(storage.get("astra-reset-4.4")==="done"&&!storage.has("astra-player:p2:astra-flight-v1")&&storage.get("unrelated-game")==="keep","one-time scoped reset");
  const patched=m.replace('screens.mission=root;window.AstraCampaign=', 'window.audit={start,answer,finish,run:()=>run,profile:()=>profile};screens.mission=root;window.AstraCampaign='),store=new Map();
  function boot(track="expert"){
-  const nodes=new Map();function elem(s){if(!nodes.has(s))nodes.set(s,{innerHTML:"",textContent:"",hidden:false,style:{},classList:{contains:()=>true,add(){},remove(){}},querySelector:k=>elem(s+" "+k),querySelectorAll:()=>[],addEventListener(){},scrollIntoView(){},focus(){}});return nodes.get(s);}
-  const document={querySelector:elem,addEventListener(){},hidden:false},window={scrollTo(){}};const timers=[];
+  const nodes=new Map();function elem(s){if(!nodes.has(s))nodes.set(s,{innerHTML:"",textContent:"",hidden:false,style:{},classList:{contains:()=>true,add(){},remove(){}},querySelector:k=>elem(s+" "+k),querySelectorAll:()=>[],addEventListener(){},setAttribute(){},append(){},insertBefore(){},scrollIntoView(){},focus(){}});return nodes.get(s);}
+  const document={createElement:elem,querySelector:elem,addEventListener(){},hidden:false},window={scrollTo(){}};const timers=[];
   const AstraPlayers={track:()=>track,current:()=>({name:"Test",avatar:1}),avatarUrl:()=>"avatar",store:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))}};
   new Function("document","window","AstraPlayers","AstraSound","AstraVisual","screens","showScreen","goHome","matchMedia","setInterval","confirm","setTimeout",progress+t+a+y+patched)(document,window,AstraPlayers,{play(){}},{attach(){}},{},()=>{},()=>{},()=>({matches:false}),()=>{},()=>true,(fn,ms)=>{timers.push({fn,ms});});
   return {api:window.audit,elem,timers};
