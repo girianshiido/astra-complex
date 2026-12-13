@@ -29,6 +29,29 @@ const AstraAdvanced = (function advancedEngine(){
  const poly=(a,b,c)=>(a===1?"":a)+"z²"+(b?(b<0?" − ":" + ")+(Math.abs(b)===1?"":Math.abs(b))+"z":"")+(c?(c<0?" − ":" + ")+Math.abs(c):"");
  function family(r,t,n){let first=angle(t),step=angle(f(2,n));return "{"+(r==="1"?"":radical(r))+"e^(i("+(t==="0"?"":first+" + ")+step+"k)) ; k = 0, …, "+(n-1)+"}"}
  function setText(v){let a=z(v.slice(0,2)),b=z(v.slice(2));return "{"+a+(a===b?"":" ; "+b)+"}"}
+ const integerComplex=(a,b)=>z([sq(String(a)),sq(String(b))]);
+ const factor=n=>n<0?"(−"+Math.abs(n)+")":String(n);
+ // A real multiplier is a single term. Group sums, including those with a negative real part.
+ function linearText({a,b,c,d},answer){
+  const coefficient=integerComplex(a,b),rhs=integerComplex(c,d);
+  const lhs=b?"("+coefficient+")z":a===1?"z":a===-1?"−z":coefficient+"z";
+  const question=fmt(lhs+" = "+rhs);
+  const solution=fmt("z = "+z(answer))+".";
+  if(!b&&a===1)return {question,steps:["L’inconnue est déjà isolée. On lit directement "+solution]};
+  if(!b&&a===-1)return {question,steps:["On prend l’opposé des deux membres. On obtient "+solution]};
+  const steps=["On divise les deux membres par "+fmt(coefficient)+" pour isoler "+fmt("z")+".",
+   fmt("z = ("+rhs+") / ("+coefficient+")")+"."];
+  if(b)steps.push("On multiplie le numérateur et le dénominateur par "+fmt(integerComplex(a,-b))+", le conjugué du coefficient de "+fmt("z")+".");
+  steps.push("Donc "+solution);
+  return {question,steps};
+ }
+ const discriminantStep=({a,b,c,delta})=>"Le discriminant vaut "+fmt("Δ = "+factor(b)+"² − 4 × "+(a===1?"":a+" × ")+factor(c)+" = "+delta)+".";
+ // Saved challenges and reviews carry their original text. Preserve their keys and answers.
+ function refreshEquation(p){
+  if(!p.data)return;
+  if(p.type==="linear")Object.assign(p,linearText(p.data,p.answer));
+  if(p.type==="quadratic")p.steps[0]=discriminantStep(p.data);
+ }
  function make(type,l){
   const k=pick(angles(l)),r=pick(radii(l)),t=f(k,12),v=coords(r,k);
   let p={type,level:l,kind:"advanced",question:"",prompt:"",steps:[],answer:null,mode:"polar",fields:rootFields},wrong=[],data={};
@@ -59,9 +82,8 @@ const AstraAdvanced = (function advancedEngine(){
    wrong=[[mul(rho,"4"),initial],[rho,mul(initial,"-1")],[rho,f(1,3*n)],[mul(rho,"9"),initial]];data={n,w,t,rho};
   }else if(type==="linear"){
    const a=pick([-3,-2,-1,1,2,3]),b=l===1?0:l===2?pick([-1,1])*Math.abs(a):pick([-3,-2,-1,1,2,3]),c=rnd(-6,6),d=rnd(-6,6),den=a*a+b*b;
-   p.mode="complex";p.fields=complexFields;p.question=fmt("("+z([sq(String(a)),sq(String(b))])+")z = "+z([sq(String(c)),sq(String(d))]));p.prompt="Résolvez dans §ℂ§.";
+   p.mode="complex";p.fields=complexFields;p.prompt="Résolvez dans §ℂ§.";
    p.answer=[sq(f(a*c+b*d,den)),sq(f(a*d-b*c,den))];
-   p.steps=["On divise par le coefficient non nul : "+fmt("z = ("+z([sq(String(c)),sq(String(d))])+") / ("+z([sq(String(a)),sq(String(b))])+")")+".","Si nécessaire, on multiplie par le conjugué du dénominateur.","Donc "+fmt("z = "+z(p.answer))+"."];
    wrong=[[neg(p.answer[0]),p.answer[1]],[p.answer[0],neg(p.answer[1])],[p.answer[1],p.answer[0]]];data={a,b,c,d};
   }else if(type==="square"){
    const a=pick(l===1?[-25,-16,-9,-4,-1,0,1,4,9,16,25]:l===2?[-7,-5,-3,-2,2,3,5,7]:[-28,-18,-12,-8,8,12,18,28]);
@@ -80,7 +102,7 @@ const AstraAdvanced = (function advancedEngine(){
    }
    p.mode="roots";p.fields=["Re(z₁)","Im(z₁)","Re(z₂)","Im(z₂)"];p.question=fmt(poly(a,b,c)+" = 0");p.prompt="Résolvez dans §ℂ§.";p.answer=canonical(roots);
    const v1=p.answer.slice(0,2),v2=p.answer.slice(2,4);
-   p.steps=["Le discriminant vaut "+fmt("Δ = ("+b+")² − 4 × "+a+" × ("+c+") = "+delta)+".",delta<0?"Comme §Δ§ est négatif, les racines sont conjuguées : "+fmt("z = ("+(-b)+" ± i√"+(-delta)+") / ("+(2*a)+")")+".":delta===0?"Le discriminant est nul : la racine est double.":"Le discriminant est positif : les deux racines sont réelles.", "L’ensemble des solutions est "+fmt(setText(p.answer))+"."];
+   p.steps=[discriminantStep({a,b,c,delta}),delta<0?"Comme §Δ§ est négatif, les racines sont conjuguées : "+fmt("z = ("+(-b)+" ± i√"+(-delta)+") / ("+(2*a)+")")+".":delta===0?"Le discriminant est nul : la racine est double.":"Le discriminant est positif : les deux racines sont réelles.", "L’ensemble des solutions est "+fmt(setText(p.answer))+"."];
    wrong=[canonical([neg(v1[0]),v1[1],neg(v2[0]),v2[1]]),canonical([...v1,...v1]),canonical([v1[0],neg(v1[1]),v2[0],v2[1]]),canonical([v1[0],mul(v1[1],"4"),v2[0],mul(v2[1],"4")])];data={a,b,c};
   }else if(type==="affix"){
    const A=[rnd(-4,4),rnd(-4,4)],B=[rnd(-4,4),rnd(-4,4)];
@@ -117,6 +139,7 @@ const AstraAdvanced = (function advancedEngine(){
    p.answer=[String(ans)];p.steps=["Les affixes des vecteurs AB et AC sont "+fmt(z([sq(String(u)),sq(String(v))]))+" et "+fmt(z(w.map(x=>sq(String(x)))))+".","Les carrés des longueurs sont "+fmt("AB² = "+n1)+" et "+fmt("AC² = "+n2)+".","Le produit scalaire des deux vecteurs vaut "+fmt("("+u+") × ("+w[0]+") + ("+v+") × ("+w[1]+") = "+dot)+". "+(dot===0?"Les vecteurs sont orthogonaux.":"Les vecteurs ne sont pas orthogonaux."),"Conclusion : "+classNames[ans]+"."];wrong=[["0"],["1"],["2"],["3"]];data={A,B,C,ans};
   }
   p.data=data;
+  if(type==="linear")Object.assign(p,linearText(data,p.answer));
   const key=x=>JSON.stringify(x),used=new Set([key(p.answer)]),options=[p.answer];
   const equivFamily=(a,b)=>a[0]===b[0]&&Math.abs((value(a[1])-value(b[1]))*p.n/2-Math.round((value(a[1])-value(b[1]))*p.n/2))<1e-10;
   for(let w of wrong){if(p.mode==="roots")w=canonical(w);if(!used.has(key(w))&&!(p.mode==="family"&&options.some(a=>equivFamily(a,w)))){used.add(key(w));options.push(w)}if(options.length===4)break;}
@@ -129,7 +152,10 @@ const AstraAdvanced = (function advancedEngine(){
    else w=[mul(p.answer[0],String((j+1)**2)),p.answer[1]];
    j++;if(!used.has(key(w))&&!(p.mode==="family"&&options.some(a=>equivFamily(a,w)))){used.add(key(w));options.push(w)}
   }
-  p.options=shuffle(options);p.id=type+"|"+p.prompt+"|"+p.question;return p;
+  p.options=shuffle(options);
+  // Match review records created before 5.2.4, when all coefficients were grouped.
+  const keyQuestion=type==="linear"&&!data.b?fmt("("+integerComplex(data.a,0)+")z = "+integerComplex(data.c,data.d)):p.question;
+  p.id=type+"|"+p.prompt+"|"+keyQuestion;return p;
  }
  function display(p,v){
   if(p.mode==="classification")return classNames[Number(v[0])];
@@ -152,5 +178,5 @@ const AstraAdvanced = (function advancedEngine(){
   return p.mode==="roots"?canonical(vals):vals;
  }
  function manualValues(p,v){if(p.mode==="classification")return [String(Number(v[0])+1)];return v.map((s,i)=>p.mode==="unity"||(p.mode==="polar"||p.mode==="family")&&i===1?s:radical(s))}
- return {labels,descriptions,types,make,display,parse,manualValues,radical,value,rv,normalized};
+ return {labels,descriptions,types,make,refreshEquation,display,parse,manualValues,radical,value,rv,normalized};
 })();

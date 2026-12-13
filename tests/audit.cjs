@@ -32,7 +32,22 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   }
   if(engine===A)assert(key(A.parse(q,A.manualValues(q,v)))===key(v),"manual input "+type);
   if(["add","sub","mul","quot"].includes(type)){const {a,b,c,d:e}=d,den=c*c+e*e,expected=type==="add"?[a+c,b+e]:type==="sub"?[a-c,b-e]:type==="mul"?[a*c-b*e,a*e+b*c]:[(a*c+b*e)/den,(b*c-a*e)/den];assert(v.every((x,i)=>close(rat(x),expected[i])),"arithmetic "+type);}
-  if(type==="linear"){const [x,y]=v.map(A.rv);assert(close(d.a*x-d.b*y,d.c)&&close(d.b*x+d.a*y,d.d),"linear");}
+  if(type==="linear"){
+   const [x,y]=v.map(A.rv);
+   assert(close(d.a*x-d.b*y,d.c)&&close(d.b*x+d.a*y,d.d),"linear");
+   const lhs=q.question.slice(1,q.question.indexOf(" = "));
+   const signed=n=>String(n).replace("-","−");
+   const imag=Math.abs(d.b)===1?"i":Math.abs(d.b)+"i";
+   const expected=d.b?"("+signed(d.a)+(d.b<0?" − ":" + ")+imag+")z":d.a===1?"z":d.a===-1?"−z":signed(d.a)+"z";
+   assert.equal(lhs,expected);
+   assert.equal(q.steps.some(s=>s.includes("conjugué")),!!d.b);
+   if(d.b||Math.abs(d.a)>1)assert(q.steps.some(s=>Y.mixed(s).includes("<mfrac>")));
+  }
+  if(type==="quadratic"){
+   assert(!/[(][0-9]+[)]/.test(q.steps[0]),"redundant parentheses in discriminant");
+   if(d.b<0)assert(q.steps[0].includes("(−"+Math.abs(d.b)+")²"));
+   if(d.c<0)assert(q.steps[0].includes("× (−"+Math.abs(d.c)+")"));
+  }
   if(type==="square"||type==="quadratic"){for(let i=0;i<4;i+=2){const [x,y]=v.slice(i,i+2).map(A.rv);assert(type==="square"?close(x*x-y*y,d.a)&&close(2*x*y,0):close(d.a*(x*x-y*y)+d.b*x+d.c,0)&&close(2*d.a*x*y+d.b*y,0),"roots");}}
   if(type==="trigMul"||type==="trigDiv"){const [a,b]=polar(d.r,d.t),[c,e]=polar(d.r2,d.t2),den=c*c+e*e,expected=type==="trigMul"?[a*c-b*e,a*e+b*c]:[(a*c+b*e)/den,(b*c-a*e)/den];assert(polar(...v).every((x,i)=>close(x,expected[i])),"trig");}
   if(type==="conj")assert.deepEqual(v,[String(d.a),String(-d.b)]);
@@ -86,6 +101,20 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const model=V.model(q);if(model){const svg=V.draw(model);assert(svg&&!/NaN|Infinity|undefined/.test(svg),"diagram "+type);figures++;}
   count++;
  }});
+ // The review key is stable across the change to conventional real multipliers.
+ const random=P.random;
+ try{
+  for(const [index,lhs] of ["−3z","−2z","−z","z","2z","3z"].entries()){
+   const draws=[0,0,(index+.5)/6,7.5/13,7.5/13];
+   P.random=()=>draws.shift()??.5;
+   const q=A.make("linear",1),legacy="§("+["−3","−2","−1","1","2","3"][index]+")z = 1 + i§";
+   assert.equal(q.question,"§"+lhs+" = 1 + i§");
+   assert.equal(q.id,"linear|"+q.prompt+"|"+legacy);
+   const saved={...q,question:legacy,steps:["old"]};
+   A.refreshEquation(saved);
+   assert.deepEqual(saved,q);
+  }
+ }finally{P.random=random;}
  for(const track of Object.keys(P.tracks)){
   const ws=P.route(track),state=P.init({errors:[]});
   for(let i=0;i<ws.length;i++)for(let level=1;level<=3;level++){const next=P.nextMission(state,ws);assert(next.world===i&&next.level===level,"next mission");assert(!P.clear(state,i,level,5,8,ws).passed,"threshold");assert(P.clear(state,i,level,8,8,ws).passed,"clear");}

@@ -1,3 +1,7 @@
+## Version 5.2.4
+
+Les équations du premier degré s’écrivent désormais $2z$, $-z$ ou $(1+i)z$ selon le coefficient. Les corrections distinguent les cas $z$ et $-z$ et conservent les parenthèses nécessaires dans le discriminant. La présentation est aussi actualisée lors de la reprise d’une question enregistrée.
+
 ## Version 5.2.3
 
 Dans Égalité intruse, une barre horizontale couvre désormais toute l’expression conjuguée. Le libellé explicite reste disponible pour les lecteurs d’écran.

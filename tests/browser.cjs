@@ -205,6 +205,15 @@ async function matrix(browser,name,url,viewports){
    localStorage.setItem('astra-player-registry-v1',JSON.stringify({active:'math',players:[{id:'math',name:'Test',avatar:1,track:'expert'}]}));
   });
   await page.goto(url);
+  // A saved question from the previous generator must render as 2z, with a proper fraction in the solution.
+  await page.evaluate(()=>{
+   const q=AstraAdvanced.make('linear',1);
+   Object.assign(q,{data:{a:2,b:0,c:1,d:1},answer:['1/4','1/4'],question:'§(2)z = 1 + i§',steps:['old']});
+   exercise(q,'compact',true);
+  });
+  assert.equal(await page.locator('.mission-question h2 math').textContent(),'2z=1+i');
+  await page.locator('#missionSkip').click();
+  assert.equal(await page.locator('.feedback-method li mfrac').first().textContent(),'1+i2');
   // Drive five real rounds, with all nine operations available by round three.
   const distances=await page.evaluate(()=>{
    const make=AstraFlightEngine.make;

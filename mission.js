@@ -488,6 +488,7 @@ const AstraMath = (function mathEngine(){
  function freeResponse(q){return q.mode!=="classification"&&(run.manual||q.level===3&&["real","imag"].includes(q.type));}
  function render(){
   const p=run.questions[run.index];run.answered=false;
+  if(p.type==="linear"||p.type==="quadratic")AstraAdvanced.refreshEquation(p);
   const trig=trigTypes.includes(p.type),advanced=advancedTypes.includes(p.type),polar=trig&&p.type!=="toAlg";
   const free=freeResponse(p);
   const pair=p.mode==="pair",build=p.mode==="build",unknown=p.mode==="unknown"||p.mode==="missingCoordinate";
