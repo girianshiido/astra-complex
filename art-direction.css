@@ -93,3 +93,10 @@ math.astra-math{overflow:visible;max-width:none;box-sizing:content-box;font-fami
 }
 .math-fit{display:inline-block;position:relative;vertical-align:middle;overflow:clip;max-width:100%;flex:none}
 .math-fit>span{display:flex;position:absolute;top:4px;left:4px;width:max-content;transform-origin:top left;margin:0;padding:0}
+/* A global reduced-motion rule sets a nonzero transition duration on every
+   element. Geometry measurements must see the final MathML sizes immediately. */
+math.astra-math,math.astra-math *,.math-fit,.math-fit>span{transition-property:none!important}
+@media(max-width:420px){
+ .mission-question:has(.trig-options:not(.trig-compact)) .mission-feedback{padding-inline:6px;margin-inline:-6px}
+ .mission-question .trig-options:not(.trig-compact) button{padding-inline:18px 5px}
+}
