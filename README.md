@@ -1,3 +1,7 @@
+## Version 5.3.0
+
+Un clavier intégré aux réponses libres permet de saisir les nombres, les fractions et les radicaux ou d’écrire un complexe. Les flèches déplacent le curseur, ⇥ change de champ et C efface le champ actif. Le clavier physique reste utilisable.
+
 ## Version 5.2.8
 
 Dans les puissances de Moivre, le point d’interrogation est traité comme une ponctuation. Les exposants fractionnaires regroupent le coefficient, i et π au numérateur. Un contrôle en thème clair vérifie les quatre réponses et l’énoncé sur 360 pixels de large.

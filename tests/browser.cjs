@@ -67,7 +67,17 @@ async function session(browser,name,viewport,url){
   await page.locator('#missionQuit').click();await visible(page,'#campaignPanel');await page.locator('#campaignPanel [data-menu-back]').click();await page.locator('#discoverButton').click();
   await page.locator('#missionManual').check();await page.locator('[data-mission="real"]').click();await page.locator('[data-train-level="1"]').click();await visible(page,'#missionForm');
   assert.equal(await page.locator('#missionForm input').count(),1);
-  await page.locator('#missionForm input').fill('0');await page.locator('#missionForm button[type=submit]').click();await visible(page,'#missionFeedback .mission-feedback');await layout(page,name+' manual');
+  const tap=key=>page.locator('.math-keyboard [data-token="'+key+'"]').click({timeout:3000});
+  const field=page.locator('#missionForm input');
+  assert.equal(await field.getAttribute('inputmode'),'none');
+  await tap('1');await tap('3');await tap('←');await tap('2');
+  assert.equal(await field.inputValue(),'123');
+  await tap('⌫');await tap('→');await tap('⌫');
+  assert.equal(await field.inputValue(),'1');
+  await tap('C');await tap('0');
+  await page.locator('#missionForm button[type=submit]').click();
+  assert.equal(await page.locator('.math-keyboard').count(),0);
+  await visible(page,'#missionFeedback .mission-feedback');await layout(page,name+' manual');
   await page.locator('#missionQuit').click();await visible(page,'#trainingPanel');await page.locator('#trainingPanel [data-menu-back]').click();await page.locator('#menuSpecial').click();await page.locator('#specialFlight').click();await visible(page,'.flight-grid');await layout(page,name+' flight');
   // Check both the requested example and a longer operand with a leading minus.
   for(const [a,b,operand] of [[.6,.3,'1 − i'],[0,.9,'−3 + 3i']]){
@@ -237,6 +247,24 @@ async function matrix(browser,name,url,viewports){
    }
    if(document.querySelectorAll('.mission-options msup mfrac').length!==4||!document.querySelector('.trig-operand mtext')?.textContent.includes('?'))throw Error('Moivre layout');
    if(theme===undefined)delete html.dataset.theme;else html.dataset.theme=theme;
+  });
+  await page.evaluate(()=>{
+   const press=key=>{
+    const button=document.querySelector('.math-keyboard [data-token="'+key+'"]');
+    if(!button||button.disabled)throw Error('Missing key '+key);
+    button.click();
+   };
+   const value=()=>Array.from(document.querySelectorAll('#missionForm input'),input=>input.value);
+   exercise(AstraMath.make('mod',1),'compact',true);
+   for(const k of '2×√5')press(k);
+   if(value()[0]!=='2×√5')throw Error('Root entry');
+   exercise(AstraMath.make('imag',3,4),'compact',true);press('√');
+   exercise(AstraMath.make('real',3,7),'compact',true);
+   for(const k of '3−i')press(k);
+   if(value()[0]!=='3−i')throw Error('Complex entry');
+   exercise(AstraAdvanced.make('moivre',2),'compact',true);
+   for(const k of '√2⇥−1/3')press(k);
+   if(value().join(';')!=='√2;−1/3')throw Error('Angle entry');
   });
   // Drive five real rounds, with all nine operations available by round three.
   const distances=await page.evaluate(()=>{
