@@ -3,7 +3,7 @@ const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),path=require('node:path'),http=require('node:http');
 const root=path.resolve(__dirname,'..');
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+const mime={'.ttf':'font/ttf','.woff':'font/woff','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
 const server=http.createServer(async(req,res)=>{
  try{
   const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
@@ -14,6 +14,22 @@ const server=http.createServer(async(req,res)=>{
  }catch{res.writeHead(404).end();}
 });
 async function visible(page,selector){await page.locator(selector).waitFor({state:'visible',timeout:10000});}
+async function checkFonts(page){
+ const result=await page.evaluate(async()=>{
+  const faces=await Promise.all([
+   document.fonts.load('600 18px "Astra Sans"','Énoncé'),
+   document.fonts.load('20px "Astra Math"','√π∑−ℂ'),
+   document.fonts.load('italic 18px "Astra Italic"','iz')
+  ]);
+  await document.fonts.ready;
+  return {loaded:faces.map(list=>list.length>0&&list.every(face=>face.status==='loaded')),
+   ui:getComputedStyle(document.body).fontFamily,
+   external:performance.getEntriesByType('resource').filter(e=>e.name.startsWith('http')&&new URL(e.name).origin!==location.origin).map(e=>e.name)};
+ });
+ assert.deepEqual(result.loaded,[true,true,true]);
+ assert.match(result.ui,/^["']?Astra Sans/);
+ assert.deepEqual(result.external,[]);
+}
 async function layout(page,label){
  const metrics=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,height:document.documentElement.clientHeight}));
  assert(metrics.scroll<=metrics.viewport+2,label+' horizontal overflow '+JSON.stringify(metrics));
@@ -48,7 +64,7 @@ async function session(browser,name,viewport,url){
   localStorage.setItem('another-app-test','keep');
  });
  try{
-  await page.goto(url);await visible(page,'#titlePlay');
+  await page.goto(url);await visible(page,'#titlePlay');await checkFonts(page);
   assert.equal(await page.evaluate(()=>localStorage.getItem('astra-player:old:astra-missions-v3')),null);
   assert.equal(await page.evaluate(()=>localStorage.getItem('another-app-test')),'keep');
   await layout(page,name+' title');
@@ -190,7 +206,7 @@ async function session(browser,name,viewport,url){
   assert.equal(errors.length,0,errors.join('\n'));
   if(name.startsWith('Chromium')){
    await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:20000});
-   await context.setOffline(true);await page.reload();await visible(page,'#titlePlay');await context.setOffline(false);
+   await context.setOffline(true);await page.reload();await visible(page,'#titlePlay');await checkFonts(page);await context.setOffline(false);
   }
   console.log(name+' browser journey OK');
  }finally{await context.close();}
@@ -220,6 +236,7 @@ async function matrix(browser,name,url,viewports){
    localStorage.setItem('astra-player-registry-v1',JSON.stringify({active:'math',players:[{id:'math',name:'Test',avatar:1,track:'expert'}]}));
   });
   await page.goto(url);
+  await checkFonts(page);
   // A saved question from the previous generator must render as 2z, with a proper fraction in the solution.
   await page.evaluate(()=>{
    const q=AstraAdvanced.make('linear',1);
@@ -368,6 +385,7 @@ async function matrix(browser,name,url,viewports){
      guideFor(t);
      inlineAudit(t,".skill-rule,.skill-example p,.skill-formula");
      for(const formula of document.querySelectorAll('.skill-guide math')){
+      if(!/^["']?Astra Math/.test(getComputedStyle(formula).fontFamily))issues.push([t,'wrong math family']);
       if(getComputedStyle(formula).verticalAlign!=='baseline')issues.push([t,'inline baseline']);
      }
      if(t==='mod'){
