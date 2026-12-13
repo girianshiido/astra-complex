@@ -1,3 +1,7 @@
+## Version 5.2.3
+
+Dans Égalité intruse, une barre horizontale couvre désormais toute l’expression conjuguée. Le libellé explicite reste disponible pour les lecteurs d’écran.
+
 ## Version 5.2.2
 
 Dans Amarrage, le vaisseau s’oriente et vole jusqu’au point choisi sur le repère ou avec les sélecteurs de coordonnées. Le point de départ reste indiqué et la solution n’apparaît qu’après validation.

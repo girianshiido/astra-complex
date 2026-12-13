@@ -69,6 +69,28 @@ async function session(browser,name,viewport,url){
   assert.equal(await page.locator('#missionForm input').count(),1);
   await page.locator('#missionForm input').fill('0');await page.locator('#missionForm button[type=submit]').click();await visible(page,'#missionFeedback .mission-feedback');await layout(page,name+' manual');
   await page.locator('#missionQuit').click();await visible(page,'#trainingPanel');await page.locator('#trainingPanel [data-menu-back]').click();await page.locator('#menuSpecial').click();await page.locator('#specialFlight').click();await visible(page,'.flight-grid');await layout(page,name+' flight');
+  // Check both the requested example and a longer operand with a leading minus.
+  for(const [a,b,operand] of [[.6,.3,'1 − i'],[0,.9,'−3 + 3i']]){
+   await page.evaluate(([a,b])=>{
+    const E=AstraFlightEngine,reasoning=E.reasoning;
+    const draws=[a,b,.6,.6,.9];
+    E.reasoning=()=>reasoning(1,()=>draws.shift()??.5);
+    try{AstraFlight.open('reason');}finally{E.reasoning=reasoning;}
+   },[a,b]);
+   const bar=page.locator('.flight-overline');
+   assert.equal(await bar.getAttribute('aria-label'),'Conjugué de ('+operand+')');
+   assert.equal((await bar.textContent()).replace(/ /g,''),operand.replace(/ /g,''));
+   assert(!((await page.locator('.flight-reason').textContent()).includes('Conjugué de')));
+   assert(await bar.evaluate(el=>{
+    const line=getComputedStyle(el,'::before'),term=el.querySelector('math').getBoundingClientRect();
+    const box=el.getBoundingClientRect(),button=el.closest('button').getBoundingClientRect();
+    return parseFloat(line.borderTopWidth)>=1&&parseFloat(line.top)+parseFloat(line.borderTopWidth)<0&&
+     Math.abs(parseFloat(line.width)-term.width)<1&&box.top-button.top>3;
+   }));
+   await bar.click();
+   assert.equal(await page.locator('.wrong-equality .flight-overline').count(),1);
+   assert.match(await page.locator('.flight-feedback').textContent(),/Bien vu/);
+  }
   // Force conjugation in both prompts and a failed route, independently of the random draw.
   await page.evaluate(()=>{
    const E=AstraFlightEngine,dock=E.dock;
