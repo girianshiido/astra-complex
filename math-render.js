@@ -1,6 +1,19 @@
 const AstraTypography = (function typography(){
+ // Store one canonical algebra. Only the imaginary identifier changes on screen.
+ let unit=typeof AstraPlayers!=="undefined"&&AstraPlayers.store.getItem("astra-unit")==="j"?"j":"i";
+ function syncUnit(){
+  if(typeof document==="undefined")return;
+  document.querySelectorAll?.("[data-unit-symbol]").forEach(el=>el.textContent=unit);
+  document.querySelectorAll?.('#geoPreset option[value="inverse"]').forEach(el=>el.textContent="Division par "+unit);
+ }
+ function setUnit(value){
+  unit=value==="j"?"j":"i";
+  AstraPlayers.store.setItem("astra-unit",unit);
+  syncUnit();
+ }
+ syncUnit();
  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
- const tag=(n,s)=>"<"+n+">"+s+"</"+n+">", row=s=>tag("mrow",s), num=s=>tag("mn",esc(s)),op=s=>tag("mo",esc(s)),id=s=>tag("mi",esc(s)),frac=(a,b)=>tag("mfrac",row(a)+row(b));
+ const tag=(n,s)=>"<"+n+">"+s+"</"+n+">", row=s=>tag("mrow",s), num=s=>tag("mn",esc(s)),op=s=>tag("mo",esc(s)),id=s=>tag("mi",esc(s==="i"?unit:s)),frac=(a,b)=>tag("mfrac",row(a)+row(b));
  // Keep the bar and italic z in one coordinate system, independent of WebKit's MathML accent placement.
  const conjugate='<svg class="astra-conjugate" viewBox="0 0 24 28" role="img" aria-label="Conjugué de z" focusable="false" fill="currentColor">'+
   '<rect x="2.5" y="3" width="19" height="1.7"/>'+
@@ -74,7 +87,7 @@ const AstraTypography = (function typography(){
    if((m=s.match(/^\d+(?:[.,]\d+)?/))){out.push(num(m[0]));s=s.slice(m[0].length);continue;}
    if((m=s.match(/^(?:arg|Re|Im|cos|sin|tan)(?=\(|$)/))){out.push('<mi mathvariant="normal">'+m[0]+"</mi>");s=s.slice(m[0].length);continue;}
    if((m=s.match(/^[a-zA-Z]([₁₂₃₄])/))){out.push(tag("msub",id(m[0][0])+num({"₁":"1","₂":"2","₃":"3","₄":"4"}[m[1]])));s=s.slice(m[0].length);continue;}
-   if(/^[a-zA-ZπθρΔℂ]$/.test(s[0]))out.push(id(s[0]));else if(s[0]==="°")out.push(tag("msup",(out.pop()||row(""))+op("°")));else out.push(op(s[0]==="-"?"−":s[0]));s=s.slice(1);
+   if(/^[a-zA-ZπθρΔℂωτ]$/.test(s[0]))out.push(id(s[0]));else if(s[0]==="°")out.push(tag("msup",(out.pop()||row(""))+op("°")));else out.push(op(s[0]==="-"?"−":s[0]));s=s.slice(1);
   }
   return out.join("");
  }
@@ -92,5 +105,5 @@ const AstraTypography = (function typography(){
   if(/^[0-9abizπ√|(\[+\-−]/u.test(s)&&!/[^0-9abizπ√|()[\]+\-−×÷=≈;:.,\s²³⁴^/̄°]/u.test(s.replace(/arg|Re|Im/g,"")))return s.endsWith(".")?expression(s.slice(0,-1))+".":expression(s);
   return prose(s);
  }
- return {expression,mixed,nodes,frac,wrap,conjugate,operation};
+ return {expression,mixed,nodes,frac,wrap,conjugate,operation,setUnit,get unit(){return unit;}};
 })();

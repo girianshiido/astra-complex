@@ -150,7 +150,8 @@ const AstraGeometry = (function geometryEngine(){
   $("#geoRuleTitle").textContent=m.rule;$("#geoRule").innerHTML=rule;
   root.querySelectorAll("[data-geo-op]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.geoOp===state.op)));
   root.querySelectorAll("[data-geo-point]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.geoPoint===state.selected)));
-  svg.setAttribute("aria-label","Plan complexe. z₁ = "+G.algebra(A)+", z₂ = "+G.algebra(B)+(R?", résultat = "+G.algebra(R):", quotient non défini")+(overview?". Vue d’ensemble.":". Utilisez les flèches pour déplacer le point sélectionné."));
+  const spoken=z=>G.algebra(z).replaceAll("i",AstraTypography.unit);
+  svg.setAttribute("aria-label","Plan complexe. z₁ = "+spoken(A)+", z₂ = "+spoken(B)+(R?", résultat = "+spoken(R):", quotient non défini")+(overview?". Vue d’ensemble.":". Utilisez les flèches pour déplacer le point sélectionné."));
  }
  function reset(){Object.assign(state,{a:[4,2],b:[2,4],op:AstraPlayers.track()==="first"?"add":"mul",selected:"a",range:EDIT_RANGE,drag:null});setValues();render();}
  function open(){if(AstraPlayers.track()==="first"){state.op="add";root.querySelectorAll('[data-geo-op="mul"],[data-geo-op="div"]').forEach(b=>b.hidden=true);$("#geoPreset").querySelectorAll('option[value="quarter"],option[value="scale"],option[value="rotation"],option[value="inverse"],option[value="zero"]').forEach(o=>o.disabled=true);}showScreen("advancedLab");setValues();render();}

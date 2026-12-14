@@ -9,16 +9,21 @@ const AstraProgress = (function progressEngine(){
   {id:"sirius",name:"Sirius",subtitle:"Les équations quadratiques",color:"#f5a8d7",skills:["quadratic"]},
   {id:"andromeda",name:"Andromède",subtitle:"La géométrie des affixes",color:"#a6db8c",skills:["affix","triangle"]}
  ];
- const tracks={first:"1re STI2D",terminal:"Terminale STI2D",expert:"Maths expertes"};
+ const tracks={first:"1re STI2D",terminal:"Terminale STI2D",expert:"Maths expertes",cira:"BTS CIRA"};
  const firstSkills=["real","imag","conj","mod","arg","add","sub","mul","pow","quot","toTrig","toAlg","affix"];
  const terminalSkills=[...firstSkills,"trigMul","trigDiv","exp","linear","square"];
- const allows=(track,type)=>track==="expert"|| (track==="terminal"?terminalSkills:firstSkills).includes(type);
+ const ciraOnly=["lineRe","lineIm","circle","ray","strategy"];
+ const ciraSkills=[...terminalSkills,"quadratic",...ciraOnly];
+ const allows=(track,type)=>track==="cira"?ciraSkills.includes(type):track==="expert"?!ciraOnly.includes(type):(track==="terminal"?terminalSkills:firstSkills).includes(type);
  // A fixed route per curriculum: preserve world IDs and their individual records.
  const route=track=>[
   {...worlds[0],skills:["real","imag","conj","mod","arg","affix"]},worlds[1],worlds[2],
   worlds[3],{...worlds[4],skills:["exp"]},
   {...worlds[6],subtitle:"Les équations complexes",skills:["linear","square","quadratic"]},
-  {...worlds[5],skills:["moivre","unity","nth"]},{...worlds[7],skills:["triangle"]}
+  ...(track==="cira"?[
+   {...worlds[7],subtitle:"Les lieux géométriques",skills:ciraOnly.slice(0,4)},
+   {...worlds[5],subtitle:"Stratégies de calcul",skills:["strategy"]}
+  ]:[{...worlds[5],skills:["moivre","unity","nth"]},{...worlds[7],skills:["triangle"]}])
  ].map(w=>({...w,skills:w.skills.filter(t=>allows(track,t))})).filter(w=>w.skills.length);
  const day=86400000,intervals=[1,3,7,14,30],keyDate=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
  function shiftDate(key,n){const d=new Date(key+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
@@ -70,14 +75,14 @@ const AstraPlayers = (function playersUI(){
  const put=(k,v)=>{try{localStorage.setItem(k,v);memory.delete(k);return true;}catch{storage=false;memory.set(k,v);return false;}};
  const resetKey="astra-reset-4.4";
  if(get(resetKey)!=="done"){
-  try{const names=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i));for(const k of names)if(k&&(k===registryKey||k.startsWith(prefix)||/^astra-(?:missions-v3|trig-notation|lab-best|operation-stats|best-.+|last-mode|global-best|workshop-stats|manual|difficulty|flight-v1)$/.test(k)))localStorage.removeItem(k);
+  try{const names=Array.from({length:localStorage.length},(_,i)=>localStorage.key(i));for(const k of names)if(k&&(k===registryKey||k.startsWith(prefix)||/^astra-(?:missions-v3|unit|trig-notation|lab-best|operation-stats|best-.+|last-mode|global-best|workshop-stats|manual|difficulty|flight-v1)$/.test(k)))localStorage.removeItem(k);
    put(resetKey,"done");
   }catch{storage=false;}
  }
  let registry;try{registry=JSON.parse(get(registryKey)||"null");}catch{}
  if(!registry||!Array.isArray(registry.players)||!registry.players.length){
   registry={active:"pilot-1",players:[{id:"pilot-1",name:"Joueur 1",avatar:1}]};
-  try{for(const k of Array.from({length:localStorage.length},(_,i)=>localStorage.key(i))){if(k&&/^astra-(?:missions-v3|trig-notation|lab-best|operation-stats|best-.+|last-mode|global-best|workshop-stats)$/.test(k)){const v=get(k);if(v!==null)put(prefix+"pilot-1:"+k,v);}}}catch{}
+  try{for(const k of Array.from({length:localStorage.length},(_,i)=>localStorage.key(i))){if(k&&/^astra-(?:missions-v3|unit|trig-notation|lab-best|operation-stats|best-.+|last-mode|global-best|workshop-stats)$/.test(k)){const v=get(k);if(v!==null)put(prefix+"pilot-1:"+k,v);}}}catch{}
   put(registryKey,JSON.stringify(registry));
  }
  const validAvatar=a=>Number.isInteger(a)&&a>=1&&a<=16?a:1;
