@@ -237,6 +237,108 @@ async function session(browser,name,viewport,url){
  }finally{await context.close();}
 }
 // Expose the renderer only in this isolated HTTP fixture. Never change real saves.
+async function cira(browser,name,url,viewports){
+ const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce'});
+ try{
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',err=>errors.push(String(err)));
+  const source=await fs.readFile(path.join(root,'mission.js'),'utf8');
+  const patched=source.replace('screens.mission=root;',`
+   window.testQuestion=(q,style,manual=false)=>{
+    notation=style;showScreen('mission');
+    run={type:q.type,level:q.level,questions:[q],index:0,manual,results:{},score:0,streak:0,xp:0,best:0};render();
+   };
+   window.testGuide=t=>{trainingSkill=t;renderHome();};
+   screens.mission=root;`);
+  await page.route('**/*',route=>{
+   const target=route.request().url();
+   if(!target.startsWith(url))return route.abort();
+   return target.endsWith('/mission.js')?route.fulfill({contentType:'text/javascript; charset=utf-8',body:patched}):route.continue();
+  });
+  await page.addInitScript(()=>{
+   if(localStorage.getItem('astra-reset-4.4'))return;
+   localStorage.setItem('astra-reset-4.4','done');
+   localStorage.setItem('astra-player-registry-v1',JSON.stringify({active:'math',players:[{id:'math',name:'Test',avatar:1,track:'cira'}]}));
+  });
+  await page.goto(url);await checkFonts(page);
+  assert.equal(await page.locator('#playerTrack option[value=cira]').count(),1);
+  const training=async()=>{await page.click('#titlePlay');await page.click('#discoverButton');};
+  await training();
+  assert.equal(await page.locator('[data-mission]').count(),24);
+  assert.equal(await page.locator('[data-unit=i]').getAttribute('aria-pressed'),'true');
+  await page.click('[data-notation=expanded]');await page.click('[data-unit=j]');
+  await page.reload();await training();
+  for(const s of ['[data-unit=j]','[data-notation=expanded]'])assert.equal(await page.locator(s).getAttribute('aria-pressed'),'true');
+  assert.match(await page.locator('[data-mission=pow]').textContent(),/Puissances de j/);
+  assert.match(await page.locator('[data-notation=expanded]').textContent(),/j/);
+  for(const [orientation,viewport] of viewports){
+   await page.setViewportSize(viewport);
+   const report=await page.evaluate(()=>{
+    let count=0;
+    const issues=[];
+    const $=s=>document.querySelector(s);
+    function inspect(t,selector){
+     if(document.documentElement.scrollWidth>innerWidth+2)issues.push([t,'page overflow']);
+     for(const el of document.querySelectorAll(selector)){
+      if(el.clientWidth&&el.scrollWidth>el.clientWidth+3)issues.push([t,'overflow',el.className,el.scrollWidth-el.clientWidth]);
+      if([...el.querySelectorAll('mi')].some(mi=>mi.textContent==='i'))issues.push([t,'unit mismatch']);
+     }
+    }
+    AstraProgress.seeded('BTS CIRA',()=>{
+     goHome();AstraMenu.panel('training');testGuide(null);inspect('menu','#missionHome');
+     for(const t of AstraProgress.route('cira').flatMap(w=>w.skills)){
+      testGuide(t);
+      if(document.querySelectorAll('[data-train-level]').length!==3)throw Error('Missing guide '+t);
+      inspect(t,'.skill-guide,.skill-level');
+     }
+     for(const engine of [AstraMath,AstraTrig,AstraAdvanced,AstraCira])for(const t of engine.types.filter(t=>AstraProgress.allows('cira',t)))for(let l=1;l<=3;l++){
+      const q=engine.make(t,l);
+      for(const style of ['compact','expanded']){
+       testQuestion(q,style);
+       inspect(t+l,'.mission-question,.mission-question h2,.mission-options button,.locus,.locus-fields');
+       if(q.mode==='locus'&&l>1){
+        const selects=[...document.querySelectorAll('.locus select')];
+        if(selects.length!==q.answer.length)throw Error('Missing control '+t);
+        selects.forEach((s,i)=>{s.value=q.answer[i];s.onchange();});
+        $('.locus-fields button').click();
+        if(!$('.mission-feedback.success'))throw Error('Locus construction '+t);
+       }else if(engine===AstraCira&&l<3){
+        const i=q.options.findIndex(v=>JSON.stringify(v)===JSON.stringify(q.answer));
+        $('[data-choice="'+i+'"]').click();
+        if(!$('.mission-feedback.success'))throw Error('CIRA choice '+t);
+       }else $('#missionSkip').click();
+       inspect(t+l,'.feedback-heading strong,.feedback-method li');
+       count++;
+      }
+     }
+     const q=AstraMath.make('real',3,7);
+     testQuestion(q,'expanded');
+     for(const token of AstraMath.z(...q.answer).replaceAll(' ','').replace('i','j'))$('.math-keyboard [data-token="'+token+'"]').click();
+     if(!$('#missionForm input').value.includes('j'))throw Error('Keyboard notation');
+     $('#missionForm').requestSubmit();
+     if(!$('.mission-feedback.success'))throw Error('Answer in j');
+     goHome();AstraMenu.panel('special');$('#industryOpen').click();
+     const select=$('.industry-tools select'),slider=$('#omega');
+     for(let i=0;i<3;i++){
+      select.selectedIndex=i;select.onchange();
+      slider.value=i===1?250:200;slider.oninput();
+      $('.industry-task button').click();
+      if(!$('.industry-task [role=status]').textContent.includes('Exact')||document.querySelectorAll('.industrial-plots circle').length!==3)throw Error('Frequency challenge '+i);
+      inspect('Bode '+i,'.industry,.transfer,.industrial-plots article');
+     }
+     goHome();
+    });
+    return {issues:issues.slice(0,8),count};
+   });
+   console.log(name,orientation,'BTS CIRA',JSON.stringify(report));
+   assert.equal(report.count,144);assert.deepEqual(report.issues,[]);
+  }
+  await page.click('#discoverButton');await page.click('[data-unit=i]');
+  assert.equal(await page.locator('[data-notation=expanded]').getAttribute('aria-pressed'),'true');
+  assert.match(await page.locator('[data-mission=pow]').textContent(),/Puissances de i/);
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+}
 async function matrix(browser,name,url,viewports){
  const context=await browser.newContext({serviceWorkers:'block',reducedMotion:'reduce'});
  try{
@@ -494,6 +596,6 @@ async function matrix(browser,name,url,viewports){
  const edge=process.argv.includes('--edge');
  const engines=edge?[['Edge',chromium]]:[['Chromium',chromium],['WebKit',webkit]];
  const viewports=[['desktop',{width:1366,height:768}],['portrait',{width:375,height:667}],['landscape',{width:667,height:375}]];
- try{for(const [name,engine] of engines){const browser=await engine.launch({headless:true,...(edge?{channel:'msedge'}:{})});try{await matrix(browser,name,url,viewports);for(const [orientation,viewport] of viewports)await session(browser,name+' '+orientation,viewport,url);}finally{await browser.close();}}}
+ try{for(const [name,engine] of engines){const browser=await engine.launch({headless:true,...(edge?{channel:'msedge'}:{})});try{await cira(browser,name,url,viewports);await matrix(browser,name,url,viewports);for(const [orientation,viewport] of viewports)await session(browser,name+' '+orientation,viewport,url);}finally{await browser.close();}}}
  finally{server.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

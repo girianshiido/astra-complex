@@ -100,7 +100,7 @@ const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + mi
 const randomOf = (items) => items[randomInt(0, items.length - 1)];
 
 function formatComplex(z, html = false) {
-  const i = html ? "<i>i</i>" : "i";
+  const i = html ? "<i>i</i>" : AstraTypography.unit;
   if (z.im === 0) return rawNumber(z.re);
   if (z.re === 0) {
     if (z.im === 1) return i;
@@ -284,7 +284,7 @@ function explain(problem) {
   return solutionSteps(problem).map((step, index) => `
     <div class="solution-step">
       <span class="step-number">${index + 1}</span>
-      <div><small>${step.label}</small><span class="step-math">${renderStep(step.content)}</span></div>
+      <div><small>${step.label.replace('i²',AstraTypography.unit+'²')}</small><span class="step-math">${renderStep(step.content)}</span></div>
     </div>
   `).join("");
 }
@@ -374,7 +374,7 @@ function renderLab() {
   if (showTransformation) {
     setSvgLine($("#transformVector"), transformedPoint);
     setSvgPosition($("#transformPoint"), transformedPoint);
-    setSvgLabel($("#transformLabel"), transformedPoint, meta.label);
+    setSvgLabel($("#transformLabel"), transformedPoint, meta.label.replace("iz",AstraTypography.unit+"z"));
   }
 
   $("#labAffix").innerHTML = AstraTypography.expression(`z = ${formatComplex(labState.z)}`);
@@ -685,7 +685,7 @@ function showFeedback(isCorrect, skipped = false, errorKey = null) {
     ? randomOf(["Exactement !", "Bien joué !", "Impeccable !"])
     : skipped
       ? `La réponse est ${formatComplex(state.current.result)}`
-      : errorFeedback?.title || `La réponse était ${formatComplex(state.current.result)}`;
+      : errorFeedback?.title.replace("i²",AstraTypography.unit+"²") || `La réponse était ${formatComplex(state.current.result)}`;
   diagnostic.hidden = !errorFeedback;
   diagnostic.textContent = errorFeedback?.message || "";
   $("#solution").innerHTML = explain(state.current);

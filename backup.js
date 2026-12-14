@@ -1,6 +1,6 @@
 const AstraBackup = (function backupEngine(){
- const keys=/^astra-(?:missions-v3|trig-notation|lab-best|operation-stats|best-(?:add|sub|mul|div|mix)|last-mode|global-best|workshop-stats|manual|difficulty|flight-v1)$/;
- const tracks=["first","terminal","expert"],skills=["real","imag","add","sub","mul","conj","mod","arg","pow","quot","toTrig","toAlg","trigMul","trigDiv","exp","moivre","unity","nth","quadratic","affix","triangle","linear","square"];
+ const keys=/^astra-(?:missions-v3|unit|trig-notation|lab-best|operation-stats|best-(?:add|sub|mul|div|mix)|last-mode|global-best|workshop-stats|manual|difficulty|flight-v1)$/;
+ const tracks=["first","terminal","expert","cira"],skills=["real","imag","add","sub","mul","conj","mod","arg","pow","quot","toTrig","toAlg","trigMul","trigDiv","exp","moivre","unity","nth","quadratic","affix","triangle","linear","square","lineRe","lineIm","circle","ray","strategy"];
  const obj=x=>x!==null&&typeof x==="object"&&!Array.isArray(x),int=(x,min=0,max=1e9)=>Number.isInteger(x)&&x>=min&&x<=max,str=x=>typeof x==="string";
  function fail(){throw Error("Sauvegarde Astra Complex non compatible ou endommagée.");}
  function safe(x,depth=0){
@@ -34,7 +34,8 @@ const AstraBackup = (function backupEngine(){
     else if(k==="astra-flight-v1")perTrack(o,v=>{if(!obj(v)||!["flight","dock","reason"].every(t=>int(v[t],0,5))||!obj(v.worlds)||!Object.values(v.worlds).every(b=>typeof b==="boolean"))fail();});
     else if(k==="astra-workshop-stats"){if(!obj(o)||!int(o.completed)||!int(o.clean,0,o.completed))fail();}
     else if(!obj(o))fail();
-   }else if(k==="astra-trig-notation"){if(!["compact","expanded"].includes(v))fail();}
+   }else if(k==="astra-unit"){if(!["i","j"].includes(v))fail();}
+   else if(k==="astra-trig-notation"){if(!["compact","expanded"].includes(v))fail();}
    else if(k==="astra-manual"){if(!["true","false"].includes(v))fail();}
    else if(k==="astra-last-mode"){if(!["add","sub","mul","div","mix"].includes(v))fail();}
    else if(k==="astra-difficulty"){if(!/^[123]$/.test(v))fail();}
