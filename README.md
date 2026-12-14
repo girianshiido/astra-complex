@@ -1,3 +1,14 @@
+## Version 5.5.0 · BTS CIRA
+
+Dans **Mon joueur → Niveau**, choisir **BTS CIRA**. Le parcours comporte 24 compétences, 72 niveaux d’entraînement et 24 missions sur huit planètes. Les étoiles des compétences communes restent acquises si le joueur change de parcours. Chaque parcours possède sa propre carte.
+
+Dans **Entraînement → Unité imaginaire**, le choix entre *i* (par défaut) et *j* est mémorisé par joueur, quel que soit le parcours. La notation trigonométrique reste indépendante. Changer de lettre conserve les questions à réviser et les missions en cours. Les deux préférences sont incluses dans les sauvegardes exportées.
+
+- **Sirius** inclut les équations du second degré à coefficients réels.
+- **Andromède** propose quatre constructions sur le plan complexe. Touchez le repère ou utilisez les listes pour déplacer le tracé. Réglez ensuite le rayon ou l’angle si nécessaire. Un point creux marque une origine exclue.
+- **Orion** demande de choisir une méthode, puis une expression intermédiaire, avant de calculer en réponse libre.
+- **Épreuves spéciales → Applications industrielles** permet de faire varier la pulsation pour trois fonctions de transfert et de suivre simultanément les diagrammes de Bode et le lieu de Nyquist. Ce laboratoire est indépendant des étoiles et de la campagne.
+
 ## Version 5.4.2
 
 Les titres qui mêlent texte et formule conservent leur espacement et une ligne de base commune. Le test de « Conjugué de 2 − 3i » mesure la distance entre la fin du mot « de » et le début du nombre.

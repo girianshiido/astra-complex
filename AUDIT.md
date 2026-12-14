@@ -1,6 +1,22 @@
-# Astra Complex · Audit pédagogique et graphique 5.2.0
+# Astra Complex · Audit pédagogique et graphique 5.5.0
 
-L’audit porte sur les trois parcours du jeu. La première STI2D compte 13 compétences, la terminale STI2D en compte 18 et le parcours Maths expertes les réunit toutes les 23. Chaque ligne ci-dessous décrit les trois niveaux d’un entraînement. Il s’agit d’une analyse des prérequis internes au jeu, sans certification de conformité à un programme officiel.
+La première STI2D compte 13 compétences, la terminale STI2D en compte 18, Maths expertes en compte 23 et le BTS CIRA en compte 24. Chaque ligne ci-dessous décrit les trois niveaux d’un entraînement. Il s’agit d’une analyse des prérequis internes au jeu, sans certification de conformité à un programme officiel.
+
+## BTS CIRA · complément de la version 5.5.0
+
+Le [référentiel de spécialité, S3, p. 43](https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/BTS_controle_industriel_regulation_automatique.pdf#page=46) exclut le paragraphe « Transformations ». Les 18 compétences du parcours Terminale sont reprises. Les équations générales du second degré sont communes avec Maths expertes. Les cinq lignes suivantes complètent le parcours.
+
+| Compétence | Reconnaissance | Technique | Autonomie |
+|---|---|---|---|
+| Partie réelle imposée | Identifier une verticale | Tenir compte du décalage réel | Développer un produit pour déterminer quelle coordonnée fixer |
+| Partie imaginaire imposée | Identifier une horizontale | Tenir compte du décalage imaginaire | Exploiter le signe et la position des coefficients après multiplication |
+| Module imposé | Reconnaître centre et rayon | Construire un cercle décentré | Factoriser pour retrouver centre et rayon |
+| Argument imposé | Lire une direction | Construire une demi-droite décalée, origine exclue | Soustraire un quart de tour et retrouver l’origine |
+| Choisir la bonne forme | Identifier une règle de calcul | Sélectionner une écriture équivalente | Saisir les deux coefficients du résultat sans choix proposé |
+
+Les quatre premières compétences mobilisent les coordonnées, le module et l’argument déjà étudiés puis le calcul algébrique de Nébula. La réponse porte sur le lieu entier. Les exercices utilisent des rayons strictement positifs et des angles multiples de 45°. La dernière compétence mobilise les formes algébrique et exponentielle. La règle des puissances entières est explicitée dans la fiche d’Orion.
+
+La simulation optionnelle couvre les pulsations positives de 0,01 à 100 rad/s, avec 100 intervalles par décade. Chaque modèle propose une cible de phase à un degré près. Le module et la phase proviennent de la même valeur complexe que les trois tracés.
 
 ## Ce qui change pour l’élève
 

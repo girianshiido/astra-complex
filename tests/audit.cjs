@@ -175,10 +175,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  storage.delete("astra-reset-4.4");storage.set("astra-player:p2:astra-flight-v1","{}");storage.set("unrelated-game","keep");new Function("document","window","localStorage","location","confirm",p)({querySelector:s=>get(s.slice(1)),getElementById:get,createElement:()=>({})},{},localStorage,{reload(){}},()=>true);assert(storage.get("astra-reset-4.4")==="done"&&!storage.has("astra-player:p2:astra-flight-v1")&&storage.get("unrelated-game")==="keep","one-time scoped reset");
  const patched=m.replace('screens.mission=root;window.AstraCampaign=', 'window.audit={start,answer,finish,run:()=>run,profile:()=>profile};screens.mission=root;window.AstraCampaign='),store=new Map();
  function boot(track="expert"){
-  const nodes=new Map();function elem(s){if(!nodes.has(s))nodes.set(s,{innerHTML:"",textContent:"",hidden:false,style:{},classList:{contains:()=>true,add(){},remove(){}},querySelector:k=>elem(s+" "+k),querySelectorAll:()=>[],addEventListener(){},setAttribute(){},append(){},insertBefore(){},scrollIntoView(){},focus(){}});return nodes.get(s);}
+  const nodes=new Map();function elem(s){if(!nodes.has(s))nodes.set(s,{innerHTML:"",textContent:"",hidden:false,style:{},classList:{contains:()=>true,add(){},remove(){}},closest:k=>elem(k),querySelector:k=>elem(s+" "+k),querySelectorAll:()=>[],addEventListener(){},setAttribute(){},append(){},insertBefore(){},scrollIntoView(){},focus(){}});return nodes.get(s);}
   const document={createElement:elem,querySelector:elem,addEventListener(){},hidden:false},window={scrollTo(){}};const timers=[];
   const AstraPlayers={track:()=>track,current:()=>({name:"Test",avatar:1}),avatarUrl:()=>"avatar",store:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))}};
-  new Function("document","window","AstraPlayers","AstraSound","AstraVisual","screens","showScreen","goHome","matchMedia","setInterval","confirm","setTimeout",progress+t+a+y+patched)(document,window,AstraPlayers,{play(){}},{attach(){}},{},()=>{},()=>{},()=>({matches:false}),()=>{},()=>true,(fn,ms)=>{timers.push({fn,ms});});
+  new Function("document","window","AstraPlayers","AstraSound","AstraVisual","screens","showScreen","goHome","matchMedia","setInterval","confirm","setTimeout",progress+t+a+y+read("cira.js")+patched)(document,window,AstraPlayers,{play(){}},{attach(){}},{},()=>{},()=>{},()=>({matches:false}),()=>{},()=>true,(fn,ms)=>{timers.push({fn,ms});});
   return {api:window.audit,elem,timers};
  }
  let b=boot();assert(b.elem("#campaignHome").innerHTML.includes("star-map"),"star chart");b.api.start("campaign",1,0);assert(!b.api.run(),"campaign locked initially");b.api.start("real",2);assert(!b.api.run(),"training level locked initially");b.api.start("real",1);let run=b.api.run();while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}assert(b.api.profile().stars.real===1,"first star");b.elem("#trainNext").onclick();run=b.api.run();assert(run.level===2,"next training");while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}assert(b.api.profile().stars.real===2,"second star");for(const skill of P.route("expert")[0].skills)b.api.profile().stars[skill]=2;b.api.start("campaign",1,0);run=b.api.run();assert(run.questions.slice(0,4).map(q=>q.type).join(",")==="real,imag,real,imag","first lesson components");const first=key(run.questions);b.api.answer(run.questions[0].answer,false);const xp=b.api.profile().xp;
@@ -210,6 +210,24 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  b.api.start("survival",1);run=b.api.run();for(let i=0;i<3;i++){b.api.answer(null,true);b.elem("#missionNext").onclick();}assert(run.finished&&run.lives===0&&run.index===2,"survival loss");
  b.api.start("survival",1);run=b.api.run();while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}assert(b.api.profile().arcade.expert.best===30,"survival victory");
  b.api.start("daily",2);run=b.api.run();const qs=key(run.questions);b.api.answer(run.questions[0].answer,false);b=boot();b.api.start("daily",2);run=b.api.run();assert(run.index===1&&key(run.questions)===qs,"daily resume");while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}assert(Object.values(b.api.profile().daily.records).some(r=>r.score===10)&&!b.api.profile().daily.pending,"daily completion");
+ // Play the entire BTS campaign, including a change of unit mid-mission.
+ store.clear();
+ b=boot("cira");
+ for(const [w,world] of P.route("cira").entries())for(let l=1;l<=3;l++){
+  for(const t of world.skills)b.api.profile().stars[t]=l;
+  b.api.start("campaign",l,w);run=b.api.run();
+  assert.equal(run.world,w);assert.equal(run.level,l);
+  if(w===7&&l===3)assert.equal(new Set(run.questions.map(q=>q.type)).size,24);
+  if(w===6&&l===2){
+   const series=key(run.questions);b.api.answer(run.questions[0].answer,false);
+   store.set("astra-unit","j");b=boot("cira");b.api.start("campaign",l,w);run=b.api.run();
+   assert.equal(run.index,1);assert.equal(key(run.questions),series);
+   assert(b.elem("#missionHome").innerHTML.includes("Puissances de j"));
+  }
+  while(!run.finished){b.api.answer(run.questions[run.index].answer,false);b.elem("#missionNext").onclick();}
+  assert.equal(b.api.profile().campaign[world.id].cleared,l);
+ }
+ assert.equal(P.medals(b.api.profile(),P.route("cira")),24);
  const ids=[...read("index.html").matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert(new Set(ids).size===ids.length,"unique html IDs");
  log({questions:count,figures,choices:count*4,skills:[...M.types,...T.types,...A.types].length,status:"ok",note:"Engine tests and simulated DOM, not browser layout."});
 })(name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8'),assert,console.log);
@@ -257,4 +275,78 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    }
   }
  }
+}
+
+// CIRA uses the same canonical answers and IDs for both display conventions.
+{
+ const read=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+ const {P,C,M,Y,B,I}=new Function(read('progress.js').split('const AstraPlayers')[0]+
+  'const AstraPlayers={store:{getItem(){},setItem(){}}};'+read('math-render.js')+read('mission.js').split('(function campaign')[0]+
+  read('cira.js')+read('backup.js')+read('industry.js').split('AstraIndustry.init();')[0]+
+  'return {P:AstraProgress,C:AstraCira,M:AstraMath,Y:AstraTypography,B:AstraBackup,I:AstraIndustry};')();
+ for(const [track,size] of Object.entries({first:13,terminal:18,expert:23,cira:24})){
+  const skills=P.route(track).flatMap(w=>w.skills);
+  assert.equal(new Set(skills).size,size);assert.equal(skills.length,size);
+  for(const t of C.types)assert.equal(skills.includes(t),track==='cira');
+ }
+ const user={format:'astra-complex-player',version:1,player:{name:'CIRA',track:'cira',avatar:2},data:{'astra-unit':'j'}};
+ assert.equal(Y.unit,'i');Y.setUnit('j');
+ assert.equal(Y.expression('Im(2i) = 2').match(/<mi>j<\/mi>/g).length,1);
+ assert(Y.expression('e^(i(π/3))').includes('<mi>j</mi>'));
+ assert.equal(B.validate(user).data['astra-unit'],'j');
+ assert.throws(()=>B.validate({...user,data:{'astra-unit':'k'}}));
+ const equations=new Set();
+ const readAngle=v=>{const [n,d=1]=v.replace('−','-').split('/');
+  return Number(n==='π'?1:n==='-π'?-1:n.replace('π',''))*Math.PI/d;};
+ const signed=s=>s.replace(/−/g,'-').replaceAll(' ','');
+ const coef=s=>s==='-'?-1:s==='+'||s===''?1:Number(s);
+ const offset=s=>{
+  const a=s.match(/^([+-]\d+)?([+-]\d*i)?$/);assert(a,s);
+  return [Number(a[1]||0),a[2]?coef(a[2].slice(0,-1)):0];
+ };
+ const near=(a,b)=>assert(Math.abs(a-b)<1e-8,a+' != '+b);
+ P.seeded('cira-2026',()=>{
+  for(const t of C.types)for(let l=1;l<=3;l++)for(let r=0;r<100;r++){
+   const q=C.make(t,l,r),a=q.answer;
+   assert.equal(new Set(q.options.map(v=>Y.mixed(C.display(q,v)))).size,4);
+   assert(q.options.some(v=>JSON.stringify(v)===JSON.stringify(a)));
+   assert(!Y.mixed(q.question).includes('<mi>i</mi>'));
+   user.data['astra-missions-v3']=JSON.stringify({errors:[q]});B.validate(user);
+   equations.add(q.id);
+   const expr=signed(q.question.slice(1,-1));
+   if(t==='strategy'){
+    if(l===3)assert.deepEqual(C.parse(q,a),a);
+    if(expr.match(/^\(1[+-]i\)\^/)&&l===3){
+     const n=Number(expr.split('^')[1]),arg=expr.includes('-')?-Math.PI/4:Math.PI/4;
+     near(Number(a[0]),2**(n/2)*Math.cos(n*arg));near(Number(a[1]),2**(n/2)*Math.sin(n*arg));
+    }
+    continue;
+   }
+   const [lhs,rhs]=expr.split('=');
+   const [factor,tail]=lhs.replace(/^(Re\(|Im\(|arg\(|\|)/,'').slice(0,-1).split('z');
+   const [u,v]=offset(tail);
+   if(t==='lineRe'||t==='lineIm'){
+    for(const k of [-10,0,10]){
+     const x=a[0]==='x'?+a[1]:k,y=a[0]==='y'?+a[1]:k;
+     near(t==='lineRe'?(factor==='i'?-y:x*coef(factor))+u:(factor==='i'?x:y*coef(factor))+v,+rhs);
+    }
+   }else{
+    const [x,y,k]=a.map(Number);
+    if(t==='circle'){
+     near(x*coef(factor)+u,0);near(y*coef(factor)+v,0);near(k*coef(factor),+rhs);
+    }else{
+     near((factor==='i'?-y:x)+u,0);near((factor==='i'?x:y)+v,0);
+     near(Math.cos(k*Math.PI/4+(factor==='i'?Math.PI/2:0)-readAngle(rhs)),1);
+    }
+   }
+  }
+ });
+ for(let model=0;model<3;model++)for(let i=0;i<=400;i++){
+  const w=10**((i-200)/100),p=I.response(model,w);
+  const modulus=[2/Math.hypot(1,w),1/(Math.hypot(1,w)*Math.hypot(1,w/10)),1/(w*Math.hypot(1,w))][model];
+  const phase=-Math.atan(w)-[0,Math.atan(w/10),Math.PI/2][model];
+  near(p.db,20*Math.log10(modulus));near(p.phase,180*phase/Math.PI);
+  near(p.x,modulus*Math.cos(phase));near(p.y,modulus*Math.sin(phase));
+ }
+ console.log('CIRA: 1,500 questions, '+equations.size+' distinct IDs, 1,203 frequency samples, backups OK');
 }

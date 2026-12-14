@@ -129,7 +129,7 @@ math.astra-math,math.astra-math *,.math-fit,.math-fit>span{transition-property:n
 #missionForm .math-keyboard button[data-token="←"],#missionForm .math-keyboard button[data-token="→"]{
  color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--surface-solid))
 }
-#missionForm .math-keyboard button[data-token="i"]{font:italic 400 23px var(--italic-font)}
+#missionForm .math-keyboard button:is([data-token="i"],[data-token="j"]){font:italic 400 23px var(--italic-font)}
 #missionForm .math-keyboard button:last-child{background:var(--blue);color:var(--surface-solid)}
 #missionForm .math-keyboard button:disabled{opacity:.3;box-shadow:none;cursor:default}
 #missionForm .math-keyboard button:enabled:active{transform:translateY(2px);box-shadow:none;background:var(--line-strong)}

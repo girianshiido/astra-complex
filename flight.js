@@ -89,7 +89,7 @@ const AstraFlight = (function flightUI(E){
   const value=math(row.left);
   if(!row.conjugated)return value;
   // The operand comes from fmt([a,b]). Keep the overline outside the MathML box.
-  return '<span class="flight-overline" role="img" aria-label="Conjugué de ('+row.left+')">'+value+'</span>';
+  return '<span class="flight-overline" role="img" aria-label="Conjugué de ('+row.left.replaceAll("i",AstraTypography.unit)+')">'+value+'</span>';
  }
  function feedbackMarkup(){
   const message=AstraTypography.mixed(feedback);
